@@ -1,12 +1,13 @@
 ---
 import Base from '../../layouts/Base.astro';
+import AutonomyFeature from '../../components/AutonomyFeature.astro';
 import ProjectTile from '../../components/ProjectTile.astro';
 import CubeSatLayout from '../../components/CubeSatLayout.astro';
 import {projects, lunarProject, projectPath} from '../../data/portfolio';
 import '../../styles/orbit-trial.css';
 import '../../styles/gallery.css';
 ---
-<Base orbitTheme artworkTransition title="Projects — Tyler Zenz" description="Explore nine projects by Tyler Zenz in aerospace engineering, spacecraft control, and software.">
+<Base orbitTheme artworkTransition title="Projects — Tyler Zenz" description="Explore ten projects by Tyler Zenz in aerospace engineering, spacecraft control, and software.">
 <div class="project-gallery">
   <h1>Projects</h1>
   <a class="gallery-lead" href={projectPath(lunarProject)} aria-labelledby="gallery-lunar">
@@ -19,7 +20,7 @@ import '../../styles/gallery.css';
     <CubeSatLayout />
   </a>
   <div class="gallery-entries">
-    {projects.filter(project=>project !== lunarProject).map(project=><ProjectTile project={project} />)}
+    {projects.filter(project=>project !== lunarProject).map(project=> project.slug === 'autonomy-simulator' ? <AutonomyFeature project={project} gallery /> : <ProjectTile project={project} />)}
   </div>
 </div>
 </Base>

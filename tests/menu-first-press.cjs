@@ -41,7 +41,7 @@ async function run() {
           await page.locator('#menu-toggle').tap();
           if (expanded) {
             await page.locator('.project-disclosure summary').tap();
-            assert.equal(await page.locator('#nav-projects a:visible').count(), 9);
+            assert.equal(await page.locator('#nav-projects a:visible').count(), 10);
           }
           const link = page.locator('#nav-links > a[href="' + dest + '"]');
           await singleTap(page, link);

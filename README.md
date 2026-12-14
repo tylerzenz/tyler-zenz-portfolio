@@ -14,6 +14,14 @@ Did the torque burst coincide with the switch to relay? The burst near **2,800 s
 
 ![Mission timeline paused at 2,800 seconds. The CubeSat points its antenna toward Gateway, and a marker identifies the burst on the torque plot.](docs/screenshots/cubesat.png)
 
+## C++ autonomy simulator
+
+I built a [C++17 simulator](https://github.com/tylerzenz/autonomy-simulator-cpp) to test how a vehicle follows a route through four waypoints. In the [synchronized replay](src/components/MissionReplay.astro), the ideal vehicle finishes in **15.66 seconds**. With actuator lag and an acceleration limit, the other vehicle is still approaching the third waypoint. It finishes at **32.73 seconds**.
+
+![The two recorded paths with the limited vehicle 3.50 m past the fourth waypoint.](public/sharing/autonomy.jpg)
+
+In a separate navigation test, I disabled external position and velocity updates for six seconds. The [outage chart](src/components/OutageChart.astro) compares position error from a fixed-gain estimator and a Kalman filter that estimates accelerometer bias.
+
 ## Aircraft stability and gust response
 
 I designed a rudder controller in MATLAB and tested it in Simulink. The original plots span 100 and 20 seconds, so I built a [matched time window](src/components/AircraftResults.astro) to compare the first 20 seconds on the same axes.
@@ -45,6 +53,7 @@ Astro generates static HTML. The browser handles the interactive views with Type
 - [Project data](src/data/portfolio.ts) supplies the homepage, gallery and navigation menu. Files such as [cansat.ts](src/data/cansat.ts) hold the readings used in both previews and case studies.
 - [Pages](src/pages/projects) generate a URL for each CanSat packet position and Jupiter route. Opening `/projects/cansat-telemetry/packet/24/` loads the missing packet directly, even on a static host.
 - [Components](src/components) draw the plots, diagrams and controls. The [figure viewer](src/components/FigureViewer.astro) lets readers expand the original report figures to check the axes and captions.
+- The simulator replay uses [recorded samples](src/data/autonomy-results.json) included in the site. To regenerate them, [run the C++ tests](https://github.com/tylerzenz/autonomy-simulator-cpp/tree/9c14aaa9390bff68a8a10d31057f2d51494dba5b#running-tests), then run `node scripts/extract-autonomy.mjs /path/to/autonomy-simulator-cpp/results` from the portfolio directory.
 
 ## Run locally
 

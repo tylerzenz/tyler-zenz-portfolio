@@ -11,6 +11,7 @@ const portfolio: SharingImage = {
 };
 
 const projectImages: Record<string, SharingImage> = {
+  'autonomy-simulator': {path: '/sharing/autonomy.jpg', width: 1200, height: 630, alt: 'Tyler Zenz’s C++ autonomy simulator. The ideal vehicle finished in 15.66 seconds. The limited vehicle took 32.73 seconds.'},
   'aircraft-stability': {path: '/sharing/aircraft.jpg', width: 1200, height: 630, alt: 'Aircraft stability and gust response, with an illustration of the modified 747 banking above clouds.'},
   'music-genre-classification': {path: '/sharing/music.jpg', width: 1200, height: 630, alt: 'Can you tell a song’s genre from its lyrics alone? A record turns beneath a stylus.'},
   'level-1-rocket': {path: '/sharing/level-1.jpg', width: 1200, height: 630, alt: 'Level 1 rocket flight. Tyler in a Minnesota hoodie holding his rocket at Gopher Launch.'},

@@ -6,7 +6,7 @@ import AircraftOpening from '../../components/AircraftOpening.astro';
 import '../../styles/featured-cases.css';
 import { projects, projectPath, type Project } from '../../data/portfolio';
 export function getStaticPaths() {
-  return projects.filter(p => !['lunar-cubesat', 'cansat-telemetry', 'jupiter-trajectories', 'music-genre-classification'].includes(p.slug)).map(project => ({
+  return projects.filter(p => !['lunar-cubesat', 'autonomy-simulator', 'cansat-telemetry', 'jupiter-trajectories', 'music-genre-classification'].includes(p.slug)).map(project => ({
     params: { slug: project.slug }, props: { project }
   }));
 }

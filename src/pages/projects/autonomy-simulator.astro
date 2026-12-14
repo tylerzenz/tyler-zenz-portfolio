@@ -1,0 +1,73 @@
+---
+import Base from '../../layouts/Base.astro';
+import { projects, projectPath } from '../../data/portfolio';
+import { repository, source } from '../../data/autonomy';
+import MissionReplay from '../../components/MissionReplay.astro';
+import OutageChart from '../../components/OutageChart.astro';
+import FigureViewer from '../../components/FigureViewer.astro';
+import '../../styles/featured-cases.css';
+import '../../styles/autonomy.css';
+const index = projects.findIndex(p => p.slug === 'autonomy-simulator');
+const project = projects[index];
+const next = projects[(index + 1) % projects.length];
+---
+<Base orbitTheme artworkTransition title={project.title+' — Tyler Zenz'} description={project.gallerySummary}>
+  <article class="case wrap featured-case autonomy">
+    <nav class="sim-links" aria-label="Project">
+      <a class="back case-back" href="/projects/">← All projects</a>
+      <a href={repository}>View code on GitHub <span aria-hidden="true">↗</span></a>
+    </nav>
+    <MissionReplay project={project} />
+    <section class="sim-chapter" id="tracking">
+      <header>
+        <p class="case-field">3D tracking</p>
+        <h2>Where did the extra 17.07 seconds go?</h2>
+      </header>
+      <div class="prose">
+        <p>The ideal actuator applied every acceleration command immediately. I gave the second actuator a limit of <strong>3 m/s²</strong> and a first-order response with a <strong>0.5 s time constant</strong>. It took time to build up acceleration and to reverse it when the controller called for braking.</p>
+        <p>I counted a waypoint only after five consecutive updates within 5 cm of the target at a speed of 5 cm/s or less. Flying through the target too fast didn’t count. The limited vehicle had to turn back and slow down after each overshoot.</p>
+        <p>Tracking error measures the distance from each vehicle to its own moving reference. At 27.64 s the reference had stopped at waypoint 4, so the 3.50 m peak also measures how far the vehicle traveled past that waypoint.</p>
+        <a class="source" href={source+'tests/test_actuated_waypoint_mission3d.cpp'}>Inspect the four-waypoint test ↗</a>
+      </div>
+    </section>
+    <section class="sim-chapter outage" id="navigation">
+      <header>
+        <p class="case-field">2D navigation</p>
+        <h2>Six seconds without a position fix</h2>
+        <p>I switched off external position and velocity updates from 23 to 29 seconds in a separate test. Both vehicles had a +0.05 m/s² bias in their X-axis acceleration readings.</p>
+        <p>The fixed-gain estimator used the raw readings. The Kalman filter estimated the bias before the outage and kept subtracting it. That cut peak position error by <strong>82%</strong> in this run.</p>
+        <a class="source" href={source+'tests/test_kalman_aided_sensor_outage_mission2d.cpp'}>Inspect the outage test ↗</a>
+      </header>
+      <OutageChart />
+    </section>
+    <section class="sim-chapter implementation" id="implementation">
+      <header>
+        <p class="case-field">Inside the simulator</p>
+        <h2>From an estimate to a command</h2>
+        <p>{project.detail}</p>
+        <p>In the integrated 2D test, guidance and control use the estimated position and velocity. I use the simulated position and velocity to generate measurements and check how far the estimate drifts.</p>
+        <p>The navigation supervisor decides when to keep going or hold. A separate monitor checks for loss of actuator effectiveness. Its decision changes the trajectory timing and controller settings on the next step.</p>
+        <a class="source" href={source+'src/simulation2d.cpp'}>Read the simulation loop ↗</a>
+      </header>
+      <figure class="original">
+        <a class="plot" href="/figures/autonomy/mission-loop.svg" aria-label="Expand the 2D mission loop" aria-haspopup="dialog">
+          <img src="/figures/autonomy/mission-loop.svg" width="1360" height="1110" loading="lazy" alt="The controller follows a trajectory using the Kalman state estimate. External sensors and the inertial measurement unit feed the filter. Gold paths show the navigation supervisor and actuator monitor." />
+        </a>
+        <figcaption><span>2D mission loop</span><a class="expand" aria-haspopup="dialog" href="/figures/autonomy/mission-loop.svg">Expand ↗</a></figcaption>
+      </figure>
+    </section>
+    <section class="sim-chapter reproduction">
+      <header><p class="case-field">Independent project</p><h2>Run the comparisons</h2></header>
+      <div class="prose">
+        <p>These views replay recorded simulation output. The 3D model updates every 0.01 s and the 2D model every 0.1 s. Both model translation only. The timing difference combines lag and saturation, and the navigation results depend on the chosen noise, bias and outage.</p>
+        <p>I included the C++ source, tests and instructions for reproducing five comparisons. The 2D runs use fixed random seeds. Noise samples can vary across C++ standard libraries.</p>
+        <a class="source" href={repository+'#reproducing-the-results'}>Reproduce the results on GitHub ↗</a>
+      </div>
+    </section>
+    <a class="next-project" href={projectPath(next)}><small>Next project</small><span>{next.title} →</span></a>
+  </article>
+  <FigureViewer allowZoom fitOnOpen />
+</Base>
+<script>
+  import '../../scripts/autonomy';
+</script>

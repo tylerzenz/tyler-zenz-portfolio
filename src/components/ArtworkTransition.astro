@@ -9,6 +9,9 @@
   ::view-transition-new(aircraft-art) {animation:none;width:100%;height:100%;object-fit:cover}
   ::view-transition-group(sample-altitude) {animation-duration:220ms;animation-timing-function:ease-out}
   ::view-transition-old(sample-altitude),::view-transition-new(sample-altitude) {animation-duration:220ms;width:100%;height:100%;object-fit:fill}
+  :root[data-project-art="simulator"] [data-simulator-art] {view-transition-name:simulator-path}
+  ::view-transition-group(simulator-path) {animation-duration:235ms;animation-timing-function:cubic-bezier(.21,.65,.32,1)}
+  ::view-transition-old(simulator-path),::view-transition-new(simulator-path) {animation-duration:200ms}
   ::view-transition {pointer-events:none}
 </style>
 <style is:inline id="artwork-navigation" media="not all">@view-transition {navigation:auto}</style>
@@ -19,11 +22,12 @@
     const rule = document.getElementById('artwork-navigation');
     const routes = {
       '/projects/aircraft-stability/': 'aircraft',
+      '/projects/autonomy-simulator/': 'simulator',
       '/projects/cansat-telemetry/': 'telemetry'
     };
     function fromTile(source, target) {
       const kind = routes[target];
-      if (source === '/projects/' || (source === '/' && kind === 'aircraft')) return kind;
+      if (source === '/projects/' || (source === '/' && (kind === 'aircraft' || kind === 'simulator'))) return kind;
     }
     function onArrival() {
       const visit = navigation.activation;
@@ -41,7 +45,7 @@
     if (location.pathname === '/' || location.pathname === '/projects/') {
       document.addEventListener('click', event => {
         reset();
-        const link = event.target.closest?.('a[data-aircraft-link],a[data-telemetry-link]');
+        const link = event.target.closest?.('a[data-aircraft-link],a[data-telemetry-link],a[data-simulator-link]');
         if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey ||
             event.shiftKey || event.altKey || !matchMedia(media).matches) return;
         const kind = fromTile(location.pathname, link.pathname);

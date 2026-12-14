@@ -1,0 +1,25 @@
+---
+import { fixed, kalman, stroke } from '../data/autonomy';
+const curve = (values:number[]) => stroke(values.map((v,i)=>[i*10, 300*(1-v)]),.04);
+---
+<figure class="outage-chart">
+  <div class="chart-caption"><label for="outage-time">Position error</label><strong data-fix-time>28.9 s</strong></div>
+  <div class="error-values">
+    <div><span>Fixed gain</span><b data-fixed>0.857 m</b></div>
+    <div><span>Kalman filter</span><b data-kalman>0.154 m</b></div>
+  </div>
+  <div class="time-chart" style="--cursor:79%">
+    <div class="outage-band"><span>No external updates</span></div>
+    <svg viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 0H1000M0 150H1000M0 300H1000" class="chart-grid"/>
+      <path d={curve(fixed)} class="gold-line"/>
+      <path d={curve(kalman)} class="ice-line"/>
+    </svg>
+    <div class="chart-track"><i class="fixed-dot"></i><i class="kalman-dot"></i></div>
+    <input type="range" min="0" max="100" step="1" value="79" id="outage-time" aria-label="Inspect position error" hidden/>
+    <span class="y-max">1 m</span><span class="y-mid">0.5</span><span class="y-min">0</span>
+    <div class="time-axis">{[21,23,25,27,29,31].map(t=><span style={'left:'+(t-21)*10+'%'}>{t} s</span>)}</div>
+  </div>
+  <div class="outage-tools" hidden><span>Drag to inspect</span><button data-outage-peak>Peak error · 28.9 s</button></div>
+  <figcaption>Each error is the distance between a vehicle’s estimate and its own simulated position. Both errors peaked one sample before external measurements returned.</figcaption>
+</figure>

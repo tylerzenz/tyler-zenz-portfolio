@@ -3,6 +3,7 @@ import {featuredProjects, lunarProject, lunarFinding, projectPath} from '../data
 import {phases, missionEnd, seconds} from '../data/lunar';
 import {reduction} from '../data/jupiter';
 import {missingPacket, packets} from '../data/cansat';
+import AutonomyFeature from './AutonomyFeature.astro';
 import FaceStudy from './FaceStudy.astro';
 import TelemetryArtwork from './TelemetryArtwork.astro';
 const gapReadings = [missingPacket - 1, missingPacket, missingPacket + 1].map(number => ({
@@ -29,8 +30,9 @@ const gapReadings = [missingPacket - 1, missingPacket, missingPacket + 1].map(nu
         </ol>
       </figure>
     </article>
-    <div class="remaining" id="featured-aircraft">{featuredProjects.map(({project, finding}) =>
-      <a class:list={['feature-link','project-piece', project.slug]} href={projectPath(project)} aria-labelledby={'home-'+project.slug} data-aircraft-link={project.image === 'aircraft' || undefined}>
+    <div class="remaining">{featuredProjects.map(({project, finding}) =>
+      project.slug === 'autonomy-simulator' ? <AutonomyFeature project={project} /> :
+      <a id={project.image === 'aircraft' ? 'featured-aircraft' : undefined} class:list={['feature-link','project-piece', project.slug]} href={projectPath(project)} aria-labelledby={'home-'+project.slug} data-aircraft-link={project.image === 'aircraft' || undefined}>
         <div class="project-art">{project.image ? <img src={'/art/'+project.image+'.jpg'} alt="" width="900" height="600" loading="lazy" data-aircraft-art={project.image === 'aircraft' || undefined} /> : <>
           <TelemetryArtwork animated axes label="Sample altitude by packet" />
           <dl class="gap-readings">{gapReadings.map(({number, reading}) =>

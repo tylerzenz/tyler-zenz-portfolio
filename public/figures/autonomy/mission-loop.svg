@@ -1,0 +1,222 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1360" height="1110" viewBox="0 0 1360 1110" role="img" aria-labelledby="title description">
+  <title id="title">The 2D mission loop</title>
+  <desc id="description">In the integrated simulation, guidance and control use estimated position and velocity. Actuator output and gusts add to give the acceleration that moves the simulated vehicle and drives the inertial sensor. The Kalman filter combines inertial data with available external measurements. The navigation supervisor sets the mission mode. A separate actuator monitor checks the expected response against bias-corrected acceleration. Its policy affects guidance and control on the next step.</desc>
+  <defs>
+    <linearGradient id="panel" x2="1" y2="1">
+      <stop stop-color="#142638"/><stop offset="1" stop-color="#0d1926"/>
+    </linearGradient>
+    <linearGradient id="sensor" x2="1" y2="1">
+      <stop stop-color="#112b40"/><stop offset="1" stop-color="#0c1d30"/>
+    </linearGradient>
+    <linearGradient id="policy" x2="1" y2="1">
+      <stop stop-color="#2b271f"/><stop offset="1" stop-color="#191c20"/>
+    </linearGradient>
+    <radialGradient id="field">
+      <stop stop-color="#101e2d"/><stop offset="1" stop-color="#080f18"/>
+    </radialGradient>
+    <marker id="white" markerUnits="userSpaceOnUse" markerWidth="15" markerHeight="17" refX="14" refY="8.5" orient="auto">
+      <path d="M0 0 15 8.5 0 17Z" fill="#e3edf5"/>
+    </marker>
+    <marker id="blue" markerUnits="userSpaceOnUse" markerWidth="15" markerHeight="17" refX="14" refY="8.5" orient="auto">
+      <path d="M0 0 15 8.5 0 17Z" fill="#a5defc"/>
+    </marker>
+    <marker id="gold" markerUnits="userSpaceOnUse" markerWidth="15" markerHeight="17" refX="14" refY="8.5" orient="auto">
+      <path d="M0 0 15 8.5 0 17Z" fill="#f4bf76"/>
+    </marker>
+    <style>
+      text{font-family:Arial,Helvetica,sans-serif;fill:#f1f7fd}
+      .title{font-weight:700;font-size:45px;letter-spacing:-1px}
+      .name{font-weight:700;font-size:34px;letter-spacing:-.5px}
+      .body{font-size:26px;fill:#c4d3e0}
+      .signal{font-size:25px;fill:#dbe6f1}
+      .ice{fill:#a5defc}
+      .warm{fill:#f4bf76}
+      .block{fill:url(#panel);stroke:#4b6278;stroke-width:2}
+      .sensing{fill:url(#sensor);stroke:#47738e}
+      .decision{fill:url(#policy);stroke:#886841}
+      .line{stroke:#e3edf5;stroke-width:4;fill:none;marker-end:url(#white)}
+      .data{stroke:#a5defc;marker-end:url(#blue)}
+      .action{stroke:#f4bf76;stroke-dasharray:10 7;marker-end:url(#gold)}
+      .icon{fill:none;stroke:currentColor;stroke-width:3.5;stroke-linejoin:round;stroke-linecap:round;color:#d1e3f1}
+      .measured{color:#a5defc}
+      .mode{color:#f4bf76}
+      .compact{display:none}
+      @media (max-width:620px){
+        .legend,.name,.body,.icon,.signal{display:none}
+        .compact{display:inline;text-anchor:middle;font-size:42px}
+        .compact .node{font-size:52px;font-weight:700;letter-spacing:-1px}
+        .block{stroke-width:4}
+        .line{stroke-width:6}
+        .action{stroke-dasharray:18 11}
+      }
+    </style>
+  </defs>
+  <rect width="1360" height="1110" fill="url(#field)"/>
+  <g class="legend">
+  <text class="title" x="60" y="73">2D mission loop</text>
+  <path class="line" d="M526 59h51"/>
+  <text x="594" y="67" class="signal">Control</text>
+  <path class="line data" d="M736 59h51"/>
+  <text x="804" y="67" class="signal ice">Navigation</text>
+  <path class="line action" d="M1010 59h51"/>
+  <text x="1078" y="67" class="signal warm">Supervision</text>
+  </g>
+  <path d="M60 106h1240" stroke="#344658" stroke-width="2"/>
+
+  <!-- The reference and the estimated state are independent controller inputs. -->
+  <g transform="translate(80 144)" id="guidance">
+    <rect class="block" width="400" height="128" rx="8"/>
+    <g class="icon" transform="translate(23 33)">
+      <path d="M8 53C35 53 15 10 48 10"/>
+      <circle cx="8" cy="53" r="6" fill="#132434"/>
+      <circle cx="48" cy="10" r="6" fill="#132434"/>
+      <circle cx="28" cy="31" r="4" fill="#132434"/>
+    </g>
+    <text class="name" x="100" y="54">Guidance</text>
+    <text class="body" x="100" y="94">Waypoint trajectory</text>
+  </g>
+  <path class="line" d="M280 273V355"/>
+  <text class="signal" x="303" y="322">Reference</text>
+  <g transform="translate(80 358)" id="controller">
+    <rect class="block" width="400" height="128" rx="8"/>
+    <g class="icon" transform="translate(22 36)">
+      <circle cx="29" cy="28" r="24"/>
+      <path d="M14 18h12m-6-6v12m9 13h13M12 45 46 11"/>
+    </g>
+    <text class="name" x="100" y="54">Controller</text>
+    <text class="body" x="100" y="94">Feedback + feedforward</text>
+  </g>
+  <path class="line" d="M280 487V633"/>
+  <text x="303" y="599" class="signal">Command</text>
+  <g transform="translate(80 636)" id="actuator">
+    <rect class="block" width="400" height="128" rx="8"/>
+    <g class="icon" transform="translate(22 37)">
+      <path d="M1 49H12V4H57" opacity=".65" stroke-dasharray="4 6"/>
+      <path d="M1 49H12C17 25 26 16 57 16"/>
+    </g>
+    <text class="name" x="100" y="54">Actuator</text>
+    <text class="body" x="100" y="94">Limits, lag and faults</text>
+  </g>
+  <path class="line" d="M280 765V815"/>
+  <text class="signal" x="302" y="799">Applied acceleration</text>
+  <path class="line" d="M60 845H250"/>
+  <text class="signal" x="78" y="824">Gusts</text>
+  <circle cx="280" cy="845" r="26" fill="#142638" stroke="#e3edf5" stroke-width="3"/>
+  <path d="M267 845h26m-13-13v26" stroke="#e3edf5" stroke-width="4"/>
+  <path class="line" d="M280 872v55"/>
+  <g transform="translate(80 930)" id="dynamics">
+    <rect class="block" width="400" height="128" rx="8"/>
+    <g class="icon" transform="translate(22 34)">
+      <path d="M5 3v52h54M14 43Q24 18 50 11M39 6l12 5-6 11"/>
+    </g>
+    <text class="name" x="100" y="54">Vehicle dynamics</text>
+    <text class="body" x="100" y="94">True state</text>
+  </g>
+
+  <!-- External navigation observes the vehicle. The IMU samples total acceleration. -->
+  <path class="line" d="M481 994H877"/>
+  <text class="signal" x="680" y="974" text-anchor="middle">Position and velocity</text>
+  <g transform="translate(880 930)" id="external">
+    <rect class="block sensing" width="400" height="128" rx="8"/>
+    <g class="icon measured" transform="translate(23 35)">
+      <circle cx="28" cy="29" r="19"/>
+      <path d="M28 0v16m0 26v16M0 29h15m26 0h15"/>
+      <circle cx="28" cy="29" r="2" fill="currentColor"/>
+    </g>
+    <text class="name ice" x="100" y="54">External sensor</text>
+    <text class="body" x="100" y="94">Position and velocity</text>
+  </g>
+  <path class="line" d="M307 845H1068Q1080 845 1080 833V767"/>
+  <text class="signal" text-anchor="middle" x="680" y="885">Total acceleration</text>
+  <g transform="translate(880 636)" id="imu">
+    <rect class="block sensing" width="400" height="128" rx="8"/>
+    <g class="icon measured" transform="translate(22 35)">
+      <path d="M3 3v52h52V3ZM15 29h7m14 0h7M29 15v7m0 14v7"/>
+      <rect x="22" y="22" width="14" height="14"/>
+    </g>
+    <text class="name ice" x="100" y="54">IMU</text>
+    <text class="body" x="100" y="94">Biased acceleration</text>
+  </g>
+  <path class="line data" d="M1080 635V489"/>
+  <text class="signal ice" x="1102" y="574">Reading</text>
+  <path class="line data" d="M1281 994H1312Q1324 994 1324 982V433H1283"/>
+  <path class="line data" d="M1324 433V220Q1324 208 1312 208H1283"/>
+  <circle cx="1324" cy="433" r="6" fill="#a5defc"/>
+  <g transform="translate(880 358)" id="estimator">
+    <rect class="block sensing" width="400" height="128" rx="8"/>
+    <g class="icon measured" transform="translate(21 36)">
+      <path d="M1 46C27 46 23 7 56 7"/>
+      <path d="M5 31h1m11 16h1m9-31h1m9 9h1m13-5h1M46 1h1" stroke-width="6"/>
+    </g>
+    <text class="name ice" x="100" y="54">Kalman filter</text>
+    <text class="body" x="100" y="94">State and bias</text>
+  </g>
+  <path class="line data" d="M879 413H483"/>
+  <path class="line data" d="M545 413V251Q545 239 533 239H483"/>
+  <circle cx="545" cy="413" r="6" fill="#a5defc"/>
+  <text class="signal ice" x="701" y="394" text-anchor="middle">Estimated state</text>
+  <path class="line data" d="M1080 357V275"/>
+  <text class="signal ice" x="1059" y="324" text-anchor="end">Estimate</text>
+  <text class="signal ice" x="1102" y="324">Uncertainty</text>
+  <g transform="translate(880 144)" id="supervisor">
+    <rect class="block decision" width="400" height="128" rx="8"/>
+    <g class="icon mode" transform="translate(22 35)">
+      <path d="M4 30h10q10 0 10-10t10-10h17m-37 20q10 0 10 10t10 10h13M43 2l8 8-8 8M50 42v16"/>
+    </g>
+    <text class="name warm" x="100" y="54">Supervisor</text>
+    <text class="body" x="100" y="94">Continue or hold</text>
+  </g>
+  <path class="line action" d="M879 181H483"/>
+  <text class="signal warm" x="680" y="162" text-anchor="middle">Mission mode</text>
+
+  <!-- A separate monitor compares nominal response with the corrected IMU reading. -->
+  <path class="line" d="M481 700H542"/>
+  <path class="line data" d="M879 700H818"/>
+  <path class="line data" d="M879 460H777Q765 460 765 472V633"/>
+  <text x="786" y="574" class="signal ice">Bias</text>
+  <g transform="translate(545 636)" id="monitor">
+    <rect class="block decision" width="270" height="128" rx="8"/>
+    <text class="name warm" x="135" y="51" text-anchor="middle" style="font-size:31px">Fault monitor</text>
+    <text class="body" x="135" y="92" text-anchor="middle">Expected vs. IMU</text>
+  </g>
+  <!-- Bridge over the command line. There is no connection at the crossing. -->
+  <path d="M254 540H261A19 19 0 0 1 299 540H306" fill="none" stroke="#0b1622" stroke-width="15"/>
+  <path class="line action" d="M596 635V552Q596 540 584 540H299A19 19 0 0 0 261 540H48Q36 540 36 528V208Q36 196 48 196H77"/>
+  <path class="line action" d="M36 422H77"/>
+  <circle cx="36" cy="422" r="6" fill="#f4bf76"/>
+  <text class="signal warm" x="571" y="521" text-anchor="end">Timing and limits</text>
+  <!-- At phone widths keep the same signal paths and use shorter, larger labels. -->
+  <g class="compact" aria-hidden="true">
+    <text class="node" x="60" y="72" text-anchor="start">2D mission loop</text>
+    <path class="line" d="M520 59h57"/>
+    <text x="662" y="72">Control</text>
+    <path class="line data" d="M781 59h57"/>
+    <text class="ice" x="932" y="72">Sensing</text>
+    <path class="line action" d="M1050 59h57"/>
+    <text class="warm" x="1212" y="72">Decisions</text>
+
+    <g class="node">
+      <text x="280" y="200">Waypoint<tspan x="280" dy="53">guidance</tspan></text>
+      <text x="280" y="440">Controller</text>
+      <text x="280" y="718">Actuator</text>
+      <text x="280" y="984">Vehicle<tspan x="280" dy="53">dynamics</tspan></text>
+      <text class="ice" x="1080" y="984">External<tspan x="1080" dy="53">sensors</tspan></text>
+      <text class="ice" x="1080" y="718">IMU</text>
+      <text class="ice" x="1080" y="440">Kalman filter</text>
+      <text class="warm" x="1080" y="200">Navigation<tspan x="1080" dy="53">supervisor</tspan></text>
+      <text class="warm" x="680" y="693">Fault<tspan x="680" dy="53">monitor</tspan></text>
+    </g>
+
+    <text x="418" y="329">Reference</text>
+    <text x="413" y="602">Command</text>
+    <text x="154" y="816">Gusts</text>
+    <text x="680" y="823">Total acceleration</text>
+    <text x="680" y="969">True state</text>
+    <text class="ice" x="1188" y="576">Reading</text>
+    <text class="ice" x="713" y="387">State estimate</text>
+    <text class="ice" x="939" y="329">Uncertainty</text>
+    <text class="ice" x="838" y="576">Bias</text>
+    <text class="warm" x="680" y="153">Mode</text>
+    <text class="warm" x="445" y="525">New limits</text>
+  </g>
+</svg>

@@ -1,0 +1,69 @@
+---
+import {ideal, limitedErrors, events, end, seconds, stroke} from '../data/autonomy';
+import type {Project} from '../data/portfolio';
+import TrajectoryMap from './TrajectoryMap.astro';
+interface Props { project: Project }
+const {project} = Astro.props;
+const errorPath = stroke(limitedErrors.map((error,i) => [i/end*1000,100-25*error]),.16);
+---
+<section class="mission-replay" aria-labelledby="simulator-title" data-at-start>
+  <div class="sim-opening">
+    <header>
+      <p class="case-field">Independent project · C++17</p>
+      <h1 class="case-heading" id="simulator-title">{project.title}</h1>
+      <p class="case-summary">{project.intro}</p>
+      <dl class="finish-times">
+        {(['Ideal','Limited'] as const).map((name,i)=><div>
+          <dt><i class={i ? 'round' : 'diamond'}></i>{name} actuator</dt>
+          <dd>{seconds(i ? end : ideal.samples.length)} <span>s</span> <small>total</small></dd>
+          <dd class="run-state" data-state hidden>At start</dd>
+        </div>)}
+      </dl>
+    </header>
+    <div class="sim-scene">
+      <div class="view-picker" role="group" aria-label="Trajectory view" hidden>
+        <button aria-pressed="true" data-view="oblique">3D view</button>
+        <button aria-pressed="false" data-view="top">Top view</button>
+      </div>
+      <div class="projection" data-simulator-art><TrajectoryMap /></div>
+      <div class="projection" hidden><TrajectoryMap view="top"/></div>
+      <p class="map-scale">1 m grid</p>
+    </div>
+  </div>
+  <div class="replay-desk">
+    <div class="transport" hidden>
+      <button class="start-run" type="button" data-play>
+        <svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><path d="M1 1L13 8 1 15Z"/></svg>
+        <span>Play both</span>
+      </button>
+      <button class="restart" aria-label="Reset to start" title="Reset to start" data-reset>
+        <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8a7 7 0 1 1 .7 6M3 2v6h6"/></svg>
+      </button>
+      <div class="elapsed"><span data-current>0.00</span> s<span class="speed">2× playback</span></div>
+    </div>
+    <div class="track-wrap">
+      <div class="chart-caption">
+        <label for="replay-time">Limited actuator · tracking error</label>
+        <span class="current-reading" hidden><span data-now>Now</span> <strong data-track-error>0.00 m</strong></span>
+      </div>
+      <div class="time-chart" style="--cursor:0%">
+        <svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 0H1000M0 50H1000M0 100H1000" class="chart-grid"/>
+          <path d={errorPath+'L1000 100H0Z'} fill="#edb96f" opacity=".1"/>
+          <path d={errorPath} class="gold-line"/>
+        </svg>
+        <span class="chart-track" hidden><i class="tracking-dot"></i></span>
+        <input id="replay-time" type="range" min="0" max={end} step="1" value="0" aria-label="Simulation time" aria-valuetext="0.00 seconds" hidden />
+        <span class="y-max">4 m</span><span class="y-min">0</span>
+        <div class="time-axis" aria-hidden="true"><span>0 s</span>
+          {[10,20,30].map(t=><span style={'left:'+100*t*100/end+'%'}>{t} s</span>)}
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="snapshots" role="group" aria-label="Jump to a moment in the replay" hidden>
+    <span>Jump to</span>
+    {events.map(e => <button data-frame={e.frame} aria-current="false">{e.name} <span>{seconds(e.frame)} s</span></button>)}
+  </div>
+  <p class="replay-note" data-note aria-live="polite">At 15.66 s the ideal vehicle had finished. The limited vehicle was still approaching waypoint 3.</p>
+</section>
