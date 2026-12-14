@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "astro dev --host 127.0.0.1",
     "build": "astro build",
+    "build:pages": "astro build && cp preview/_headers dist/_headers && python3 scripts/check-site.py",
     "preview": "astro preview --host 127.0.0.1"
   },
   "dependencies": { "astro": "^5.16.0" },

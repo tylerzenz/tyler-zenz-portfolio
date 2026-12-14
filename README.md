@@ -74,3 +74,11 @@ npm run preview
 ```
 
 Astro writes the static site to `dist/` and serves the preview at the same local address.
+
+## Website releases
+
+[Check Website](.github/workflows/check.yml) builds each push and pull request. To run the same release checks locally with Python 3.10 or newer installed, use `npm run build:pages` and `python3 -B tests/check-site.py`. The checks cover internal links, section targets, sharing images, approved photos and the current `noindex` policy. Review new content for privacy before committing it to this public repository.
+
+To publish a reviewed revision, open [Deploy Website](https://github.com/tylerzenz/tyler-zenz-portfolio/actions/workflows/deploy.yml), select **Run workflow** on `main` and confirm. Uncheck **Publish** to test the build and Cloudflare connection without changing the website.
+
+The manual workflow passes the verified `dist/` folder to a separate job. Only `main` can use the GitHub `production` environment, which holds `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`. After publishing, the workflow checks the live homepage, sharing image and indexing headers.

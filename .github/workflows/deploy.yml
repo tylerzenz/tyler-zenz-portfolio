@@ -1,0 +1,116 @@
+name: Deploy Website
+run-name: ${{ inputs.publish && 'Publish tylerzenz.pages.dev' || 'Check deployment without publishing' }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish to tylerzenz.pages.dev (uncheck to test the connection only)
+        type: boolean
+        required: true
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: portfolio-production
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.repository == 'tylerzenz/tyler-zenz-portfolio' && github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/check.yml
+
+  verify:
+    name: Verify the upload and Cloudflare connection
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    environment:
+      name: production
+      deployment: false
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: website-${{ github.sha }}
+          path: dist
+      - name: Check the release folder
+        run: |
+          test -s dist/index.html
+          test -s dist/404.html
+          diff -u <(printf '/*\n  X-Robots-Tag: noindex\n') dist/_headers
+      - name: Confirm the Pages project with a read-only request
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          node --input-type=module <<'JS'
+          const account = process.env.CLOUDFLARE_ACCOUNT_ID;
+          const token = process.env.CLOUDFLARE_API_TOKEN;
+          if (!account || !token) throw Error('Add the Cloudflare credentials to the production environment.');
+          const url = 'https://api.cloudflare.com/client/v4/accounts/' + account + '/pages/projects/tylerzenz';
+          const response = await fetch(url, {
+            headers: { Authorization: 'Bearer ' + token },
+            redirect: 'error',
+            signal: AbortSignal.timeout(15000)
+          });
+          if (!response.ok) throw Error('Check Cloudflare Pages access. HTTP ' + response.status);
+          const {success, result} = await response.json();
+          if (!success || result.name !== 'tylerzenz' || result.subdomain !== 'tylerzenz.pages.dev' ||
+              result.production_branch !== 'main') throw Error('Unexpected project, hostname or production branch.');
+          console.log('Cloudflare confirmed tylerzenz.pages.dev on main.');
+          JS
+
+  publish:
+    name: Publish verified files
+    if: inputs.publish == true && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment:
+      name: production
+      url: https://tylerzenz.pages.dev/
+    steps:
+      # Use only this run's verified artifact. No checkout or Astro build here.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: website-${{ github.sha }}
+          path: dist
+      - name: Stop if main has advanced since approval
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')
+          if [[ "$latest" != "$GITHUB_SHA" ]]; then
+            echo "::error::Review the new main commit before starting a fresh release."
+            exit 1
+          fi
+      - name: Upload to Cloudflare Pages
+        uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4.1.3
+        with:
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          wranglerVersion: '4.173.1'
+          packageManager: npm
+          command: pages deploy dist --project-name=tylerzenz --branch=main --commit-hash=${{ github.sha }}
+      - name: Verify the live homepage, sharing image and noindex
+        run: |
+          for file in index.html sharing/portfolio.jpg; do
+            path="$file"
+            if [[ "$file" == index.html ]]; then path=""; fi
+            for attempt in {1..10}; do
+              if curl -fsS --compressed --max-time 12 -D "$RUNNER_TEMP/headers" \
+                   -o "$RUNNER_TEMP/live" "https://tylerzenz.pages.dev/$path" &&
+                 grep -Eiq '^x-robots-tag:[[:space:]]*noindex[[:space:]]*$' "$RUNNER_TEMP/headers" &&
+                 cmp -s "dist/$file" "$RUNNER_TEMP/live"; then
+                echo "Verified $file"
+                break
+              fi
+              if [[ "$attempt" == 10 ]]; then
+                echo "::error::Upload completed but the live $file or noindex header did not match."
+                exit 1
+              fi
+              sleep 5
+            done
+          done
