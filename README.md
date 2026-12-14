@@ -1,0 +1,67 @@
+![Tyler Zenz — Aerospace engineering and software. A CubeSat above the sunlit lunar horizon.](docs/screenshots/home.jpg)
+
+# Aerospace engineering portfolio
+
+I built this portfolio with **Astro and TypeScript** to share my work in flight dynamics, spacecraft control and telemetry. Each case study below pairs an engineering question with a way to explore the results.
+
+[Run locally](#run-locally) · [How the site works](#how-the-site-works) · [Project data](src/data/portfolio.ts)
+
+## Lunar CubeSat attitude control
+
+I modeled a CubeSat’s orbit and rotation in MATLAB and tracked pointing error and commanded torque over 7,500 seconds. The [mission timeline](src/components/MissionTimeline.astro) pairs an illustrative spacecraft with the original torque plot.
+
+Did the torque burst coincide with the switch to relay? The burst near **2,800 seconds** came about 300 seconds after the CubeSat switched to pointing its antenna at Gateway. The plot shows the timing but can’t establish the cause.
+
+![Mission timeline paused at 2,800 seconds. The CubeSat points its antenna toward Gateway, and a marker identifies the burst on the torque plot.](docs/screenshots/cubesat.png)
+
+## Aircraft stability and gust response
+
+I designed a rudder controller in MATLAB and tested it in Simulink. The original plots span 100 and 20 seconds, so I built a [matched time window](src/components/AircraftResults.astro) to compare the first 20 seconds on the same axes.
+
+At Mach 0.8, feedback reduced the first bank excursion from about −10° to −6°. That improvement required rapid reversals in the commanded rudder angle between −5° and +5°.
+
+![Roll angle at Mach 0.7 and 0.8. Without feedback the aircraft continues to oscillate. With feedback both traces return close to zero.](docs/screenshots/aircraft.png)
+
+## CanSat flight telemetry
+
+I updated our team’s Python receiver to read incoming sensor values and reorganized the plots in our Dash and Plotly dashboard. The [packet inspector](src/scripts/cansat-inspector.ts) replays an archived sample one packet at a time.
+
+**Packet 24 is missing.** The altitude trace breaks between packets 23 and 25. Selecting the gap shows the readings on either side without interpolating a value or assuming the radio failed.
+
+![CanSat inspector on packet 24, showing a gap between recorded altitudes of 721.1 and 718.6 metres and no reading for the selected packet.](docs/screenshots/cansat.png)
+
+## Three routes to Jupiter’s orbit
+
+I adjusted flyby trajectories in MATLAB. Our team estimated that a Venus flyby and two Earth flybys cut the required velocity change from propulsion (Δv) by **about 35%**, from 6.30 km/s on the direct route to 4.07 km/s.
+
+The [route comparison](src/components/JupiterComparison.astro) shows the encounter order and links each estimate to a report figure. The budget ends at Jupiter’s orbit around the Sun. Entering orbit around Jupiter would require a separate maneuver.
+
+![Three routes on a common Δv scale. The selected schematic goes inward to Venus, passes Earth twice, then heads out to Jupiter’s orbit.](docs/screenshots/jupiter.png)
+
+## How the site works
+
+Astro generates static HTML. The browser handles the interactive views with TypeScript, SVG and CSS. The engineering simulations ran separately, so you can explore the results without MATLAB or Simulink.
+
+- [Project data](src/data/portfolio.ts) supplies the homepage, gallery and navigation menu. Files such as [cansat.ts](src/data/cansat.ts) hold the readings used in both previews and case studies.
+- [Pages](src/pages/projects) generate a URL for each CanSat packet position and Jupiter route. Opening `/projects/cansat-telemetry/packet/24/` loads the missing packet directly, even on a static host.
+- [Components](src/components) draw the plots, diagrams and controls. The [figure viewer](src/components/FigureViewer.astro) lets readers expand the original report figures to check the axes and captions.
+
+## Run locally
+
+Use Node.js 24 and npm.
+
+```sh
+git clone https://github.com/tylerzenz/tyler-zenz-portfolio.git
+cd tyler-zenz-portfolio
+npm ci
+npm run dev
+```
+
+Open [http://127.0.0.1:4321](http://127.0.0.1:4321). Stop the development server with Ctrl+C before previewing the production build.
+
+```sh
+npm run build
+npm run preview
+```
+
+Astro writes the static site to `dist/` and serves the preview at the same local address.
