@@ -1,0 +1,24 @@
+---
+import {routes} from '../data/jupiter';
+const labels = {direct:'Direct', earth:'Deep-space maneuver + Earth flyby', venus:'Venus + two Earth flybys'};
+const scaleMax = 7;
+---
+<figure class="budgets">
+  <figcaption>Team Δv estimates <span>km/s</span></figcaption>
+  <ul>{routes.map(route=><li class="row">
+    <span class="route">{labels[route.id]}</span><span class="value">{route.budget.toFixed(2)}</span>
+    <span class="track" aria-hidden="true"><i style={`width:${100 * route.budget / scaleMax}%`}></i></span>
+  </li>)}</ul>
+  <div class="scale" aria-hidden="true"><span>0</span><span>{scaleMax} km/s</span></div>
+</figure>
+<style>
+  .budgets {height:100%;display:flex;flex-direction:column;justify-content:center;margin:0;padding:12px clamp(14px,1.65vw,30px);background:linear-gradient(125deg,#172536,#0c1926)}
+  figcaption,.row,.scale {display:flex;justify-content:space-between;align-items:baseline}
+  figcaption {font-size:14px;padding:0;color:#deebf2;border:0}
+  figcaption span,.scale {font:11px/1.15 Menlo,monospace;color:#a7bbc9}
+  ul {list-style:none;margin:0;padding:0}.row {display:grid;grid-template-columns:1fr auto;gap:4px 8px;margin-top:9px}
+  .route {font-size:13px;color:#c9d5dd}.value {font:14px/1.15 Menlo,monospace;color:#e7edf0}
+  .track {grid-column:1/-1;background:#293949;height:4px}
+  i {display:block;height:100%;background:#9bbbd1}.row:last-child i {background:#d5b887}
+  .scale {margin-top:5px}
+</style>

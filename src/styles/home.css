@@ -1,0 +1,306 @@
+.home-page {
+  --night: #0b1723;
+  --paper: #edf2f4;
+  --silver: #b9c7d0;
+  --edge: #354453;
+  --warm: #d5bd92;
+  --margin: clamp(22px, 4.1vw, 82px);
+  max-width: 1960px;
+  margin: auto;
+  background: var(--night);
+  color: var(--paper);
+}
+.home-page .opening {position:relative; isolation:isolate; overflow:hidden}
+.home-page h1 {font-weight:500; line-height:.92; letter-spacing:-.075em; margin-left:-.055em}
+.focus {letter-spacing:-.045em; line-height:1.14; color:#e4edf1; text-wrap:balance}
+.moonscape {overflow:hidden}
+.moonscape img {display:block; width:100%; height:100%; object-fit:cover}
+.intro > p {color:#cbd5dc; line-height:1.52; max-width:43ch; text-wrap:pretty}
+.opening-links {display:flex; align-items:center; flex-wrap:wrap; gap:8px clamp(16px,2vw,34px)}
+.opening-links a,.index-link,.mission-link,.project-action {display:inline-flex; align-items:center; gap:.65rem; font-size:14px; font-weight:550; min-height:44px}
+.opening-links .work-link {padding:0 15px; gap:20px; background:#d9eaf5; color:#0d1923}
+.intro-link,.index-link,.mission-link,.project-action {color:#c6e5fc}
+.intro-link,.index-link,.mission-link {text-decoration:underline; text-decoration-color:#6b8aa1; text-underline-offset:.34em; text-decoration-thickness:1px}
+.opening-links a:hover,.mission-link:hover,.index-link:hover {text-decoration-color:currentColor}
+.work-link:hover {background:#f4f9fb}
+.art-credit {font:11px/1.4 Menlo,monospace; color:#b5c0c9; letter-spacing:-.02em}
+.home-page #projects {padding:0 var(--margin); scroll-margin-top:0}
+.project-heading {display:flex; align-items:center; justify-content:space-between; gap:14px; border-bottom:1px solid #63707d}
+.project-heading h2 {font-weight:480; letter-spacing:-.055em}
+.mission-lead {display:grid; align-items:center}
+.field,.phase-study figcaption,.phase-time {font-family:Menlo,monospace}
+.field {font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--warm); line-height:1.5}
+.mission-copy h3,.project-copy h3 {letter-spacing:-.058em; line-height:1.005; font-weight:470; text-wrap:balance}
+.mission-copy .finding,.project-copy .finding {color:var(--silver); line-height:1.52; text-wrap:pretty}
+.phase-study {min-width:0}
+.phase-study figcaption {border:0; padding:0 0 12px; display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:4px 12px; color:#b9c9d4; font-size:11px; line-height:1.5}
+.phase-study ol {list-style:none; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin:0; padding:0}
+.phase-study li {min-width:0; display:flex; flex-direction:column; align-items:flex-start; padding-left:12px}
+.phase-study li:first-child {padding-left:0}
+.phase-time {font-size:clamp(10px,.84vw,14px); color:#c3b290; line-height:1.6; font-variant-numeric:tabular-nums; white-space:nowrap}
+.phase-name {display:block; font-size:clamp(20px,2vw,37px); line-height:1.15; font-weight:500; letter-spacing:-.05em; width:max-content}
+.phase-target {font-size:clamp(14px,1.02vw,18px); line-height:1.4; color:#bfccd6}
+.project-piece,.project-art {min-width:0; overflow:hidden}
+.project-piece {display:grid; color:var(--paper); border-bottom:1px solid var(--edge)}
+.project-piece:hover h3,.project-piece:focus-visible h3 {color:#d7eafb}
+.project-piece:focus-visible {outline-offset:4px}
+.project-piece:hover .project-action,.project-piece:focus-visible .project-action {text-decoration:underline; text-underline-offset:4px}
+.project-art {background:#101b25; position:relative}
+.project-art > img {display:block; width:100%; height:100%; position:absolute; inset:0; object-fit:cover}
+.project-copy {align-self:center}
+.project-copy .keep {white-space:nowrap}
+.project-copy h3 {margin:9px 0 14px}
+.project-copy .finding {max-width:63ch; font-size:clamp(15px,1.12vw,19px)}
+.project-action {margin-top:6px}
+.home-page ~ section .section-link,body:has(.home-page) :is(footer,.masthead) .brand,body:has(.home-page) footer > a {display:inline-flex; align-items:center; min-height:44px}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .project-art img {transition:transform .27s ease-out}
+  .project-piece:is(:hover,:focus-visible) .project-art img {transform:scale(1.025)}
+}
+
+/* The lunar horizon and first project share a continuous background. */
+.home-page .opening {
+  display:flex; flex-direction:column; justify-content:center; align-items:flex-start;
+  min-height:clamp(510px,76svh,860px);
+  padding:clamp(54px,6vw,110px) var(--margin) clamp(100px,8vw,170px); background:var(--night);
+}
+.home-page .moonscape {overflow-anchor:none; position:absolute; inset:0; z-index:-2; background:#020406}
+.home-page .moonscape img {position:absolute; right:0; width:auto; max-width:none; mask-image:linear-gradient(90deg,transparent,#000 19%)}
+.home-page .moonscape::after {content:""; position:absolute; inset:0; background:linear-gradient(90deg,#02060a72,transparent 65%),linear-gradient(0deg,var(--night) 0%,#0b1723eb 5%,#0b17235c 21%,transparent 43%)}
+.home-page h1 {font-size:clamp(94px,10.6vw,196px)}
+.home-page .focus {font-size:clamp(25px,2.65vw,48px); margin:13px 0 22px}
+.home-page .intro > p {font-size:clamp(16px,1.25vw,23px)}
+.home-page .opening-links {margin-top:clamp(21px,2.15vw,38px)}
+.home-page .art-credit {position:absolute; bottom:13px; right:var(--margin)}
+.home-page #projects {background:linear-gradient(180deg,var(--night) 0%,#0e1c2a 17%,#0a121c 51%,#0a111b)}
+.home-page .project-heading {min-height:clamp(62px,6.6vw,120px)}
+.home-page .project-heading h2 {font-size:clamp(36px,4.55vw,85px)}
+.home-page .mission-lead {grid-template-columns:minmax(0,.98fr) minmax(0,1.02fr); gap:clamp(30px,5vw,110px); padding:clamp(28px,3.1vw,60px) 0}
+.home-page .mission-copy h3 {font-size:clamp(46px,5vw,94px); max-width:13ch; margin:10px 0 16px}
+.home-page .mission-copy .finding {max-width:47ch; font-size:clamp(16px,1.23vw,23px)}
+.home-page .mission-link {margin-top:9px}
+.home-page .phase-study {padding:clamp(15px,1.5vw,25px) 0; border-block:1px solid var(--edge)}
+.home-page .phase-study figcaption {border-bottom:1px solid #344452}
+.home-page .phase-study li+li {border-left:1px solid #344452}
+.home-page .phase-study svg {width:93%; height:clamp(90px,10.3vw,172px); margin:8px 0 7px}
+.home-page .phase-name {margin:2px 0 5px}
+.home-page .remaining {display:grid; grid-template-columns:minmax(0,1fr)}
+.home-page .project-piece {grid-template-rows:auto 1fr}
+.home-page .project-art {aspect-ratio:2.08}
+.home-page .project-copy {padding:20px 0 12px; align-self:start}
+.home-page .project-copy h3 {font-size:clamp(30px,3.1vw,55px)}
+.home-page .aircraft-stability {
+  grid-column:1/-1; position:relative; isolation:isolate; display:grid; grid-template-rows:auto; align-items:center;
+  min-height:clamp(390px,34vw,590px); background:#090f15; border-block:1px solid var(--edge);
+}
+.home-page .aircraft-stability .project-art {position:absolute; inset:0 0 0 36%; height:100%; aspect-ratio:auto; z-index:-1}
+.home-page .aircraft-stability .project-art::after {content:"";position:absolute;inset:0;background:linear-gradient(90deg,#090f15,transparent 32%)}
+.home-page .aircraft-stability .project-art img {object-position:53% 50%}
+.home-page .aircraft-stability .project-copy {width:42%; padding:clamp(24px,3.4vw,60px); align-self:center}
+.home-page .aircraft-stability h3 {font-size:clamp(34px,3.75vw,67px);text-wrap:pretty}
+.home-page .aircraft-stability .finding {max-width:34ch}
+.rudder-sequence {display:table;margin:18px 0 3px;border-top:1px solid #53606c;padding-top:10px}
+.rudder-sequence small {display:block;font:11px/1.4 Menlo,monospace;color:#b9c9d4}
+.rudder-sequence div {display:flex;align-items:center;gap:.45em;font-size:clamp(25px,2.4vw,44px);line-height:1.35;letter-spacing:-.045em;font-variant-numeric:tabular-nums}
+.rudder-sequence i {color:#dbbc88;font:400 .7em/1 sans-serif}
+.home-page .cansat-telemetry {
+  grid-template: auto / minmax(0, 1.35fr) minmax(0, 1fr);
+  align-items:center; gap:clamp(32px, 6vw, 112px);
+  padding:clamp(28px, 3.7vw, 64px) clamp(0px, 2.4vw, 46px);
+  border-bottom:0;
+}
+.home-page .cansat-telemetry .project-art {aspect-ratio:auto; background:transparent}
+.home-page .cansat-telemetry .telemetry-art {height:clamp(170px, 15vw, 250px); background:transparent}
+.home-page .cansat-telemetry .telemetry-art .art-label {top:0; left:0; font-size:16px}
+.home-page .cansat-telemetry .telemetry-art .graph {inset:32px 12px 24px 54px}
+.home-page .cansat-telemetry .telemetry-art .area {fill-opacity:.06}
+.home-page .cansat-telemetry .telemetry-art .gap-label {color:#d7c6ad; font-size:12px}
+.cansat-telemetry .reading {stroke:#c1e1f6; stroke-width:2px; vector-effect:non-scaling-stroke}
+.gap-readings {display:grid; grid-template-columns:repeat(3,1fr); margin:10px 0 0; border-top:1px solid var(--edge)}
+.gap-readings > div {padding:10px 4px 0 0}
+.gap-readings dt {font:12px/1.4 Menlo,monospace; color:var(--silver)}
+.gap-readings dd {margin:4px 0 0; color:var(--paper); font-size:clamp(16px,1.5vw,26px); letter-spacing:-.025em; font-variant-numeric:tabular-nums}
+.gap-readings .missing-reading dd {color:#e6c89d}
+.home-page .cansat-telemetry .project-copy {align-self:center; padding:0}
+.home-page .cansat-telemetry h3 {max-width:13ch; font-size:clamp(36px,4.2vw,72px)}
+.home-page .cansat-telemetry .finding {max-width:40ch}
+
+.home-page .jupiter-trajectories {
+  position:relative; isolation:isolate; grid-template-rows:auto; align-items:center;
+  margin-inline:calc(-1 * var(--margin)); min-height:clamp(360px,37vw,640px);
+  background:#05090e; border-block:1px solid var(--edge);
+}
+.home-page .jupiter-trajectories .project-art {
+  position:absolute; inset:0 0 0 29%; z-index:-1; aspect-ratio:auto; background:#05090e;
+  mask-image:linear-gradient(90deg,transparent,#000 36%);
+}
+.home-page .jupiter-trajectories .project-art img {object-position:65% 59%}
+.home-page .jupiter-trajectories .project-copy {
+  align-self:center; width:43%; padding:clamp(28px,3.5vw,60px) 0 clamp(28px,3.5vw,60px) var(--margin);
+}
+.home-page .jupiter-trajectories h3 {max-width:14ch; font-size:clamp(38px,4.6vw,85px)}
+.home-page .jupiter-trajectories .finding {max-width:39ch; color:#c8d2dc}
+.jupiter-result {display:flex; align-items:center; gap:clamp(12px,1.35vw,26px); margin:clamp(19px,2vw,36px) 0 0}
+.jupiter-result strong {font-weight:460; font-size:clamp(48px,5.5vw,98px); line-height:1; letter-spacing:-.075em; color:#efd5af; white-space:nowrap}
+.jupiter-result span {font-size:clamp(13px,1.04vw,18px); line-height:1.4; color:#e2e4e6}
+.home-page .jupiter-trajectories:focus-visible {outline-offset:-4px}
+.home-page .project-action {margin-top:12px;border-top:1px solid #53606c; column-gap:1.3em}
+.home-page .aircraft-stability .project-action {border-top:0}
+@media (prefers-reduced-motion:no-preference) {
+  @keyframes rudder-step { 45% {transform:translateX(4px);color:#fff2cd} }
+  .aircraft-stability:focus-visible .rudder-sequence i {animation:rudder-step 360ms ease-out}
+  .aircraft-stability:focus-visible .rudder-sequence i:nth-of-type(2) {animation-delay:220ms}
+  .aircraft-stability:focus-visible .rudder-sequence span {animation:command-cue 340ms ease-out}
+  @keyframes command-cue {45% {color:#f2c880}}
+  .rudder-sequence div span:nth-of-type(2) {--command-delay:220ms}
+  .rudder-sequence div span:nth-of-type(3) {--command-delay:440ms}
+  .aircraft-stability:focus-visible .rudder-sequence span {animation-delay:var(--command-delay,0ms)}
+}
+@media (prefers-reduced-motion:no-preference) and (hover:hover) and (pointer:fine) {
+  .aircraft-stability:hover .rudder-sequence i {animation:rudder-step 360ms ease-out}
+  .aircraft-stability:hover .rudder-sequence i:nth-of-type(2) {animation-delay:220ms}
+  .aircraft-stability:hover .rudder-sequence span {animation:command-cue 340ms ease-out var(--command-delay,0ms)}
+}
+@media (min-width:761px) and (max-height:770px) {
+  .home-page .opening {min-height:480px; padding-block:54px 80px}
+  .home-page .project-heading {min-height:62px}
+  .home-page .project-heading h2 {font-size:clamp(36px,3.6vw,56px)}
+  .home-page .mission-lead {align-items:start; padding:20px 0 25px}
+  .home-page .mission-copy h3 {max-width:none; font-size:clamp(38px,3.5vw,60px); margin:6px 0 12px}
+  .home-page .phase-study {padding-top:0; border-top:0}
+  .home-page .phase-study figcaption {padding-bottom:7px}
+  .home-page .phase-study svg {height:clamp(90px,8.5vw,140px)}
+}
+@media (min-width:761px) and (max-width:1020px) {
+  .home-page .mission-lead {gap:24px; grid-template-columns:1fr 1fr}
+  .phase-study li {padding-left:7px}
+}
+@media (max-width:760px) {
+  .home-page {--margin:clamp(18px,5vw,34px)}
+  .home-page .opening-links {gap:3px 14px}
+  .opening-links a,.index-link,.mission-link,.project-action {font-size:13px}
+  .opening-links .work-link {padding-inline:12px; gap:10px}
+  .project-heading {min-height:62px}
+  .home-page .mission-lead {grid-template-columns:minmax(0,1fr); gap:18px; padding:24px 0}
+  .home-page .mission-copy h3 {font-size:clamp(36px,9.7vw,61px); max-width:none; margin:6px 0 11px; text-wrap:pretty}
+  .home-page .mission-copy .finding {font-size:16px}
+  .home-page .mission-link {margin-top:3px}
+  .phase-study li {padding-left:8px}
+  .phase-name {font-size:clamp(18px,4.5vw,28px)}
+  .phase-target {font-size:13px}
+  .phase-study figcaption {font-family:inherit; font-size:13px}
+  .project-copy .finding {font-size:15px}
+  .home-page .opening {display:grid; grid-template-rows:auto auto; min-height:0; align-content:end; justify-content:stretch; padding:clamp(177px,43vw,278px) var(--margin) 15px}
+  .home-page .moonscape {inset:0 0 auto; height:clamp(224px,58vw,365px)}
+  .home-page .moonscape img {position:static; width:100%; mask-image:none; object-position:86% 38%}
+  .home-page .moonscape::after {background:linear-gradient(0deg,var(--night) 0%,#0b1723e3 8%,#0b172351 27%,transparent 58%)}
+  .home-page h1 {font-size:clamp(64px,16vw,110px)}
+  .home-page .focus {font-size:clamp(21px,5.2vw,33px); margin:8px 0 12px}
+  .home-page .intro > p {font-size:16px}
+  .home-page .opening-links {margin-top:16px}
+  .home-page .art-credit {right:auto; left:var(--margin); top:12px; bottom:auto; font-size:9px}
+  .home-page .project-heading {min-height:68px}
+  .home-page .project-heading h2 {font-size:clamp(31px,7.6vw,49px)}
+  .phase-study :is(.phase-time,.time-key) {display:none}
+  .phase-target span {display:block}
+  .phase-target span:last-child {color:#aebfcb}
+  .home-page .phase-study {padding:10px 0 12px}
+  .home-page .phase-study figcaption {padding-bottom:8px}
+  .home-page .phase-study svg {height:clamp(72px,20vw,118px); margin:4px 0}
+  .home-page .project-piece,.home-page .aircraft-stability {display:block; grid-column:auto; min-height:0; background:transparent; border-top:none}
+  .home-page .aircraft-stability .project-art {position:relative;inset:auto;z-index:auto}
+  .home-page .aircraft-stability .project-art::after {display:none}
+  .home-page .project-art,.home-page .aircraft-stability .project-art {height:auto; min-height:0; aspect-ratio:1.94}
+  .home-page .project-copy,.home-page .aircraft-stability .project-copy {width:100%;padding:14px 0 6px}
+  .home-page .project-copy h3 {font-size:clamp(27px,7vw,41px); margin:6px 0 8px}
+  .home-page .cansat-telemetry {display:grid;grid-template:"field" "title" "chart" "summary" "link" / minmax(0,1fr);gap:0;padding:26px 0 20px}
+  .home-page .cansat-telemetry .field {grid-area:field}
+  .home-page .cansat-telemetry .project-art {grid-area:chart;aspect-ratio:auto;margin:8px 0 16px}
+  .home-page .cansat-telemetry .telemetry-art {height:clamp(150px,41vw,205px)}
+  .home-page .cansat-telemetry .project-copy {display:contents}
+  .home-page .cansat-telemetry h3 {grid-area:title;max-width:none}
+  .home-page .cansat-telemetry .finding {grid-area:summary}
+  .home-page .cansat-telemetry .project-action {grid-area:link;justify-self:start}
+  .home-page .jupiter-trajectories {background:#05090e; border-top:1px solid var(--edge)}
+  .home-page .jupiter-trajectories .project-art {
+    position:relative; inset:auto; z-index:auto; height:clamp(178px,51vw,320px);
+    mask-image:linear-gradient(180deg,#000 69%,transparent);
+  }
+  .home-page .jupiter-trajectories .project-art img {object-position:60% 38%}
+  .home-page .jupiter-trajectories .project-copy {position:relative; width:100%; margin-top:-8px; padding:0 var(--margin) 24px}
+  .home-page .jupiter-trajectories h3 {font-size:clamp(32px,8.3vw,51px); max-width:16ch}
+  .jupiter-result {margin-top:16px}
+}
+@media (max-width:360px) {
+  .home-page .opening-links {gap:2px 10px}
+  .opening-links a {font-size:12px}
+
+}
+@media (max-width:369px) {
+  .phase-study ol {grid-template-columns:1fr}
+  .home-page .phase-study li {display:grid; grid-template-columns:66px 1fr; column-gap:12px; align-content:center; padding:4px 0; border-left:0}
+  .phase-study li+li {border-top:1px solid var(--edge)}
+  .home-page .phase-study svg {grid-row:span 2; width:66px; height:56px; margin:0}
+  .home-page .phase-name {align-self:end; margin:0 0 2px}
+  .phase-target span {display:inline}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .phase-study[data-sequence] .face-accent {animation:payload-pass 620ms ease-in-out 1}
+  .phase-study[data-sequence] li:nth-child(2) .face-accent {animation-delay:220ms}
+  .phase-study[data-sequence] li:nth-child(3) .face-accent {animation-delay:440ms}
+  @keyframes payload-pass {0%,100% {opacity:0} 38%,60% {opacity:.94}}
+}
+
+.career-preview,.home-bio {
+  max-width:1960px;margin:auto;padding:clamp(40px,5.5vw,100px) clamp(22px,4.1vw,82px);
+  display:grid;grid-template-columns:minmax(0,.62fr) minmax(0,1.55fr);gap:clamp(24px,5vw,90px);border-top:1px solid var(--line)
+}
+.career-preview h2,.home-bio h2 {font-size:clamp(38px,4.5vw,78px);letter-spacing:-.065em}
+.career-preview header .section-link,.home-bio .section-link {margin-top:10px}
+.career-rows article {display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(12px,2.2vw,35px);border-top:1px solid #495968;padding:20px 0 24px}
+.career-heading small {color:#d5bd93;font:11px/1.45 Menlo,monospace}
+.career-heading h3 {font-size:clamp(22px,2vw,38px);line-height:1.1;margin-top:7px}
+.career-heading a {display:inline-block;padding-bottom:5px}
+.career-heading a span {font-size:.56em;color:var(--ice);vertical-align:middle}
+.career-detail p {color:#d5e0e7;font-size:clamp(15px,1.2vw,21px);line-height:1.48}
+.career-detail small {display:block;color:#a9bbc9;font-size:13px;line-height:1.45;margin-top:9px}
+.home-bio {background:#142330}
+.home-bio div>p:first-child {font-size:clamp(32px,4.4vw,78px);line-height:1.06;letter-spacing:-.055em;max-width:24ch;text-wrap:balance}
+.home-bio .education {max-width:58ch;line-height:1.55;color:#bccbd6;margin-top:20px}
+@media (max-width:860px) {
+  .career-preview {grid-template-columns:1fr}
+  .career-preview header {display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+  .career-preview header .section-link {margin:0}
+}
+@media (max-width:600px) {
+  .career-preview,.home-bio {padding-inline:clamp(18px,5vw,30px)}
+  .home-bio {grid-template-columns:1fr}
+  .career-rows article {grid-template-columns:1fr;gap:6px;padding:16px 0 20px}
+  .career-heading h3 {margin-top:4px}
+  .career-heading a {padding:8px 0;min-height:44px}
+  .career-detail small {margin-top:6px}
+}
+
+/* One ruled plate connects the three equally long pointing tasks. */
+.home-page .phase-study {background:linear-gradient(120deg,#1b3040,#0d1d2b 73%);padding:12px clamp(12px,1.5vw,26px) 18px;border-block:1px solid #496173}
+.home-page .phase-study figcaption {color:#c6d5df}
+.home-page .phase-study li {padding:0;border-left:0}
+.home-page .phase-study svg {align-self:center;width:89%}
+.phase-rule {display:block;position:relative;width:100%;height:1px;margin:2px 0 9px;background:#738997}
+.phase-rule::before {content:"";display:block;position:absolute;left:0;top:-2px;width:5px;height:5px;border-radius:50%;background:#dfc49a}
+.phase-rule i {position:absolute;inset:0;background:#e8c999;transform:scaleX(0);transform-origin:left}
+.phase-study li:last-child .phase-rule::after {content:"";position:absolute;right:0;bottom:-2px;height:5px;border-right:1px solid #dfc49a}
+@media (prefers-reduced-motion:no-preference) {
+  .phase-study[data-sequence] .phase-rule i {animation:phase-line 620ms ease-out 1}
+  .phase-study[data-sequence] li:nth-child(2) .phase-rule i {animation-delay:220ms}
+  .phase-study[data-sequence] li:nth-child(3) .phase-rule i {animation-delay:440ms}
+  @keyframes phase-line {0% {transform:scaleX(0)} 50%,100% {transform:scaleX(1)} 100% {opacity:0}}
+}
+@media (max-width:760px) {
+  .home-page .phase-study {padding:10px 10px 13px}
+  .home-page .phase-study figcaption {font-size:12px}
+}
+@media (max-width:369px) {
+  .phase-rule {display:none}
+  .home-page .phase-study li {padding:4px 0}
+}

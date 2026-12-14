@@ -1,0 +1,37 @@
+---
+import Base from '../../layouts/Base.astro';
+import Figure from '../../components/Figure.astro';
+import FigureViewer from '../../components/FigureViewer.astro';
+import MissionTimeline from '../../components/MissionTimeline.astro';
+import {figures} from '../../data/lunar';
+import '../../styles/featured-cases.css';
+---
+<Base orbitTheme title="Lunar CubeSat simulation — Tyler Zenz" description="I used MATLAB to measure pointing error and commanded torque during a 7,500-second lunar CubeSat mission.">
+<article class="case wrap featured-case">
+ <a class="back case-back" href="/projects/">← All projects</a>
+ <header class="lunar-opening">
+  <div><p class="case-field">Spacecraft control · AEM 4305 · 2026</p>
+   <h1 class="case-heading">Lunar CubeSat simulation</h1></div>
+  <p class="case-summary">I modeled a CubeSat’s orbit and rotation in MATLAB. As it turned between the Moon, Gateway (a planned station in lunar orbit), and the Sun, I tracked its pointing error and the torque its controller commanded.</p>
+ </header>
+ <MissionTimeline />
+ <section class="chapter"><div class="chapter-title"><p class="meta">Implementation</p><h2>Building the MATLAB model</h2></div><div class="prose">
+ <h3>Start with the body frame</h3><p>I defined the geometry of a 4 kg, MinXSS-inspired spacecraft and assigned an axis to each pointing task. I wrote and checked conversions between direction cosine matrices, quaternions and 3-2-1 Euler angles so the orbit, sensors and controller could share a consistent frame.</p><Figure figure={figures.geometry}/>
+ <h3>Couple translation and rotation</h3><p>I integrated a two-body lunar orbit with MATLAB’s ode45, then propagated angular velocity with Euler’s rigid-body equations and attitude with quaternion kinematics. I joined the two models and added gravity-gradient torque so the spacecraft’s orientation and position both affected the rotational dynamics. Each pointing phase inherited the previous phase’s final state.</p>
+ <h3>Estimate attitude and close the loop</h3><p>I used TRIAD to estimate orientation from noisy Sun-sensor and lunar-horizon measurements. I built moving reference frames for the three targets, tested a detumble controller and used gyro feedback and gravity-gradient compensation to command torque during pointing.</p></div></section>
+ <section class="chapter"><div class="chapter-title"><p class="meta">Verification</p><h2>How I checked the integration</h2></div><div class="prose"><p>In a two-body orbit, total orbital energy should stay constant. I plotted the difference from its initial value over 12,000 seconds. At a solver tolerance of 10⁻² the energy drifts downward. The 10⁻⁶ and 10⁻¹² traces overlap near zero at the scale shown.</p><Figure figure={figures.energy}/><p>I made a separate conservation check with gravity-gradient and control torques switched off. Rotational kinetic energy should remain constant as angular velocity changes in the body frame. I also checked quaternion magnitude during propagation.</p></div></section>
+ <section class="chapter" id="pointing-results"><div class="chapter-title"><p class="meta">Simulation results</p><h2>How closely did the CubeSat hold its pointing direction?</h2></div>
+ <div class="prose"><p>I compared the spacecraft’s orientation with its commanded reference using an error quaternion. Figure 24 shows its four dimensionless components. After each large excursion, the scalar component returns toward one and the three vector components settle close to zero. That means the spacecraft is again close to its commanded orientation, with a small error remaining.</p>
+ <Figure figure={figures.error}/><p>Relay begins at 2,500 seconds and recharge at 5,000 seconds. The error quaternion changes sharply near 2,800 and 6,500 seconds, around the same times as the torque bursts in Figure 23. The plots alone don’t establish what caused those events.</p></div></section>
+ <section class="chapter assumptions"><div class="chapter-title"><p class="meta">Assumptions</p><h2>Reading the results</h2></div><div class="prose"><p>The model treats the spacecraft as a rigid body in a two-body lunar orbit with gravity-gradient torque, modeled actuators and simulated sensor noise. Gateway position data and a Sun direction define the relay and recharge targets.</p><p>The plots describe simulated attitude error and control effort. Assessing image quality, data throughput or battery charge would require separate payload, link or power models.</p></div></section>
+ <a class="back" href="/projects/">← All projects</a>
+</article>
+<FigureViewer />
+</Base>
+
+<style>
+ .lunar-opening {display:grid;grid-template-columns:1fr 1.04fr;align-items:end;gap:5vw;padding:clamp(12px,2vw,34px) 0 clamp(23px,3.2vw,54px)}
+ .lunar-opening .case-heading {max-width:15ch}
+ .case-summary {max-width:58ch}
+ @media(max-width:760px){.lunar-opening {grid-template-columns:1fr;gap:12px;padding:8px 0 22px}}
+</style>

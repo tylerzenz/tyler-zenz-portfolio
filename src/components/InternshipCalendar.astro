@@ -1,0 +1,41 @@
+---
+import {internships} from '../data/portfolio';
+const years = internships.flatMap(job => [Number(job.startMonth.slice(0,4)), Number(job.endMonth.slice(0,4))]);
+const firstYear = Math.min(...years);
+const yearCount = Math.max(...years) - firstYear + 1;
+const monthIndex = (period:string) => {
+  const [year, month] = period.split('-').map(Number);
+  return (year-firstYear)*12 + month-1;
+};
+---
+<nav class="calendar" aria-label="Jump to an industry internship" style={`--years:${yearCount}`}>
+  <div class="scale"><p>Industry internships</p><div class="years">
+    {Array.from({length:yearCount}, (_,i)=><span>{firstYear+i}</span>)}
+  </div></div>
+  {internships.map(job => <a href={'#'+job.id} aria-label={job.shortName+', '+job.date}>
+    <span class="employer"><span>{job.shortName}</span><small>{job.date}</small></span>
+    <span class="months" aria-hidden="true"><i style={`grid-column:${monthIndex(job.startMonth)+1} / ${monthIndex(job.endMonth)+2}`}></i></span>
+  </a>)}
+</nav>
+<style>
+  .calendar {padding:clamp(14px,2vw,32px);background:linear-gradient(120deg,#182b3b,#10202e);border-block:1px solid #3f5463}
+  .calendar>a,.scale {display:grid;grid-template-columns:minmax(108px,.72fr) minmax(0,1.3fr);gap:12px;align-items:center}
+  .scale {padding-bottom:8px}
+  .scale p,.years {color:#cfdddf;font:11px/1.5 Menlo,monospace}
+  .years {display:grid;grid-template-columns:repeat(var(--years),1fr)}
+  .calendar a {min-height:45px;border-top:1px solid #344956;position:relative}
+  .employer {padding:8px 0;font-size:clamp(13px,1.02vw,17px);line-height:1.25}
+  .employer>span {text-decoration:underline;text-underline-offset:3px;text-decoration-color:#698799}
+  .employer small {display:block;margin-top:3px;color:#b0c3d2;font:10px/1.35 Menlo,monospace}
+  .calendar a:is(:hover,:focus-visible) .employer {color:#e6cfab}
+  .months {display:grid;grid-template-columns:repeat(calc(12 * var(--years)),1fr);align-items:center;
+    align-self:stretch;background:repeating-linear-gradient(90deg,#486174 0 1px,transparent 1px calc(100% / var(--years))),
+      repeating-linear-gradient(90deg,#2c4352 0 1px,transparent 1px calc(25% / var(--years)))}
+  .months::before {content:"";grid-area:1/1/2/-1;height:1px;background:#496072}
+  .months i {grid-row:1;height:7px;background:#c6dfec;border-inline:2px solid #ecf6fb}
+  .calendar a:is(:hover,:focus-visible) i {background:#e4c58f;border-color:#f7dfb6}
+  @media (prefers-reduced-motion:no-preference) {
+    .months i {transition:background-color .18s,transform .18s}
+    .calendar a:is(:hover,:focus-visible) i {transform:scaleY(1.4)}
+  }
+</style>

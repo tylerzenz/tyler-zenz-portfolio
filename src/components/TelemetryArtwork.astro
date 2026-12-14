@@ -1,0 +1,61 @@
+---
+import { altitudeRuns, packets, missingPacket, lastPacket, plot, x, y } from '../data/cansat';
+interface Props { animated?: boolean; axes?: boolean; label?: string }
+const { animated = false, axes = false, label = 'Sample telemetry' } = Astro.props;
+const sweepMs = 1750;
+---
+<div class:list={['telemetry-art', {'with-axes': axes}]} role="img" aria-label={label + '. Altitude rises, levels off and begins to fall. Packet 24 is missing.'}>
+  <span class="art-label" aria-hidden="true">{label}</span>
+  <div class="graph">
+  {axes && <>
+    {[0,400,800].map(metres=><span class="alt-tick" aria-hidden="true" style={`top:${100*(y(metres)-13)/208}%`}>{metres} m</span>)}
+    <span class="packet-tick" aria-hidden="true">1</span><span class="packet-tick last" aria-hidden="true">{lastPacket}</span>
+  </>}
+  <svg data-telemetry-art viewBox={`${plot.left} 13 ${plot.right - plot.left} 208`} preserveAspectRatio="none" aria-hidden="true" focusable="false">
+    {[0, 400, 800].map(value => <path class="guide" d={`M${plot.left} ${y(value)} H${plot.right}`} />)}
+    <path class="missing" d={`M${x(missingPacket)} ${plot.top} V${plot.bottom + 3}`} />
+    {altitudeRuns.map(run => <path class="area" d={`${run.path} V${plot.bottom} H${x(run.first)} Z`} />)}
+    {altitudeRuns.map(run => <path class="trace" d={run.path} />)}
+    {packets.map(row => <circle class="reading" cx={x(row.number)} cy={y(row.altitude)} r="1.8" />)}
+    {animated && altitudeRuns.map(run =>
+      <circle class="sweep" r="3.5" style={`offset-path:path('${run.path}');--duration:${sweepMs*(run.last-run.first)/(lastPacket-1)}ms;--delay:${sweepMs*(run.first-1)/(lastPacket-1)}ms`} />
+    )}
+  </svg>
+  <span class="gap-label" style={`left:${100 * (x(missingPacket) - plot.left) / (plot.right - plot.left)}%`} aria-hidden="true">Packet {missingPacket} missing</span>
+  </div>
+</div>
+<style>
+  .telemetry-art {
+    position: relative; width: 100%; height: 100%; overflow: hidden;
+    background: linear-gradient(135deg,#182631 0%,#101d27 52%,#0b151d 100%);
+  }
+  .art-label { position:absolute; left:5.4%; top:7%; font:500 clamp(12px,1.1vw,16px)/1.2 Menlo,monospace; color:#d3e8f6; }
+  .graph {position:absolute;inset:20% 6% 12%}
+  svg {display:block;width:100%;height:100%;overflow:visible}
+  .guide {fill:none;stroke:#7899ad;opacity:.22;stroke-width:1;vector-effect:non-scaling-stroke}
+  .missing {fill:none;stroke:#a6bbc9;opacity:.64;stroke-width:1;stroke-dasharray:3 4}
+  .gap-label {position:absolute;top:100%;transform:translateX(-50%);font:clamp(10px,.8vw,12px)/1.15 Menlo,monospace;color:#b6cbd9;white-space:nowrap}
+  .with-axes .gap-label {transform:translateX(-83%)}
+  .area {fill:#82badf;fill-opacity:.055}
+  .with-axes {background:linear-gradient(145deg,#1c3448,#102434 58%,#091722)}
+  .with-axes .graph {inset:23% 7% 16% 15%}
+  .with-axes .area {fill-opacity:.12}
+  .with-axes .art-label {top:8%;left:6%;font:500 clamp(14px,1.2vw,20px)/1.2 "Helvetica Neue",Arial,sans-serif}
+  .alt-tick,.packet-tick {position:absolute;font:11px/1 Menlo,monospace;color:#bbccda}
+  .alt-tick {right:calc(100% + 7px);transform:translateY(-50%);white-space:nowrap}
+  .packet-tick {top:100%;left:0}
+  .packet-tick.last {left:auto;right:0}
+  .trace {fill:none;stroke:#93c6ea;stroke-linejoin:round;stroke-width:2;vector-effect:non-scaling-stroke}
+  .reading {fill:#c1e1f6}
+  .sweep {visibility:hidden;fill:white;offset-anchor:0 0;offset-rotate:0deg}
+  @keyframes trace-pass {
+    from {visibility:visible;offset-distance:0%}
+    to {visibility:visible;offset-distance:100%}
+  }
+  @media (prefers-reduced-motion:no-preference) {
+    :global(.feature-link:focus-visible) .sweep {animation:trace-pass var(--duration) linear var(--delay) 1}
+  }
+  @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+    :global(.feature-link:hover) .sweep {animation:trace-pass var(--duration) linear var(--delay) 1}
+  }
+</style>

@@ -1,0 +1,52 @@
+---
+import {featuredProjects, lunarProject, lunarFinding, projectPath} from '../data/portfolio';
+import {phases, missionEnd, seconds} from '../data/lunar';
+import {reduction} from '../data/jupiter';
+import {missingPacket, packets} from '../data/cansat';
+import FaceStudy from './FaceStudy.astro';
+import TelemetryArtwork from './TelemetryArtwork.astro';
+const gapReadings = [missingPacket - 1, missingPacket, missingPacket + 1].map(number => ({
+  number, reading: packets.find(packet => packet.number === number),
+}));
+---
+  <section id="projects" aria-labelledby="selected-title">
+    <div class="project-heading"><h2 id="selected-title">Selected projects</h2><a class="index-link" href="/projects/">All projects <span aria-hidden="true">→</span></a></div>
+    <article class="mission-lead">
+      <div class="mission-copy"><p class="field">Spacecraft attitude control</p><h3>{lunarProject.title}</h3>
+        <p class="finding">{lunarFinding}</p>
+        <a class="mission-link" href={projectPath(lunarProject) + '#mission'}>Explore the mission timeline <span aria-hidden="true">↗</span></a>
+      </div>
+      <figure class="phase-study">
+        <figcaption><span>Illustrative payload drawings</span><span class="time-key">Simulated time · s</span></figcaption>
+        <ol>
+          {phases.map((phase, i) => <li>
+            <FaceStudy face={phase.face} />
+            <span class="phase-rule" aria-hidden="true"><i></i></span>
+            <span class="phase-time">{seconds(phase.start)}–{seconds(phases[i + 1]?.start ?? missionEnd)}</span>
+            <strong class="phase-name">{phase.name}</strong>
+            <span class="phase-target"><span>{phase.face}</span> <span>toward {phase.targetLabel}</span></span>
+          </li>)}
+        </ol>
+      </figure>
+    </article>
+    <div class="remaining" id="featured-aircraft">{featuredProjects.map(({project, finding}) =>
+      <a class:list={['feature-link','project-piece', project.slug]} href={projectPath(project)} aria-labelledby={'home-'+project.slug} data-aircraft-link={project.image === 'aircraft' || undefined}>
+        <div class="project-art">{project.image ? <img src={'/art/'+project.image+'.jpg'} alt="" width="900" height="600" loading="lazy" data-aircraft-art={project.image === 'aircraft' || undefined} /> : <>
+          <TelemetryArtwork animated axes label="Sample altitude by packet" />
+          <dl class="gap-readings">{gapReadings.map(({number, reading}) =>
+            <div class:list={[{'missing-reading': !reading}]}><dt>Packet {number}</dt><dd>{reading ? reading.altitude.toFixed(1) + ' m' : 'No reading'}</dd></div>
+          )}</dl>
+        </>}
+        </div>
+        <div class="project-copy"><p class="field">{project.field}</p>
+          <h3 id={'home-'+project.slug}>{project.slug === 'aircraft-stability' ? <><span class="keep">Aircraft stability</span> and gust response</> : project.title}</h3>
+          <p class="finding">{finding}</p>
+          {project.image === 'jupiter' && <div class="jupiter-result"><strong>≈ {reduction}%</strong><span>less velocity change from propulsion<br />than the direct route</span></div>}
+          {project.image === 'aircraft' && <div class="rudder-sequence">
+            <small>Commanded rudder angle · Fig. 4</small>
+            <div><span>−5°</span> <i>→</i> <span>+5°</span> <i>→</i> <span>−5°</span></div>
+          </div>}
+          <span class="project-action">{project.homeLink} <span aria-hidden="true">↗</span></span>
+        </div>
+      </a>)}</div>
+  </section>

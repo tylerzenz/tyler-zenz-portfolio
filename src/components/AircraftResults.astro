@@ -1,0 +1,88 @@
+---
+import AircraftPlot from './AircraftPlot.astro';
+import FigureViewer from './FigureViewer.astro';
+---
+<section class="aircraft-setup">
+  <h2>The gust test</h2>
+  <div class="prose"><p>In the SOFIA II course scenario, a modified 747-200 carries an infrared telescope. A gust can set the aircraft rolling and yawing while the telescope is trying to hold its line of sight.</p>
+  <p>I modeled the gust by starting the relative airflow 3° off the aircraft’s centerline, a disturbance called sideslip. I designed a rudder-only controller using pole placement in MATLAB, then ran the same disturbance in Simulink at Mach 0.7 and Mach 0.8. Both runs started at 40,000 feet.</p></div>
+</section>
+<section class="response-comparison" id="gust-responses" aria-labelledby="roll-heading" tabindex="-1">
+  <div class="comparison-heading">
+    <div><h2 id="roll-heading">Roll after the gust</h2>
+      <p class="lead">Both plots show bank angle on the same −10° to +10° scale. The gold bracket marks the first 20 seconds without feedback.</p></div>
+    <fieldset class="time-switch">
+      <legend>Compare time windows</legend>
+      <div class="time-options">
+        <label><input id="report-time" type="radio" name="aircraft-time" checked/><span>Report windows</span></label>
+        <label><input id="match-time" type="radio" name="aircraft-time"/><span>First 20 seconds</span></label>
+      </div>
+    </fieldset>
+  </div>
+  <div class="conditions" aria-label="Flight conditions"><span class="mach-low">Mach 0.7 · Blue</span><span class="mach-high">Mach 0.8 · Red</span></div>
+  <div class="comparison-plots"><AircraftPlot kind="open"/><AircraftPlot kind="closed"/></div>
+  <p class="comparison-reading">At Mach 0.8, feedback reduced the first bank excursion from about −10° to about −6°. Without feedback the aircraft oscillated for tens of seconds. With feedback, both traces returned close to trim after a smaller overshoot.</p>
+  <p class="source-note">These are the traces from the bottom panels of Figures 2 and 3 in my AEM 4303W report. The originals use different vertical scales and span 100 and 20 seconds respectively. Matching the windows enlarges the first fifth of Figure 2.</p>
+  <div class="interpretation">
+    <div><h3>The settling-time target</h3>
+      <p>I prioritized the frequency and damping of Dutch roll for crew comfort. My report estimates that sideslip, roll rate, and yaw rate returned close to trim within about 8 seconds at both speeds. For roll angle, it estimates about 12 seconds at Mach 0.8, beyond the 5–10 second target.</p></div>
+    <aside><h3>Where Figure 3 and the text disagree</h3>
+      <p>The report assigns the slower return to Mach 0.8. The red trace has the larger early overshoot, but the blue Mach 0.7 trace stays visibly above zero longer. Figure 3 gives no tolerance band for “settled,” so the plot alone can’t confirm the 12-second estimate or which condition settled last.</p></aside>
+  </div>
+</section>
+<section class="rudder-evidence" id="rudder-command" aria-labelledby="rudder-heading" tabindex="-1">
+  <div class="command-copy"><h2 id="rudder-heading">What the rudder had to do</h2>
+    <div class="travel"><strong>10°</strong><span>of commanded travel<br />per full reversal</span></div>
+    <p>The dashed lines in Figure 4 mark the rudder limits. Both commands start at −5°, swing to +5°, then return to −5° in the first few seconds. A smaller correction follows as the aircraft returns toward trim.</p>
+    <p>The commands stayed within the angle limits. To judge whether a real rudder could follow them, I’d also need its maximum speed under load and the loads its structure could withstand.</p>
+  </div>
+  <div class="command-plot"><div class="conditions" aria-label="Flight conditions"><span class="mach-low">Mach 0.7 · Blue</span><span class="mach-high">Mach 0.8 · Red</span></div>
+    <AircraftPlot kind="rudder"/></div>
+</section>
+<FigureViewer allowZoom fitOnOpen />
+<style>
+  .aircraft-setup,.response-comparison,.rudder-evidence {padding-block:clamp(28px,3.8vw,64px);border-top:1px solid var(--line)}
+  .aircraft-setup,.rudder-evidence {display:grid;align-items:start;gap:clamp(24px,4.5vw,74px)}
+  .aircraft-setup {grid-template-columns:minmax(0,.8fr) minmax(0,1.3fr)}
+  h2 {font-size:clamp(31px,3.65vw,64px);line-height:1.04;letter-spacing:-.055em}
+  .response-comparison,.rudder-evidence {scroll-margin:6px}
+  .comparison-heading {display:flex;align-items:end;justify-content:space-between;flex-wrap:wrap;gap:18px 24px}
+  .comparison-heading>div {flex:1 1 360px}
+  .comparison-heading .lead {max-width:60ch;margin:12px 0 0;padding:0;font-size:clamp(15px,1.2vw,20px);line-height:1.5;color:#c1cfd9}
+  .time-switch {display:block;min-width:0}
+  .time-switch legend {position:static;clip-path:none;height:auto;width:auto;overflow:visible;margin-bottom:7px;color:#c0cfd9;font-size:13px;line-height:1.3}
+  .time-options {display:flex;gap:2px;background:#283a49;padding:1px}
+  .time-options label {position:relative;flex:1;min-width:0}
+  .time-options input {position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;clip-path:none;cursor:pointer}
+  .time-options span {display:flex;justify-content:center;align-items:center;padding:9px 13px;min-height:44px;background:#101c28;color:#c9d7df;font-size:14px;white-space:nowrap}
+  .time-options input:checked+span {background:#d7e6ef;color:#102132;box-shadow:inset 0 -3px #b2cbdc;font-weight:600}
+  .time-options input:focus-visible+span {outline:2px solid #ebc78a;outline-offset:-3px}
+  .conditions {display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px;margin:18px 0 12px;font-size:13px;color:#cbd8e3}
+  .conditions span {display:inline-flex;align-items:center;gap:7px}
+  .conditions span::before {content:"";display:block;width:20px;border-top:3px solid #87c4ff}
+  .conditions .mach-high::before {border-color:#ff9196}
+  .comparison-plots,.interpretation {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,1.7vw,28px)}
+  .source-note {margin:11px 0 0;max-width:95ch;font-size:13px;line-height:1.5;color:#abbdca}
+  .comparison-reading {margin:16px 0 0;max-width:85ch;color:#dce6ec;font-size:clamp(15px,1.23vw,20px);line-height:1.5}
+  .interpretation {margin-top:clamp(22px,2.4vw,40px)}
+  .interpretation>div,.interpretation aside {border-top:1px solid #3f5263;padding-top:15px}
+  .interpretation aside {border-color:#ae9167}
+  .interpretation h3 {font-size:clamp(19px,1.7vw,29px);margin:0 0 9px}
+  .interpretation p,.command-copy p {color:#c1cdd7;font-size:clamp(15px,1.12vw,19px);line-height:1.58;max-width:64ch}
+  .rudder-evidence {grid-template-columns:minmax(0,.84fr) minmax(0,1.25fr)}
+  .command-plot {min-width:0}
+  .command-plot .conditions {margin-top:0}
+  .travel {display:flex;align-items:center;gap:13px;margin:clamp(16px,2vw,32px) 0}
+  .travel strong {font-size:clamp(56px,5.6vw,96px);letter-spacing:-.07em;line-height:.92;font-weight:470;color:#e4c99c}
+  .travel span {color:#d6dfe7;font-size:clamp(14px,1.2vw,20px);line-height:1.25}
+  .command-copy p+p {margin-top:12px}
+  @supports not selector(:has(input:checked)) {.time-switch {display:none}}
+  @media(max-width:760px) {
+    .aircraft-setup,.rudder-evidence {grid-template-columns:1fr;gap:17px}
+    .time-options span {font-size:13px;padding-inline:12px}
+    .conditions {margin-block:14px 9px}
+    .comparison-heading {gap:14px}
+    .interpretation {grid-template-columns:1fr;gap:17px}
+  }
+  @media(max-width:650px) {.comparison-plots {grid-template-columns:1fr}}
+</style>

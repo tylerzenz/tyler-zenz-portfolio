@@ -1,0 +1,66 @@
+---
+import { projects, projectPath, linkedIn } from '../data/portfolio';
+const current = (path: string) => Astro.url.pathname.replace(/\/$/, '') === path.replace(/\/$/, '') ? 'page' : undefined;
+---
+<header class="site-header">
+  <div class="nav-dismiss" aria-hidden="true"></div>
+  <nav class="masthead wrap" aria-label="Main navigation">
+    <a class="brand" href="/" aria-current={current('/')}>Tyler Zenz</a>
+    <button id="menu-toggle" type="button" aria-expanded="false" aria-controls="nav-links">Menu <span aria-hidden="true">☰</span></button>
+    <div id="nav-links">
+      <div class="project-nav">
+        <a href="/projects/" aria-current={current('/projects/')}>Projects</a>
+        <details class="project-disclosure">
+          <summary aria-label="Individual project links" aria-controls="nav-projects"><span class="list-label" aria-hidden="true">List</span><span class="chevron" aria-hidden="true"></span></summary>
+          <ul id="nav-projects">{projects.map(project =>
+            <li><a href={projectPath(project)} aria-current={current(projectPath(project))}>{project.title}</a></li>
+          )}</ul>
+        </details>
+      </div>
+      <a href="/experience/" aria-current={current('/experience/')}>Experience</a>
+      <a href="/about/" aria-current={current('/about/')}>About</a>
+      <a class="profile-link" href={linkedIn}>LinkedIn <span aria-hidden="true">↗</span></a>
+    </div>
+  </nav>
+</header>
+<script>
+  const nav = document.querySelector<HTMLElement>('.masthead')!;
+  const toggle = document.querySelector<HTMLButtonElement>('#menu-toggle')!;
+  const disclosure = nav.querySelector<HTMLDetailsElement>('details')!;
+  const arrow = disclosure.querySelector('summary')!;
+  const compact = matchMedia('(max-width: 760px)');
+  nav.classList.add('enhanced');
+
+  function closeMenus() {
+    disclosure.open = false;
+    toggle.setAttribute('aria-expanded', 'false');
+  }
+  toggle.addEventListener('click', () => {
+    const wasOpen = toggle.getAttribute('aria-expanded') === 'true';
+    closeMenus();
+    toggle.setAttribute('aria-expanded', String(!wasOpen));
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return;
+    if (disclosure.open) {
+      disclosure.open = false;
+      arrow.focus();
+    } else if (toggle.getAttribute('aria-expanded') === 'true') {
+      closeMenus();
+      toggle.focus();
+    }
+  });
+  // Wait for a confirmed focus destination. A blur during a touch gesture can
+  // have no related target even when the user is activating another nav link.
+  document.addEventListener('focusin', event => {
+    if (event.target instanceof Node && !nav.contains(event.target)) closeMenus();
+  });
+  // Keep the surface under an outside press in place until the click completes.
+  document.querySelector('.nav-dismiss')!.addEventListener('click', () => {
+    const opener = compact.matches ? toggle : arrow;
+    closeMenus();
+    opener.focus({ preventScroll: true });
+  });
+  compact.addEventListener('change', closeMenus);
+  window.addEventListener('pageshow', closeMenus);
+</script>

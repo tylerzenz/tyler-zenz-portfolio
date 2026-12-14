@@ -1,0 +1,37 @@
+---
+import type {Project} from '../data/portfolio';
+interface Props {project: Project}
+const {project} = Astro.props;
+---
+<header class="aircraft-opening">
+  <div class="title-block">
+    <p class="case-field">{project.field} · AEM 4303W · {project.date}</p>
+    <h1 class="case-heading">{project.title}</h1>
+  </div>
+  <img data-aircraft-art src="/art/aircraft.jpg" width="900" height="600" alt="Illustration of the modified Boeing 747 in flight." />
+  <div class="result">
+    <p class="case-summary">I designed rudder feedback to steady a simulated 747 after a gust. It damped roll and yaw, but the commanded rudder angle swung from −5° to +5° and back in the first few seconds.</p>
+    <div class="evidence-links">
+      <a class="back evidence-link" href="#gust-responses">Compare the gust responses <span aria-hidden="true">↓</span></a>
+      <a class="back evidence-link" href="#rudder-command">Inspect the rudder command <span aria-hidden="true">↓</span></a>
+    </div>
+  </div>
+</header>
+<style>
+  .aircraft-opening {
+    display:grid;grid-template-columns:minmax(0, .82fr) minmax(0, 1.18fr);
+    grid-template-areas:"title art" "result art";column-gap:clamp(24px,4vw,66px);
+    padding:clamp(10px,1.4vw,25px) 0 clamp(24px,3vw,48px);
+  }
+  .title-block {grid-area:title;align-self:end}
+  .result {grid-area:result;padding-top:18px;max-width:54ch}
+  img {grid-area:art;align-self:center;display:block;width:100%;height:auto;aspect-ratio:1.76;object-fit:cover;object-position:50% 49%}
+  .evidence-links {display:flex;flex-wrap:wrap;gap:0 22px;margin-top:8px}
+  .evidence-link {gap:5px;text-decoration:underline;text-underline-offset:.3em;text-decoration-color:#7998af}
+  @media(max-width:760px) {
+    .aircraft-opening {grid-template-columns:1fr;grid-template-areas:"title" "art" "result";gap:15px;padding:8px 0 16px}
+    img {aspect-ratio:1.94}
+    .result {padding:0}
+    .evidence-links {margin-top:2px}
+  }
+</style>

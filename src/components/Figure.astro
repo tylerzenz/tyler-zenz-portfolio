@@ -1,0 +1,8 @@
+---
+interface Props {
+  figure: { number: number; file: string; title: string; alt: string };
+}
+const {figure: f} = Astro.props;
+const src='/figures/'+f.file;
+---
+<figure class="original"><a class="plot" aria-haspopup="dialog" href={src} aria-label={'Expand Figure '+f.number+' — '+f.title}><img src={src} loading="lazy" alt={f.alt} /></a><figcaption><span><b>Fig. {f.number}</b> {f.title}</span><a href={src} class="expand" aria-haspopup="dialog" aria-label={'Expand Figure '+f.number+' in dialog'}>Expand ↗</a></figcaption></figure>

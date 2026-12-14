@@ -1,0 +1,48 @@
+---
+import Base from '../layouts/Base.astro';
+import InternshipCalendar from '../components/InternshipCalendar.astro';
+import { experience, projectPath } from '../data/portfolio';
+import '../styles/orbit-trial.css';
+---
+<Base orbitTheme title="Experience — Tyler Zenz" description="Industry internships, navigation research, engineering teams and earlier work.">
+<div class="wrap collection experience-page">
+  <header class="experience-opening">
+    <div><h1 class="page-title">Experience</h1>
+    <p>I’ve checked flight software against hand calculations, tested satellite simulations, and built models for aircraft studies.</p></div>
+    <InternshipCalendar />
+  </header>
+  <nav class="section-nav" aria-label="Experience sections">{experience.map(group=><a href={'#'+group.id}>{group.title} ↓</a>)}</nav>
+  {experience.map(group=><section class="experience-group" id={group.id} tabindex="-1">
+    <h2>{group.title}</h2><div class="jobs">{group.positions.map(job=><article id={job.id} tabindex={job.id ? '-1' : undefined}>
+      <div class="job-heading"><small>{job.date}</small><h3>{job.organization}</h3><div class="organization">{job.role}</div></div>
+      {job.contribution && <p>{job.contribution}{job.project && <><br /><a class="section-link" href={projectPath(job.project)}>{job.project.title} →</a></>}</p>}
+    </article>)}</div>
+  </section>)}
+</div>
+</Base>
+<style>
+  .experience-page {max-width:1680px}
+  .experience-opening {display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:clamp(32px,7vw,110px);margin-bottom:clamp(24px,3vw,48px)}
+  .experience-opening h1 {margin:0 0 18px}
+  .experience-opening p {max-width:44ch;color:#c1cfd9;font-size:clamp(18px,1.6vw,27px);letter-spacing:-.023em;line-height:1.45;text-wrap:pretty}
+  .section-nav {border-bottom:0}
+  .experience-group {display:grid;grid-template-columns:minmax(0,.56fr) minmax(0,1.7fr);gap:clamp(18px,4vw,74px);border-top:1px solid #415160;padding-block:clamp(24px,3vw,56px)}
+  .experience-group h2 {font-size:clamp(32px,3.25vw,60px);max-width:11ch}
+  .jobs article {grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(14px,2.6vw,44px);align-items:start;scroll-margin-top:18px;padding:22px 0}
+  .jobs article:first-child {border-top:0;padding-top:0}
+  .jobs small {display:block;text-align:left;font:11px/1.55 Menlo,monospace;color:#d7bd91}
+  .jobs h3 {margin-top:8px;font-size:clamp(21px,2vw,34px)}
+  .jobs p {font-size:clamp(15px,1.1vw,19px);line-height:1.62;color:#c4d0d9}
+  #earlier-work .jobs article {display:block}
+  @media (max-width:900px) {
+    .experience-group {grid-template-columns:1fr}
+    .experience-group h2 {max-width:none;margin:0}
+  }
+  @media (max-width:760px) {
+    .experience-opening {grid-template-columns:1fr;gap:22px}
+    .jobs article {display:grid;grid-template-columns:1fr;gap:12px}
+    .jobs p {grid-row:auto}
+    .section-nav {column-gap:18px}
+    .section-nav a {min-height:44px}
+  }
+</style>

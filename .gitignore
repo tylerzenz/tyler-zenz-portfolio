@@ -1,0 +1,20 @@
+# Dependencies and generated Astro files
+node_modules/
+.astro/
+/dist/
+
+# Local review builds and design studies
+/*-preview/
+/homepage-baseline-check/
+/homepage-concept-*/
+/prototypes/
+/cloudflare-preview*/
+
+# Private material and local settings
+/references/
+/review/
+.env
+.env.*
+!.env.example
+.DS_Store
+*.log

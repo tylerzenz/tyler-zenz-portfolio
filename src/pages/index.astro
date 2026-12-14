@@ -1,0 +1,34 @@
+---
+import '../styles/orbit-trial.css';
+import '../styles/home.css';
+import Base from '../layouts/Base.astro';
+import FeaturedProjects from '../components/FeaturedProjects.astro';
+import {internships, lunarProject, projectPath} from '../data/portfolio';
+---
+<Base orbitTheme artworkTransition title="Tyler Zenz — Aerospace engineering & software" description="Aerospace engineering and software projects by Tyler Zenz, from lunar spacecraft attitude control to aircraft stability.">
+<div class="home-page">
+  <section class="opening" aria-labelledby="name">
+    <div class="identity"><h1 id="name"><span>Tyler</span> <span>Zenz</span></h1><p class="focus">Aerospace engineering &amp; software</p></div>
+    <div class="moonscape">
+      <img src="/art/lunar-orbit.jpg" width="1774" height="887" alt="Artist’s illustration of a CubeSat in sunlight above the lunar horizon." fetchpriority="high" />
+    </div>
+    <div class="intro"><p>I write software to simulate how aircraft and spacecraft move, navigate and respond to control inputs.</p>
+      <div class="opening-links"><a class="work-link" href="#projects">Explore my work <span aria-hidden="true">↓</span></a><a class="intro-link" href={projectPath(lunarProject)}>Lunar CubeSat simulation <span aria-hidden="true">↗</span></a></div>
+    </div>
+    <p class="art-credit">Lunar orbit · Artist’s illustration</p>
+  </section>
+  <FeaturedProjects />
+</div>
+<section id="experience" class="career-preview" aria-labelledby="career-title">
+  <header><h2 id="career-title">Experience</h2><a class="section-link" href="/experience/">View experience →</a></header>
+  <div class="career-rows">{internships.map(job =>
+    <article><div class="career-heading"><small>{job.date}</small><h3><a href={'/experience/#'+job.id}>{job.organization}&nbsp;<span aria-hidden="true">↗</span></a></h3></div>
+      <div class="career-detail"><p>{job.preview}</p><small>{job.role}</small></div></article>
+  )}</div>
+</section>
+<section id="about" class="home-bio"><h2>About me</h2><div><p>I enjoy the point where a physics problem becomes a program I can run.</p>
+  <p class="education">I study Aerospace Engineering and Mechanics at the University of Minnesota, with minors in Computer Science and Astrophysics.</p><a class="section-link" href="/about/">More about me →</a></div></section>
+</Base>
+<script>
+  import '../scripts/home-motion';
+</script>

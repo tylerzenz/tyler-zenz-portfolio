@@ -1,0 +1,52 @@
+---
+interface Props { allowZoom?: boolean; fitOnOpen?: boolean }
+const {allowZoom = false, fitOnOpen = false} = Astro.props;
+---
+<dialog class="figure-viewer" aria-labelledby="figure-title" data-fit-on-open={fitOnOpen || undefined}>
+  <div class="dialog-bar"><h2 id="figure-title"></h2><button id="close-figure" autofocus>Close ×</button></div>
+  <div class="dialog-image" tabindex={allowZoom ? 0 : undefined} role={allowZoom ? 'region' : undefined} aria-label={allowZoom ? 'Plot detail' : undefined}><img alt="" /></div>
+  <div class="figure-actions">
+    <a id="full-size">Open original image ↗</a>
+    {allowZoom && <button class="plot-scale" type="button">Actual size</button>}
+  </div>
+</dialog>
+<script>
+  // Short project pages share a route template. Only bind this on pages with figures.
+  function bindViewer(dialog: HTMLDialogElement) {
+    const pane = dialog.querySelector<HTMLElement>('.dialog-image')!;
+    const image = pane.querySelector('img')!;
+    const scale = dialog.querySelector<HTMLButtonElement>('.plot-scale');
+    const original = dialog.querySelector<HTMLAnchorElement>('#full-size')!;
+    let opener: HTMLAnchorElement | undefined;
+
+    function setActualSize(actual: boolean) {
+      pane.classList.toggle('actual-size', actual);
+      if (scale) scale.textContent = actual ? 'Fit whole plot' : 'Actual size';
+      pane.scrollTo(0, 0);
+    }
+    scale?.addEventListener('click', () => setActualSize(!pane.classList.contains('actual-size')));
+    for (const link of document.querySelectorAll<HTMLAnchorElement>('figure.original a')) {
+      link.addEventListener('click', event => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        const figure = link.closest('figure')!;
+        image.src = link.href;
+        image.alt = figure.querySelector('img')!.alt;
+        dialog.querySelector('h2')!.textContent = figure.querySelector('figcaption span')!.textContent;
+        original.href = link.href;
+        opener = link;
+        dialog.showModal();
+        setActualSize(Boolean(scale) && !dialog.hasAttribute('data-fit-on-open') && matchMedia('(max-width: 760px)').matches);
+      });
+    }
+    dialog.querySelector('#close-figure')!.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('close', () => opener?.focus({preventScroll: true}));
+  }
+  document.querySelectorAll<HTMLDialogElement>('dialog.figure-viewer').forEach(bindViewer);
+</script>
+<style>
+  .figure-actions {display:flex; justify-content:space-between; align-items:center; gap:12px}
+  .plot-scale {min-height:44px; color:var(--ice); padding:8px; text-decoration:underline; text-underline-offset:3px}
+  .actual-size {overflow:auto; max-height:min(68dvh, calc(92dvh - 140px)); overscroll-behavior:contain}
+  .actual-size img {width:auto; max-width:none; max-height:none}
+</style>

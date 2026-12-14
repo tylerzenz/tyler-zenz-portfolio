@@ -1,0 +1,75 @@
+---
+import Base from '../../layouts/Base.astro';
+import GenrePredictions from '../../components/GenrePredictions.astro';
+import Figure from '../../components/Figure.astro';
+import FigureViewer from '../../components/FigureViewer.astro';
+import {musicFigure} from '../../data/music';
+import {projects, projectPath} from '../../data/portfolio';
+import '../../styles/featured-cases.css';
+const index = projects.findIndex(p => p.slug === 'music-genre-classification');
+const project = projects[index];
+const next = projects[(index + 1) % projects.length];
+---
+<Base orbitTheme title={project.title + ' — Tyler Zenz'} description={project.gallerySummary}>
+  <article class="wrap case featured-case music-case">
+    <a class="back case-back" href="/projects/">← All projects</a>
+    <header class="music-opening">
+      <div class="opening-copy">
+        <p class="case-field">Machine learning · CSCI 4521 · 2026</p>
+        <h1 class="case-heading">{project.question}</h1>
+        <p class="case-summary">I trained a classifier to choose among five genres. It got <strong>63.3%</strong> of 2,250 held-out songs right.</p>
+      </div>
+    </header>
+    <GenrePredictions />
+    <section class="method">
+      <div class="method-copy">
+        <h2>What the lyrics leave out</h2>
+        <p>An electric guitar, a drum beat, or the way a singer delivers a line can give a listener a clue about genre. My classifier had only the words on the page.</p>
+        <h3>From lyrics to five scores</h3>
+        <p>I sampled 3,000 songs per genre and used MiniLM to turn each set of lyrics into 384 numbers. I kept that encoder fixed and trained a small PyTorch network to score the five genres. The highest score became the prediction.</p>
+        <p>I trained on 10,499 songs, used 2,251 to select the model, and evaluated it on the 2,250 songs shown above.</p>
+        <h3>What if I just gave a model the labels?</h3>
+        <p>I also gave a pretrained BART model five genre descriptions and asked it to choose one for each song, without training it on my examples. It got 55 of 150 songs right (36.7%). I ran that test on a random subset because the zero-shot model took longer per song.</p>
+      </div>
+      <div class="source">
+        <h2>The original counts</h2>
+        <p>My CSCI 4521 report, Figure 2. Each row contains 450 songs with the same genre label.</p>
+        <Figure figure={musicFigure} />
+      </div>
+    </section>
+    <a class="next-project" href={projectPath(next)}><small>Next project</small><span>{next.title} →</span></a>
+  </article>
+  <FigureViewer allowZoom fitOnOpen />
+</Base>
+<style>
+  .music-case {padding-top: 10px}
+  .music-opening {position: relative; isolation: isolate; overflow: hidden; background: #0a131d; margin-block: 3px clamp(18px, 2.1vw, 32px)}
+  .music-opening::before {content: ''; position: absolute; inset: 0 0 0 41%; z-index: -2; background: url('/art/lyrics.jpg') center 52% / cover no-repeat}
+  .music-opening::after {content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg,#0a131d 41%,rgb(10 19 29 / .91) 49%,transparent 77%)}
+  .opening-copy {max-width: 64%; padding: clamp(24px, 3vw, 50px)}
+  .music-opening .case-heading {max-width: 19ch; font-size: clamp(36px, 4vw, 68px)}
+  .case-summary {margin-top: 14px; max-width: 45ch}
+  .case-summary strong {color: #f3d6a9; font-weight: 600}
+  .method {display: grid; grid-template-columns: minmax(0,1fr) minmax(0,.8fr); align-items: start; gap: clamp(30px,7vw,108px); padding-block: clamp(32px, 4.8vw, 76px)}
+  .method h2 {font-size: clamp(28px, 2.8vw, 42px); line-height: 1.12}
+  .method h3 {margin-top: 22px; font-size: clamp(20px, 1.65vw, 26px)}
+  .method p {margin-top: 10px; line-height: 1.6; color: #c5d2dc; max-width: 62ch}
+  .source {max-width: 540px}
+  .source :global(.original) {margin: 16px 0 0}
+  @media (min-width: 1000px) and (max-height: 800px) {
+    .opening-copy {padding: 22px 30px}
+    .music-opening .case-heading {font-size: clamp(40px, 3.5vw, 55px); max-width: 24ch}
+    .music-opening {margin-bottom: 18px}
+    .case-summary {margin-top: 9px; max-width: 56ch}
+  }
+  @media (max-width: 760px) {
+    .music-case {padding-top: 2px}
+    .music-opening {margin-inline: calc(-1 * var(--gutter)); margin-block: 0 12px}
+    .opening-copy {max-width: 100%; padding: 20px var(--gutter) 22px}
+    .music-opening::before {left: 25%; opacity: .52; background-position: 58% 45%}
+    .music-opening::after {background: linear-gradient(90deg, #0a131d 3%,rgb(10 19 29 / .76) 53%,rgb(10 19 29 / .52))}
+    .music-opening .case-heading {max-width: 17ch; font-size: clamp(32px, 8.6vw, 46px); text-wrap: pretty}
+    .case-summary {margin-top: 10px}
+    .method {grid-template-columns: 1fr; gap: 28px}
+  }
+</style>

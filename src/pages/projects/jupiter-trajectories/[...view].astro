@@ -1,0 +1,63 @@
+---
+import Base from '../../../layouts/Base.astro';
+import JupiterComparison from '../../../components/JupiterComparison.astro';
+import { projects, projectPath } from '../../../data/portfolio';
+import { defaultRoute, reduction, routes, type JupiterRouteId } from '../../../data/jupiter';
+import '../../../styles/featured-cases.css';
+
+export function getStaticPaths() {
+  return routes.map(route => ({
+    params: { view: route.id === defaultRoute ? undefined : route.id },
+    props: { initialRoute: route.id },
+  }));
+}
+interface Props { initialRoute: JupiterRouteId }
+const {initialRoute} = Astro.props;
+const index = projects.findIndex(p => p.slug === 'jupiter-trajectories');
+const project = projects[index];
+const next = projects[(index + 1) % projects.length];
+---
+<Base orbitTheme title={project.title+' — Tyler Zenz'} description={project.intro}>
+  <article class="jupiter-case featured-case">
+    <header class="destination">
+      <div class="wrap opening">
+        <a class="back case-back" href="/projects/">← All projects</a>
+        <p class="case-field">{project.field} · AEM 4301 · {project.date}</p>
+        <h1 class="case-heading">{project.title}</h1>
+        <div class="opening-finding">
+          <p class="difference"><strong>≈{reduction}%</strong> less Δv</p>
+          <p class="case-summary">I adjusted the flybys in MATLAB. Our team estimated {routes[2].budget.toFixed(2)} km/s of Δv (velocity change from propulsion), down from {routes[0].budget.toFixed(2)} km/s for the direct route.</p>
+        </div>
+      </div>
+    </header>
+    <div class="wrap content">
+      <JupiterComparison initialRoute={initialRoute} casePath={projectPath(project)} />
+      <section class="scope"><h2>Where the comparison ends</h2><div><p>I checked how closely each simulated path approached Jupiter after adjusting the flybys. Our team counted propulsion through arrival at Jupiter’s orbit around the Sun. Entering orbit around the planet would require a separate capture maneuver.</p><p>The report gives conflicting calendar dates and elapsed time for the three-flyby route. The diagram follows the documented encounter order.</p></div></section>
+      <a class="next-project" href={projectPath(next)}><small>Next project</small><span>{next.title} →</span></a>
+    </div>
+  </article>
+</Base>
+<style>
+  .destination {position:relative;isolation:isolate;background:#101b27;overflow:hidden;border-bottom:1px solid #516578}
+  .destination::before {content:"";position:absolute;inset:0 0 0 37%;z-index:-2;background:url('/art/jupiter.jpg') 62% 52% / cover no-repeat}
+  .destination::after {content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#101b27 35%,rgba(16,27,39,.92) 44%,rgba(16,27,39,.66) 54%,transparent 78%),linear-gradient(0deg,rgba(10,17,26,.45),transparent 40%)}
+  .opening {padding-bottom:clamp(19px,2.1vw,36px)}
+  .opening .case-field {margin-top:4px}
+  .destination .case-heading {max-width:21ch;font-size:clamp(40px,4.3vw,76px)}
+  .opening-finding {display:grid;grid-template-columns:auto 1fr;align-items:center;gap:clamp(16px,1.9vw,28px);max-width:min(56%,710px);margin-top:16px}
+  .difference {color:#f0d4aa;font-size:16px;line-height:1.25;white-space:nowrap}
+  .difference strong {display:block;font-weight:480;font-size:clamp(38px,3.9vw,65px);line-height:1;letter-spacing:-.06em}
+  .case-summary {font-size:clamp(15px,1.24vw,20px);line-height:1.45}
+  .content {max-width:1600px;padding-bottom:50px}
+  .scope {display:grid;grid-template-columns:.7fr 1.3fr;gap:4vw;align-items:baseline;padding-block:clamp(30px,4vw,65px)}
+  .scope h2 {font-size:clamp(27px,2.8vw,46px)}.scope p {max-width:63ch;line-height:1.65;color:var(--muted)}.scope p+p {margin-top:10px}
+  @media(max-width:760px){
+    .destination::before {inset:0 0 auto 12%;height:185px;background-position:65% 57%}
+    .destination::after {background:linear-gradient(0deg,#101b27 calc(100% - 186px),transparent calc(100% - 48px)),linear-gradient(90deg,#101b27 8%,rgba(16,27,39,.87) 35%,transparent 85%)}
+    .opening {padding-bottom:16px}.opening .case-field {margin-top:5px}
+    .destination .case-heading {max-width:16ch;font-size:clamp(36px,9vw,52px)}
+    .opening-finding {max-width:100%;gap:12px;margin-top:12px}
+    .difference {font-size:14px}.difference strong {font-size:36px}
+    .scope {grid-template-columns:1fr;gap:12px}
+  }
+</style>

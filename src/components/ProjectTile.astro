@@ -1,0 +1,31 @@
+---
+import {projectPath, type Project} from '../data/portfolio';
+import TelemetryArtwork from './TelemetryArtwork.astro';
+import RouteBudgetPreview from './RouteBudgetPreview.astro';
+import GalleryEvidence from './GalleryEvidence.astro';
+interface Props { project: Project }
+const {project} = Astro.props;
+const featured = Boolean(project.homeFinding);
+const aircraft = project.slug === 'aircraft-stability';
+const cansat = project.slug === 'cansat-telemetry';
+const music = project.slug === 'music-genre-classification';
+const truss = project.slug === 'lightweight-truss';
+const launchPhoto = project.slug === 'level-1-rocket' ? project.portrait : undefined;
+const titleId = 'gallery-' + project.slug;
+---
+<a class:list={['project-entry', featured ? 'spotlight' : 'index-entry', {'with-evidence': music || truss, 'with-launch-photo': Boolean(launchPhoto)}]}
+   href={projectPath(project)} aria-labelledby={titleId}
+   data-aircraft-link={aircraft || undefined} data-telemetry-link={cansat || undefined}>
+  <div class="entry-heading"><p class="gallery-field">{project.field}</p>
+    <h2 id={titleId}>{aircraft ? <><span class="keep-together">Aircraft stability</span> and gust response</> : project.title}</h2>
+  </div>
+  {featured && <div class="entry-art">
+    {aircraft ? <img class="aircraft-illustration" src="/art/aircraft.jpg" width="900" height="600" alt="Illustration of the modified 747 in flight." data-aircraft-art /> :
+     cansat ? <TelemetryArtwork label="Sample altitude by packet" /> : <RouteBudgetPreview />}
+  </div>}
+  <p class="contribution">{project.gallerySummary}</p>
+  {(music || truss) && <div class="entry-evidence"><GalleryEvidence kind={music ? 'music' : 'truss'} /></div>}
+  {launchPhoto && <span class="launch-thumbnail"><img src={launchPhoto.src} width={launchPhoto.width} height={launchPhoto.height}
+    alt="Tyler beside his rocket’s nose cone at Gopher Launch." loading="lazy" /></span>}
+  <span class="entry-arrow" aria-hidden="true">→</span>
+</a>

@@ -1,0 +1,169 @@
+---
+import {defaultRoute, routes, type JupiterRouteId} from '../data/jupiter';
+import JupiterRouteMap from './JupiterRouteMap.astro';
+import FigureViewer from './FigureViewer.astro';
+interface Props { initialRoute: JupiterRouteId; casePath: string }
+const {initialRoute, casePath} = Astro.props;
+const linkTo = (id: JupiterRouteId) => casePath + (id === defaultRoute ? '' : id + '/') + '#routes';
+---
+<section class="compare" id="routes" aria-labelledby="compare-title">
+  <div class="compare-heading">
+    <h2 id="compare-title">Why go inward to reach Jupiter?</h2>
+    <button class="copy-view" type="button" hidden>Copy this view</button>
+  </div>
+  <span class="copy-status" role="status"></span>
+  <label class="manual-copy" hidden>Copy the selected link
+    <input type="url" readonly />
+  </label>
+  <div class="workbench">
+    <fieldset class="choices">
+      <legend>Choose a route <span>Team Δv estimate · km/s</span></legend>
+      <div class="options">{routes.map(route =>
+        <label class="choice">
+          <input type="radio" name="jupiter-route" value={route.id} checked={route.id === initialRoute} data-view-link={linkTo(route.id)} aria-controls={'detail-'+route.id}/>
+          <span class="radio-mark" aria-hidden="true"></span>
+          <span class="route-name">{route.name}</span><strong>{route.budget.toFixed(2)}</strong>
+          <span class="track" aria-hidden="true"><i style={`width:${100 * route.budget / routes[0].budget}%`}></i></span>
+        </label>
+      )}</div>
+    </fieldset>
+    <div class="details">{routes.map(route =>
+      <section class="route-detail" id={'detail-'+route.id} aria-label={route.name}>
+        <JupiterRouteMap route={route}/>
+        <div class="evidence">
+          <h3>{route.heading}</h3>
+          <p>{route.explanation}</p>
+          <noscript><a class="view-link" href={linkTo(route.id)}>Link to this view ↗</a></noscript>
+          <figure class="original source">
+            <a class="thumbnail" href={'/figures/'+route.figure.file} aria-haspopup="dialog" aria-label={'Enlarge '+route.figure.title}>
+              <img src={'/figures/'+route.figure.file} alt={route.figure.alt} />
+            </a>
+            <figcaption><span>Team report · Fig. {route.figure.number}<b>{route.figure.title}</b></span>
+              <a href={'/figures/'+route.figure.file} class="expand" aria-haspopup="dialog">Inspect figure ↗</a>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+    )}</div>
+  </div>
+</section>
+<FigureViewer allowZoom fitOnOpen />
+<script>
+  const explorer = document.getElementById('routes')!;
+  const workbench = explorer.querySelector('.workbench')!;
+  const copy = explorer.querySelector<HTMLButtonElement>('.copy-view')!;
+  const status = explorer.querySelector<HTMLElement>('.copy-status')!;
+  const manual = explorer.querySelector<HTMLLabelElement>('.manual-copy')!;
+  const field = manual.querySelector('input')!;
+  let feedbackTimer: number | undefined;
+  let copyAttempt = 0;
+
+  function resetCopy() {
+    copyAttempt++;
+    window.clearTimeout(feedbackTimer);
+    copy.textContent = 'Copy this view';
+    status.textContent = '';
+    manual.hidden = true;
+  }
+
+  copy.hidden = false;
+  copy.addEventListener('click', async () => {
+    resetCopy();
+    const attempt = copyAttempt;
+    const selected = workbench.querySelector<HTMLInputElement>('input:checked')!;
+    const url = new URL(selected.dataset.viewLink!, location.origin).href;
+    try {
+      await navigator.clipboard.writeText(url);
+      if (attempt !== copyAttempt) return;
+      copy.textContent = 'Link copied';
+      status.textContent = 'Link copied';
+      feedbackTimer = window.setTimeout(resetCopy, 2200);
+    } catch {
+      if (attempt !== copyAttempt) return;
+      field.value = url;
+      manual.hidden = false;
+      field.focus({preventScroll: true});
+      field.select();
+    }
+  });
+
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let cue: Animation | undefined;
+  workbench.addEventListener('change', event => {
+    const input = event.target;
+    if (!(input instanceof HTMLInputElement) || input.name !== 'jupiter-route') return;
+    resetCopy();
+    cue?.cancel();
+    if (reduced.matches) return;
+    const path = document.getElementById('detail-' + input.value)?.querySelector('.trace-cue');
+    cue = path?.animate([
+      {strokeDashoffset: '1', opacity: 1},
+      {strokeDashoffset: '0', opacity: 1, offset: .82},
+      {strokeDashoffset: '0', opacity: 0},
+    ], {duration: 950, easing: 'ease-in-out'});
+  });
+  reduced.addEventListener('change', () => { if (reduced.matches) cue?.cancel(); });
+  window.addEventListener('pagehide', () => { cue?.cancel(); resetCopy(); });
+</script>
+<style>
+  .compare {padding-block:clamp(22px,2.5vw,42px) 0;scroll-margin-top:12px}
+  .compare-heading {display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 12px}
+  .compare h2 {font-size:clamp(29px,3.1vw,52px);line-height:1.08;letter-spacing:-.048em;margin:0;text-wrap:balance}
+  .copy-view,.view-link {color:var(--ice);font-size:14px;text-decoration:underline;text-underline-offset:4px}
+  .copy-view {flex:none;min-height:44px;min-width:94px;padding:0;text-align:right}
+  .copy-view:focus-visible {outline-offset:2px}
+  .copy-status {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  .manual-copy {display:block;margin-bottom:12px;color:var(--muted);font-size:14px}
+  .manual-copy input {display:block;width:min(100%,65ch);min-height:44px;margin-top:5px;padding:8px;background:#101c2b;color:var(--ink);border:1px solid var(--line);font:inherit}
+  .view-link {display:inline-flex;align-items:center;min-height:44px}
+  .workbench {border-block:1px solid #415261}
+  .choices {min-width:0;width:100%;padding:12px 0 0;margin:0}
+  .choices legend {width:100%;padding:10px 0 0;position:static;clip-path:none;height:auto;overflow:visible;font-size:15px;color:#e2ebf1}
+  .choices legend span {float:right;font-size:13px;color:#b6c7d4}
+  .options {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1.6vw,27px)}
+  .choice {position:relative;display:grid;grid-template-columns:12px 1fr auto;gap:8px 10px;align-items:center;padding:10px 8px 12px;cursor:pointer}
+  .choice input {position:absolute;left:10px;top:50%}
+  .radio-mark {width:11px;height:11px;border:1px solid #8399aa;border-radius:50%}
+  .route-name {font-size:clamp(14px,1.15vw,18px);line-height:1.2}
+  .choice strong {font-size:clamp(21px,2.2vw,35px);line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums;font-weight:500}
+  .track {grid-column:2/-1;height:3px;background:#2c3c4b}
+  .track i {display:block;height:100%;background:#a0b8c9}
+  .choice:has(:checked) {background:#172633}
+  .choice:has(:checked) .radio-mark {background:#eaca92;box-shadow:inset 0 0 0 2px #172633;border-color:#eaca92}
+  .choice:has(:checked) strong {color:#efd2a2}
+  .choice:has(:checked) .track i {background:#e0b982}
+  .choice:has(:focus-visible) {outline:2px solid var(--ice);outline-offset:-3px}
+  .details {border-top:1px solid #344656;margin-top:10px}
+  .route-detail {display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);align-items:start}
+  .evidence {align-self:center;padding:clamp(18px,2.5vw,40px)}
+  .evidence h3 {font-size:clamp(23px,2.2vw,35px);line-height:1.12;letter-spacing:-.035em}
+  .evidence p {margin-top:9px;line-height:1.52;color:#c5d1db;max-width:53ch}
+  .source {display:flex;align-items:center;gap:14px;margin:17px 0 0;padding-top:14px;border-top:1px solid #334554}
+  .thumbnail {flex:none;display:block;width:clamp(78px,8vw,134px);background:white}
+  .thumbnail img {width:100%;display:block;height:clamp(64px,6.5vw,100px);object-fit:contain}
+  .source figcaption {display:block;padding:0;border:0;line-height:1.4;color:#bccbd6}
+  .source b {display:block;margin:3px 0 0;font-weight:500;font-size:15px}
+  .source .expand {min-height:44px;padding:0}
+  /* Reserve the tallest route's space so selecting a radio never moves the map. */
+  .workbench:has(input:checked) .details {display:grid}
+  .workbench:has(input:checked) .route-detail {grid-area:1/1;visibility:hidden}
+  .workbench:has([value="direct"]:checked) #detail-direct,
+  .workbench:has([value="earth"]:checked) #detail-earth,
+  .workbench:has([value="venus"]:checked) #detail-venus {visibility:visible}
+  @media(max-width:760px) {
+    .compare {padding-top:20px}
+    .compare-heading {gap:10px}
+    .options {grid-template-columns:1fr;gap:0}
+    .choices {padding:5px 0 0}
+    .choice {min-height:44px;padding:6px 8px;gap:3px 9px}
+    .route-name {font-size:14px}
+    .choice strong {font-size:19px}
+    .track {height:2px}
+    .details {margin-top:8px}
+    .route-detail {display:flex;flex-direction:column;align-items:stretch}
+    .route-detail :global(.route-map) {margin-inline:calc(-1 * var(--gutter))}
+    .evidence {align-self:stretch;padding:18px 0}
+    .source {margin:12px 0 0;padding-top:12px}
+    .thumbnail {width:86px}
+  }
+</style>

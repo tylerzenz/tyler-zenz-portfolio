@@ -1,0 +1,33 @@
+@import './orbit-trial.css';
+
+.featured-case {
+  --gutter: clamp(20px, 4.1vw, 82px);
+  --case-gold: #ddc198;
+  background: linear-gradient(162deg, #101d2a, #0b141f 650px, #0a111a 1250px);
+}
+.featured-case .case-back {color: var(--ice); font-size: 14px}
+.featured-case .case-heading {
+  font-size: clamp(40px, 4.85vw, 82px);
+  line-height: 1.01;
+  letter-spacing: -.055em;
+  font-weight: 490;
+  text-wrap: balance;
+}
+.featured-case .case-field {
+  margin: 0 0 10px;
+  color: var(--case-gold);
+  font: 11px/1.45 Menlo, monospace;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+.featured-case .case-summary {
+  color: #c5d2dc;
+  font-size: clamp(16px, 1.28vw, 22px);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.featured-case .case-back:hover {text-decoration: underline; text-underline-offset: .25em}
+@media(max-width:760px) {
+  .featured-case .case-heading {font-size: clamp(37px, 9.7vw, 53px)}
+  .featured-case .case-field {margin-bottom: 7px}
+}

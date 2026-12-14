@@ -1,0 +1,40 @@
+---
+interface Props { face: 'Camera' | 'Antenna' | 'Solar panel' }
+const {face} = Astro.props;
+---
+<!-- Illustrative payload details, shared by the homepage and the mission phase selector. -->
+<svg viewBox="0 0 150 122" fill="none" aria-hidden="true" focusable="false">
+  <g stroke-linejoin="round">
+    <g transform="matrix(.97,-.16,.22,.88,5,20)">
+      <path d="M15 12H116L121 17V89L116 95H15L10 90V18Z" fill="#0b1925" stroke="#8da7ba"/>
+      <path d="M10 90L13 96 18 100H119L125 93V19L121 17M121 88l4 5M116 95l3 5" stroke="#56768a"/>
+      <path d="M20 21H111V86H20Z" fill="#122434" stroke="#557083"/>
+      {[[16,17],[115,17],[16,90],[115,90]].map(([x,y])=><circle cx={x} cy={y} r="1.65" fill="#c2d5dc"/>)}
+      {face==='Camera' && <g>
+        <path d="M43 25H87L96 34V72L88 81H43L35 74V34Z" fill="#192c3a" stroke="#8fa4b2"/>
+        <circle cx="65" cy="53" r="25" fill="#091521" stroke="#d4dfe3" stroke-width="1.5"/>
+        <circle cx="65" cy="53" r="20" stroke="#7894a6"/><circle cx="65" cy="53" r="15" stroke="#d5b47d"/>
+        <path d="M54 48a13 13 0 0 1 15-7M74 59a11 11 0 0 1-9 5" stroke="#95b9cf"/>
+        <circle cx="65" cy="53" r="7" fill="#0c1e2c" stroke="#4f7085"/>
+      </g>}
+      {face==='Antenna' && <g>
+        <path d="M37 31H91V75H37Z" stroke="#6b7f88"/>
+        <path d="M33 27H87V71H33Z" fill="#283438" stroke="#c6b996" stroke-width="1.4"/>
+        <path d="M33 71l4 4h54V31l-4-4M87 71l4 4" stroke="#988b70"/>
+        <path d="M86 52h11v24h10" stroke="#d2b584"/><circle cx="106" cy="76" r="2" fill="#d2b584"/>
+      </g>}
+      {face==='Solar panel' && <g>
+        {[0,1,2,3].map(col=>[0,1,2].map(row=><path transform={`translate(${24+col*21},${25+row*19})`} d="M2 0h13l3 3v11l-2 2H3l-3-3V2Z" fill="#20394b" stroke="#a1bbcc" stroke-width=".8"/>))}
+        <path d="M22 79h86" stroke="#d1b17a"/>
+      </g>}
+      <g class="face-accent" stroke="#ecd19c" stroke-width="2">
+        {face === 'Camera' && <circle cx="65" cy="53" r="20" />}
+        {face === 'Antenna' && <path d="M33 27H87V71H33Z" fill="#d4b884" fill-opacity=".18" />}
+        {face === 'Solar panel' && <path d="M24 24h80v53H24Z M44 25v50m21-50v50m21-50v50" />}
+      </g>
+    </g>
+  </g>
+</svg>
+<style>
+  .face-accent {opacity:var(--payload-accent,0)}
+</style>

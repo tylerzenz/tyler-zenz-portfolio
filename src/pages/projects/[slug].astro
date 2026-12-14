@@ -1,0 +1,60 @@
+---
+import Base from '../../layouts/Base.astro';
+import TrussComparison from '../../components/TrussComparison.astro';
+import AircraftResults from '../../components/AircraftResults.astro';
+import AircraftOpening from '../../components/AircraftOpening.astro';
+import '../../styles/featured-cases.css';
+import { projects, projectPath, type Project } from '../../data/portfolio';
+export function getStaticPaths() {
+  return projects.filter(p => !['lunar-cubesat', 'cansat-telemetry', 'jupiter-trajectories', 'music-genre-classification'].includes(p.slug)).map(project => ({
+    params: { slug: project.slug }, props: { project }
+  }));
+}
+interface Props { project: Project }
+const { project } = Astro.props;
+const isAircraft = project.slug === 'aircraft-stability';
+const isTruss = project.slug === 'lightweight-truss';
+const isCaseStudy = isAircraft || isTruss;
+const nextProject = projects[(projects.findIndex(p => p.slug === project.slug) + 1) % projects.length];
+---
+<Base orbitTheme={isCaseStudy || !!project.portrait} artworkTransition={isAircraft} title={project.title+' — Tyler Zenz'} description={project.intro}>
+<article class:list={['wrap', isCaseStudy ? 'case featured-case' : 'collection project-story', {'portrait-story': project.portrait}]}>
+  <a class:list={['back', {'case-back': isCaseStudy}]} href="/projects/">← All projects</a>
+  {isAircraft ? <><AircraftOpening project={project} /><AircraftResults /></> :
+   isTruss ? <TrussComparison /> :
+   <div class="story-grid"><div class="story-copy">
+    <div class="meta">{project.field} <span>/</span> {project.date}</div>
+    <h1 class="page-title">{project.question ?? project.title}</h1><p class="story-intro">{project.intro}</p><p>{project.detail}</p>
+  </div>{project.portrait && <figure class="launch-photo">
+    <img src={project.portrait.src} width={project.portrait.width} height={project.portrait.height} alt={project.portrait.alt} />
+    <figcaption>{project.portrait.caption}</figcaption>
+  </figure>}
+  {project.image && <img class="story-image" src={'/art/'+project.image+'.jpg'} alt="" />}</div>}
+  <a class="next-project" href={projectPath(nextProject)}><small>Next project</small><span>{nextProject.title} →</span></a>
+</article>
+</Base>
+
+<style>
+  .portrait-story {
+    padding-block: clamp(18px, 2.4vw, 38px) clamp(30px, 4vw, 56px);
+    background: linear-gradient(133deg, #142131, #0c1520 65%, #090f17);
+  }
+  .portrait-story .back {display: inline-flex; align-items: center; min-height: 44px}
+  .portrait-story .story-grid {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+    gap: clamp(32px, 6vw, 96px); margin: 12px 0 clamp(30px, 4vw, 60px);
+  }
+  .portrait-story .meta {color: #ddc198}
+  .portrait-story h1 {max-width: 12ch; text-wrap: balance}
+  .portrait-story .story-copy p {max-width: 41ch}
+  .portrait-story .story-intro {text-wrap: balance}
+  .launch-photo {justify-self: center; width: min(100%, clamp(270px, 34svh, 420px))}
+  .launch-photo img {display: block; width: 100%; height: auto}
+  .launch-photo figcaption {display: block; line-height: 1.45; padding: 10px 0 0; border: 0; color: var(--muted)}
+  @media (max-width: 760px) {
+    .portrait-story .story-grid {grid-template-columns: 1fr; gap: 22px; margin-top: 12px}
+    .portrait-story .story-copy h1 {max-width: none; margin: 8px 0 13px}
+    .portrait-story .story-intro {margin-bottom: 8px}
+    .launch-photo {width: min(100%, 350px)}
+  }
+</style>

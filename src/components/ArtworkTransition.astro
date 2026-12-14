@@ -1,0 +1,74 @@
+<!-- Native document navigation retains focus, scrolling and history. Only the
+     illustration or the measured trace is captured on a supported forward visit. -->
+<style is:inline>
+  :root {view-transition-name:none}
+  :root[data-project-art="aircraft"] [data-aircraft-art] {view-transition-name:aircraft-art}
+  :root[data-project-art="telemetry"] [data-telemetry-art] {view-transition-name:sample-altitude}
+  ::view-transition-group(aircraft-art) {animation-duration:250ms;animation-timing-function:cubic-bezier(.21,.65,.32,1)}
+  ::view-transition-old(aircraft-art) {animation:none;opacity:0}
+  ::view-transition-new(aircraft-art) {animation:none;width:100%;height:100%;object-fit:cover}
+  ::view-transition-group(sample-altitude) {animation-duration:220ms;animation-timing-function:ease-out}
+  ::view-transition-old(sample-altitude),::view-transition-new(sample-altitude) {animation-duration:220ms;width:100%;height:100%;object-fit:fill}
+  ::view-transition {pointer-events:none}
+</style>
+<style is:inline id="artwork-navigation" media="not all">@view-transition {navigation:auto}</style>
+<script is:inline>
+  (() => {
+    if (!('onpagereveal' in window) || !('onpageswap' in window) || !window.navigation) return;
+    const media = '(prefers-reduced-motion:no-preference) and (hover:hover) and (pointer:fine)';
+    const rule = document.getElementById('artwork-navigation');
+    const routes = {
+      '/projects/aircraft-stability/': 'aircraft',
+      '/projects/cansat-telemetry/': 'telemetry'
+    };
+    function fromTile(source, target) {
+      const kind = routes[target];
+      if (source === '/projects/' || (source === '/' && kind === 'aircraft')) return kind;
+    }
+    function onArrival() {
+      const visit = navigation.activation;
+      if (visit?.navigationType === 'push' && visit.from?.url)
+        return fromTile(new URL(visit.from.url).pathname, location.pathname);
+    }
+    function reset() {
+      rule.media = 'not all';
+      delete document.documentElement.dataset.projectArt;
+    }
+    function enable(kind) {
+      document.documentElement.dataset.projectArt = kind;
+      rule.media = media;
+    }
+    if (location.pathname === '/' || location.pathname === '/projects/') {
+      document.addEventListener('click', event => {
+        reset();
+        const link = event.target.closest?.('a[data-aircraft-link],a[data-telemetry-link]');
+        if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey ||
+            event.shiftKey || event.altKey || !matchMedia(media).matches) return;
+        const kind = fromTile(location.pathname, link.pathname);
+        if (kind) enable(kind);
+      });
+    } else if (onArrival() && matchMedia(media).matches) {
+      enable(onArrival());
+    }
+    window.addEventListener('pageswap', event => {
+      if (!event.viewTransition) return;
+      // A skipped or interrupted native animation rejects ready during normal navigation.
+      event.viewTransition.ready.catch(() => {});
+      const target = event.activation?.entry?.url;
+      if (event.activation?.navigationType !== 'push' || !target || rule.media === 'not all' ||
+          fromTile(location.pathname, new URL(target).pathname) !== document.documentElement.dataset.projectArt)
+        event.viewTransition.skipTransition();
+      event.viewTransition.finished.then(reset, reset);
+    });
+    window.addEventListener('pagereveal', event => {
+      event.viewTransition?.ready.catch(() => {});
+      if (event.viewTransition && onArrival() && matchMedia(media).matches) {
+        enable(onArrival());
+        event.viewTransition.finished.then(reset, reset);
+      } else {
+        event.viewTransition?.skipTransition();
+        reset();
+      }
+    });
+  })();
+</script>

@@ -1,0 +1,140 @@
+---
+import { packets, initialPacket, gapNote, packetReading, packetLink, stateNames, plot, x, y, altitudePath } from '../data/cansat';
+interface Props { number: number; casePath: string }
+const {number, casePath} = Astro.props;
+const {row, state, altitude, voltage, note, pinText, pinY} = packetReading(number);
+const pinLeft = number >= initialPacket.number;
+---
+<section class="inspector" id="packet-inspector" data-case-path={casePath} data-initial-packet={number} aria-labelledby="sample-title" tabindex="-1">
+ <div class="intro"><div class="inspector-heading"><h2 id="sample-title">Packet inspector</h2><small>Archived sample</small></div>
+ <p class="hint" hidden>Select a point on the altitude plot or step through the packets.</p></div>
+ <div class="instrument">
+ <div class="chart">
+  <div class="chart-label">Altitude <span>(m)</span></div>
+  <svg viewBox={`0 0 ${plot.width} ${plot.height}`} class="history" data-telemetry-art role="img" aria-labelledby="altitude-title altitude-desc">
+   <title id="altitude-title">Altitude by packet number</title>
+   <desc id="altitude-desc">The sample starts near zero metres, rises to 723.6 metres at packet 21 and ends at 666.2 metres during descent. Packet 24 is absent.</desc>
+   {[0,200,400,600,800].map(value=><g><line class="grid" x1={plot.left} x2={plot.right} y1={y(value)} y2={y(value)}/><text class="tick" x={plot.left-9} y={y(value)+5} text-anchor="end">{value}</text></g>)}
+   {[1,5,10,15,20,24,30].map(number=><g><line class="axis" x1={x(number)} x2={x(number)} y1={plot.bottom} y2={plot.bottom+5}/><text class="tick" x={x(number)} y={plot.bottom+22} text-anchor="middle">{number}</text></g>)}
+   <text class="axis-title" x={(plot.left+plot.right)/2} y={plot.height-3} text-anchor="middle">Packet number</text>
+   <rect class="gap-band" x={x(24)-6} y={plot.top} width="12" height={plot.bottom-plot.top}/>
+   <path class="gap-mark" d={`M${x(24)} ${plot.top} V${plot.bottom}`}/>
+   <path d={altitudePath} class="trace" />
+   {packets.map(row=><circle cx={x(row.number)} cy={y(row.altitude)} r="2.8" class="dot"/>)}
+   <g data-cursor transform={`translate(${x(number)} 0)`} aria-hidden="true">
+    <line y1={plot.top} y2={plot.bottom} class="cursor-line"/>
+    <circle data-ring cy={row && y(row.altitude)} r="8" class="selection-ring"/>
+    <circle data-point cy={row && y(row.altitude)} style={row ? undefined : 'display:none'} r="6.8" class="cursor-point"/>
+    <text class="point-label" data-point-label x={pinLeft ? -11 : 11} text-anchor={pinLeft ? 'end' : 'start'} y={pinY}>{pinText}</text>
+   </g>
+  </svg>
+  <div class="key"><span><i class="key-dot"></i> Sample packet</span><span><i class="key-gap"></i> Missing packet 24</span></div>
+ </div>
+ <div class="reading">
+  <div class="selected-packet">
+   <div class="packet-no"><span>Packet</span><strong data-number>{number}</strong></div>
+   <div class="packet-tools" hidden>
+    <div class="stepper" role="group" aria-label="Inspect packets">
+     <button type="button" data-prev aria-label="Previous packet">← Previous</button>
+     <button type="button" data-next aria-label="Next packet">Next →</button>
+    </div>
+    <button type="button" data-copy>Copy this packet</button>
+   </div>
+   <noscript><a class="packet-link" href={packetLink(casePath, number)}>Link to this packet</a></noscript>
+  </div>
+  <span class="announce" data-copy-status role="status"></span>
+  <label class="manual-copy" hidden><span data-link-label>Packet link</span>
+   <input type="url" readonly />
+  </label>
+  <dl><div><dt>Reported state</dt><dd data-state>{state}</dd></div>
+   <div><dt>Altitude</dt><dd data-altitude>{altitude}</dd></div>
+   <div><dt>Voltage</dt><dd data-voltage>{voltage}</dd></div></dl>
+  <p data-note>{note}</p>
+ </div></div>
+ <div class="replay">
+ <p class="source-note">This replay uses sample packets from our team archive. It doesn’t establish how the radio or spacecraft performed during the competition.</p>
+ <div class="controls" hidden>
+  <button class="play" type="button" data-play>Play from packet 1</button>
+  <button type="button" class="gap-link" data-gap>Inspect packet 24</button>
+ </div>
+ <p class="pace">I reconstructed the replay at a demonstration pace.</p>
+ </div>
+ <span class="announce" data-selection-status aria-live="polite" aria-atomic="true"></span>
+ <details class="rows"><summary>View sample values</summary>
+ <p>{gapNote}</p>
+ <table><caption>Selected fields from the archive sample</caption><thead><tr><th>Packet</th><th>Reported state</th><th>Altitude (m)</th><th>Voltage (V)</th></tr></thead><tbody>
+ {packets.map(row=><tr><th scope="row">{row.number}</th><td>{stateNames[row.state]}</td><td>{row.altitude.toFixed(1)}</td><td>{row.voltage.toFixed(1)}</td></tr>)}
+ </tbody></table></details>
+</section>
+<style>
+ .inspector {background:#132231;border-block:1px solid #516578}
+ .inspector:focus-visible {outline:none}
+ .inspector:focus-visible h2 {text-decoration:underline;text-decoration-color:var(--ice);text-underline-offset:4px}
+ .intro,.replay,.rows {padding-inline:clamp(14px,2.5vw,32px)}
+ .intro {display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px 18px;padding-block:15px;border-bottom:1px solid var(--line)}
+ .intro h2 {font-size:clamp(25px,2.6vw,39px)}
+ .inspector-heading {display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 12px}
+ .inspector-heading small {color:var(--case-gold);font-size:13px}
+ .intro p,.reading p,.hint,.rows p {font-size:15px;color:#bec7cd;line-height:1.5}
+ .intro p {max-width:55ch}
+ .instrument {display:grid;grid-template-columns:minmax(0,1.8fr) minmax(230px,1fr)}
+ .chart {padding:20px clamp(12px,2vw,28px) 18px;min-width:0;background:linear-gradient(140deg,#162938,#0e1c29)}
+ .chart-label,.packet-no span,dt {font-size:14px;color:#c0cbd3}
+ .chart-label span {color:var(--muted)}
+ svg {display:block;width:100%;max-height:335px}.history[role=slider] {cursor:crosshair}
+ .tick,.axis-title {fill:#bec8ce;font:14px Inter,Arial,sans-serif}
+ .grid,.axis {stroke:#364049;stroke-width:1;vector-effect:non-scaling-stroke}
+ .trace {stroke:var(--ice);fill:none;stroke-width:2;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+ .dot {fill:#d9ebf6}
+ .gap-band {fill:#787063;opacity:.19}.gap-mark {stroke:#cbbda8;stroke-dasharray:4 4}
+ .cursor-line {stroke:#a5bfd2;stroke-dasharray:2 4}
+ .cursor-point {fill:#132331;stroke:#e4c99c;stroke-width:2.5;vector-effect:non-scaling-stroke}
+ .selection-ring {opacity:0;fill:none;stroke:#e4c99c;stroke-width:1.5;transform-box:fill-box;transform-origin:center;pointer-events:none}
+ .point-label {font:600 15px/1 Inter,Arial,sans-serif;fill:#f0d9b1;stroke:#112330;stroke-width:4;paint-order:stroke;stroke-linejoin:round;pointer-events:none}
+ .key {display:flex;gap:18px;align-items:center;margin-top:8px;font-size:13px;color:#c1cbd1}
+ .key span {display:inline-flex;align-items:center;gap:7px}
+ .key-dot {width:7px;height:7px;border-radius:50%;background:var(--ice)}
+ .key-gap {height:13px;border-left:2px dashed #cbbda8}
+ .reading {border-left:1px solid var(--line);padding:clamp(16px,2vw,30px);align-self:stretch}
+ .packet-no {display:flex;align-items:baseline;gap:12px}
+ .selected-packet {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 10px}
+ .packet-no strong {font-size:clamp(34px,3.6vw,56px);font-weight:500;line-height:1;font-variant-numeric:tabular-nums;color:var(--case-gold)}
+ dl {margin:16px 0}
+ dl>div {display:flex;justify-content:space-between;align-items:baseline;gap:8px;border-top:1px solid var(--line);padding:10px 0}
+ dd {margin:0;color:var(--ink);font-size:18px;font-variant-numeric:tabular-nums}
+ [data-altitude] {color:#e1c698}
+ .controls,.stepper {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+ .stepper {gap:4px}
+ .packet-tools {display:flex;align-items:center;flex-wrap:wrap;gap:0 12px}
+ [data-copy] {min-height:44px;min-width:15ch;text-align:left;padding:0;color:var(--ice);font-size:14px;text-decoration:underline;text-underline-offset:4px}
+ .packet-link {color:var(--ice);font-size:14px}
+ .manual-copy {display:block;margin-top:8px;font-size:14px;color:var(--muted)}
+ .manual-copy input {display:block;width:100%;min-height:44px;margin-top:4px;padding:6px 8px;background:#0b1925;border:1px solid #708798;color:var(--ink);font:inherit}
+ .controls button,.stepper button {min-height:44px;padding:8px 12px;border:1px solid #657d90;font-size:14px;color:var(--ice)}
+ .stepper button:hover:not(:disabled),.controls button:hover {background:#203649}
+ .replay {display:flex;align-items:center;justify-content:space-between;gap:10px 24px;flex-wrap:wrap;padding-block:14px;border-top:1px solid var(--line)}
+ .source-note {max-width:65ch;font-size:14px;color:var(--muted);line-height:1.45}
+ .pace {flex-basis:100%;font-size:13px;color:var(--muted)}
+ .controls .gap-link {border-color:transparent;text-decoration:underline;text-underline-offset:4px;color:var(--ice)}
+ button:disabled {opacity:.48;cursor:default}
+ .intro .hint {font-size:14px}
+ .rows {border-top:1px solid var(--line)}
+ .rows summary {display:list-item;list-style:disclosure-closed inside;min-height:44px;padding:12px 0;font-size:14px;color:var(--ice)}
+ .rows[open] summary {list-style-type:disclosure-open}
+ .rows table {border-collapse:collapse;width:100%;margin-bottom:16px;font-size:14px;font-variant-numeric:tabular-nums}
+ caption {text-align:left;color:var(--muted);padding:12px 0}
+ th,td {text-align:left;padding:8px 3px;border-top:1px solid var(--line)}
+ .announce {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ @media(max-width:760px){
+  .instrument {grid-template-columns:minmax(0,1fr)}.intro {padding-block:14px}
+  .reading {border-left:0;border-top:1px solid var(--line);padding:12px 14px}
+  .chart {padding:12px 10px}.key {font-size:12px}
+  .tick,.axis-title {font-size:19px}
+  .point-label {font-size:18px}
+  .packet-no strong {font-size:29px}
+  dl {display:grid;grid-template-columns:1.24fr 1fr .8fr;gap:6px;margin:8px 0}
+  dl>div {display:block;padding:7px 0 0}dt {font-size:12px}dd {font-size:16px;margin-top:3px}
+  .reading p {font-size:14px}.controls {gap:2px 8px}
+  .replay {padding-block:12px}
+ }
+</style>

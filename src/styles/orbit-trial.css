@@ -1,0 +1,43 @@
+/* This optional palette is enabled only by the Home and Jupiter page layouts. */
+html[data-orbit-theme] {
+  --space: #080b10;
+  --navy: #101c2b;
+  --gold: #e5b86a;
+  --ink: #eef2f5;
+  --muted: #b1bfcc;
+  --ice: #bcdcf4;
+  --line: #334354;
+  color: var(--ink);
+  background: var(--space);
+}
+[data-orbit-theme] .site-header, [data-orbit-theme] footer {background: #090f17; border-color:var(--line)}
+[data-orbit-theme] .hero {background:var(--space)}
+[data-orbit-theme] .hero::before {
+  content:""; position:absolute; inset:auto 0 0; height:14%; z-index:-1; pointer-events:none;
+  background:linear-gradient(transparent,var(--space));
+}
+[data-orbit-theme] .selected {
+  border-top-color:transparent; padding-block-start:clamp(32px,3.7vw,66px);
+  background:linear-gradient(180deg,var(--space),#0d1724 38%,#0a111b);
+}
+[data-orbit-theme] .selected .section-heading {margin-bottom:clamp(18px,1.8vw,32px)}
+[data-orbit-theme] .feature-link.wide {
+  grid-template-columns:minmax(0,1.02fr) minmax(0,1.42fr); border-color:var(--line); background:var(--navy);
+}
+[data-orbit-theme] .feature-link.wide .art::after {
+  background:linear-gradient(90deg,var(--navy),rgba(16,28,43,.45) 12%,transparent 34%);
+}
+[data-orbit-theme] .feature-link.wide .copy {padding-inline:clamp(24px,3.1vw,56px)}
+[data-orbit-theme] .feature-link.wide h3 {
+  max-width:18ch; font-size:clamp(32px,3.35vw,63px); letter-spacing:-.044em; text-wrap:balance;
+}
+[data-orbit-theme] .feature-link .meta, [data-orbit-theme] .telemetry-art .sweep {color:var(--gold);fill:var(--gold)}
+[data-orbit-theme] .selected .feature-link {border-color:var(--line)}
+[data-orbit-theme] .selected .finding {color:var(--muted)}
+[data-orbit-theme] .telemetry-art .missing {stroke:#da998f}
+[data-orbit-theme] #experience {background:#0a111b}
+@media(max-width:760px){
+  [data-orbit-theme] .feature-link.wide {background:transparent}
+  [data-orbit-theme] .feature-link.wide .copy {padding-inline:0}
+  [data-orbit-theme] .feature-link.wide h3 {max-width:none;font-size:clamp(30px,7.2vw,42px)}
+}

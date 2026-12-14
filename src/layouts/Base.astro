@@ -1,0 +1,37 @@
+---
+import '../styles/global.css';
+import ArtworkTransition from '../components/ArtworkTransition.astro';
+import Navigation from '../components/Navigation.astro';
+import { linkedIn } from '../data/portfolio';
+import { sharingImage } from '../data/sharing';
+interface Props { title: string; description: string; artworkTransition?: boolean; orbitTheme?: boolean }
+const {title, description, artworkTransition, orbitTheme} = Astro.props;
+const image = sharingImage(Astro.url.pathname);
+const imageUrl = new URL(image.path, Astro.site);
+const pageUrl = new URL(Astro.url.pathname, Astro.site);
+---
+<!doctype html>
+<html lang="en" data-orbit-theme={orbitTheme || undefined}><head>
+<meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex,nofollow" /><meta name="description" content={description} />
+{!Astro.url.pathname.startsWith('/404') && <>
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Tyler Zenz" />
+  <meta property="og:url" content={pageUrl.href} />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:image" content={imageUrl.href} />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content={String(image.width)} />
+  <meta property="og:image:height" content={String(image.height)} />
+  <meta property="og:image:alt" content={image.alt} />
+  <meta name="twitter:card" content="summary_large_image" />
+</>}
+<meta name="theme-color" content="#090a0b" /><title>{title}</title>
+{artworkTransition && <ArtworkTransition />}
+</head><body>
+<a class="skip" href="#main">Skip to content</a>
+<Navigation />
+<main id="main" tabindex="-1"><slot /></main>
+<footer class="wrap"><a class="brand" href="/">Tyler Zenz</a><a href={linkedIn}>LinkedIn ↗</a></footer>
+</body></html>

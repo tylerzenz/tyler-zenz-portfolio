@@ -1,0 +1,126 @@
+---
+import {trussDesigns} from '../data/truss';
+import TrussDrawing from './TrussDrawing.astro';
+import Figure from './Figure.astro';
+import FigureViewer from './FigureViewer.astro';
+---
+<header class="truss-intro">
+  <div><p class="case-field">Lightweight truss · AEM 4501 · 2025</p>
+    <h1 class="case-heading">What changed when the team supported the drones directly?</h1>
+  </div>
+  <p class="case-summary">Our team cut the truss mass from about <strong>755 kg to 275 kg</strong> by replacing the central box with members that reach the drone supports. The redesign cost more.</p>
+</header>
+
+<section class="comparison" aria-label="Compare the truss layouts">
+  <div class="legend">
+    <span><i class="ring" aria-hidden="true"></i>Drone support</span>
+    <span><i class="square" aria-hidden="true"></i>Added joint in redesign</span>
+  </div>
+  <fieldset class="design-switch">
+    <legend>Choose a design</legend>
+    {trussDesigns.map((design,i) => <label>
+      <input type="radio" name="truss-layout" value={design.id} checked={i === 0} aria-controls={'layout-'+design.id}/>
+      <span class="design-name">{design.label}</span><span class="switch-mass">{design.mass} <small>kg</small></span>
+    </label>)}
+  </fieldset>
+  <div class="layouts">
+    {trussDesigns.map(design => <figure id={'layout-'+design.id} class:list={['design',design.id]} aria-label={design.label}>
+      <div class="design-heading"><h2>{design.label}</h2><p class="mass">{design.mass} <small>kg</small></p></div>
+      <div class="truss-plot"><TrussDrawing design={design}/></div>
+      <figcaption>{design.caption}</figcaption>
+    </figure>)}
+  </div>
+  <div class="comparison-note"><span>Undeformed layouts · Same scale</span><span>The redesign cost more at about $31,623.</span></div>
+</section>
+
+<div class="analysis">
+  <section><h2>Why shorten the members?</h2>
+    <p>The starting truss used material to hold a central box together. Our team built the next layout around the four drone locations. Long members under compression could bow sideways, and this buckling was the most frequent failure in our design trials. The two joints marked with squares gave those members shorter unsupported spans.</p>
+  </section>
+  <section><h2>How I checked the design</h2>
+    <p>I compared candidate layouts in MATLAB and checked member forces, stresses, buckling loads, and deflections. Our design had to meet a safety factor of 1.2 and keep movement at the drone supports within 10 cm.</p>
+    <p>In the team’s final simulation, the largest reported joint displacement was 0.33 cm.</p>
+  </section>
+</div>
+
+<section class="evidence" aria-labelledby="truss-evidence-title">
+  <p class="case-field">AEM 4501 team report</p>
+  <h2 id="truss-evidence-title">The original simulations</h2>
+  <p class="evidence-note">The gray lines show the undeformed structures. Each plot uses its own color scale for stress.</p>
+  <div class="originals">{trussDesigns.map(design => <div>
+    <Figure figure={design.figure}/><p class="credit">{design.credit}</p>
+  </div>)}</div>
+</section>
+<FigureViewer allowZoom />
+
+<style>
+  .truss-intro {display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);align-items:end;gap:5vw;padding:clamp(10px,1.5vw,24px) 0 clamp(23px,2.6vw,44px)}
+  .truss-intro .case-heading {max-width:23ch;font-size:clamp(40px,4vw,68px)}
+  .case-summary {max-width:45ch}.case-summary strong {font-weight:550;color:var(--ink)}
+  .comparison {background:#122231;border-block:1px solid #536775}
+  .legend,.comparison-note {display:flex;align-items:center;gap:8px 24px;flex-wrap:wrap;padding:12px clamp(14px,2vw,30px);font-size:14px;line-height:1.35;color:#cad7e0}
+  .legend {background:#101c29;border-bottom:1px solid var(--line)}
+  .legend span {display:inline-flex;align-items:center;gap:8px}
+  .ring {width:13px;height:13px;border:2px solid #e2bd83;border-radius:50%;position:relative}
+  .ring::after {content:"";position:absolute;inset:3px;background:#e2bd83;border-radius:50%}
+  .square {width:10px;height:10px;border:2px solid #bde2ff}
+  .layouts,.originals,.analysis {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .design-switch {display:none}
+  .design {display:grid;grid-template-rows:auto auto 1fr;min-width:0;margin:0;padding:clamp(15px,1.7vw,26px) clamp(14px,2vw,30px) 15px;background:radial-gradient(ellipse at 48% 48%,#1c3142,#122231 76%)}
+  .design+.design {border-left:1px solid var(--line)}
+  .design-heading {display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+  .design-heading h2 {font-weight:480;font-size:clamp(23px,2vw,33px);letter-spacing:-.045em}
+  .mass {font-size:clamp(31px,3.15vw,52px);line-height:1;letter-spacing:-.055em;font-variant-numeric:tabular-nums}
+  .mass small,.switch-mass small {color:var(--muted);font-size:.54em;letter-spacing:0}
+  .truss-plot {height:clamp(235px,23vw,365px);margin-block:12px}
+  .design figcaption {display:block;margin:0;padding:0;border:0;color:#c8d6df;font-size:15px;line-height:1.45;max-width:54ch}
+  .comparison-note {justify-content:space-between;background:#0e1925;border-top:1px solid var(--line)}
+  .comparison-note span:first-child {color:var(--muted)}
+  .analysis,.originals {gap:clamp(24px,5vw,75px)}
+  .analysis {margin-block:clamp(32px,4vw,60px)}
+  .analysis h2,.evidence h2 {font-size:clamp(28px,2.7vw,44px);margin:0 0 12px}
+  .analysis p,.evidence-note,.credit {max-width:63ch;font-size:16px;line-height:1.55;color:#c1cfd9}
+  .analysis p+p {margin-top:10px}
+  .evidence {padding-block:clamp(22px,2.8vw,45px);border-top:1px solid var(--line)}
+  .evidence-note {max-width:80ch}.credit {font-size:14px}
+  .originals :global(.original) {margin:16px 0 7px}
+  @media(max-width:760px){
+    .truss-intro {grid-template-columns:1fr;gap:12px;padding:8px 0 18px}
+    .truss-intro .case-heading {font-size:clamp(33px,8.3vw,45px)}
+    .legend,.comparison-note {font-size:13px;gap:6px 16px;padding:9px 12px}
+    .comparison-note {justify-content:start}
+    .design {padding:12px;background:none}
+    .design+.design {border-left:0}
+    .layouts {grid-template-columns:1fr}
+    .truss-plot {height:clamp(215px,61vw,315px);margin:0 auto;width:100%}
+    .design figcaption {font-size:14px}
+    .analysis,.originals {grid-template-columns:1fr;gap:22px}
+    /* Without :has(), both labeled figures remain in document order. With
+       radios and CSS the full comparison also works with JavaScript off. */
+    @supports selector(:has(input:checked)) {
+      .design-switch {display:grid;grid-template-columns:1fr 1fr;padding:0;border:0;border-bottom:1px solid var(--line);margin:0;min-width:0}
+      .design-switch legend {position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+      .design-switch label {display:grid;grid-template-columns:16px 1fr;align-items:center;gap:4px 7px;padding:10px 12px;color:#bfd0dc;cursor:pointer}
+      .design-switch label+label {border-left:1px solid var(--line)}
+      .design-switch label:has(:checked) {background:#213548;box-shadow:inset 0 -2px #ddc198;color:#f1f5f7}
+      .design-switch label:has(:focus-visible) {outline:2px solid var(--ice);outline-offset:-3px}
+      .design-switch input {appearance:auto;position:static;width:15px;height:15px;margin:0;accent-color:#e1be8c;clip-path:none;cursor:pointer}
+      .design-name {font-size:14px;line-height:1.25}
+      .switch-mass {grid-column:2;font-size:25px;font-variant-numeric:tabular-nums;letter-spacing:-.04em;line-height:1.05}
+      .layouts {background:radial-gradient(ellipse at 48% 42%,#1c3142,#122231 78%)}
+      .design {grid-area:1/1;grid-template-rows:auto 1fr;row-gap:7px;visibility:hidden}
+      .design-heading {display:none}
+      .truss-plot {visibility:visible;opacity:0;pointer-events:none}
+      .design-switch:has([value=starting]:checked) ~ .layouts .starting,
+      .design-switch:has([value=redesign]:checked) ~ .layouts .redesign {visibility:visible}
+      .design-switch:has([value=starting]:checked) ~ .layouts .starting .truss-plot,
+      .design-switch:has([value=redesign]:checked) ~ .layouts .redesign .truss-plot {opacity:1}
+    }
+  }
+  @media(max-width:760px) and (prefers-reduced-motion:no-preference) {
+    .truss-plot {transition:opacity 150ms ease-in-out}
+  }
+  @media(max-width:360px) {
+    .design-switch label {gap:4px 5px;padding-inline:8px}
+  }
+</style>

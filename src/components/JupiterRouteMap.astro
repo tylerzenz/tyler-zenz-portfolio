@@ -1,0 +1,53 @@
+---
+import {routeMaps} from '../data/jupiterMap';
+import type {routes} from '../data/jupiter';
+interface Props { route: typeof routes[number] }
+const {route} = Astro.props;
+const map = routeMaps[route.id];
+---
+<figure class="route-map" aria-label={'Encounter schematic for ' + route.name}>
+  <svg viewBox="0 0 420 256" role="img" aria-labelledby={'map-title-'+route.id} focusable="false">
+    <title id={'map-title-'+route.id}>{route.encounters.join(' → ')}. Illustrative geometry in encounter order.</title>
+    <g class="orbits" fill="none">
+      {[42,80,181].map(radius => <circle cx="174" cy="125" r={radius}/>)}
+    </g>
+    <circle class="sun" cx="174" cy="125" r="5"/>
+    <text class="sun-label" x="174" y="147" text-anchor="middle">Sun</text>
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path class="route-line" d={map.path}/>
+      {map.inward && <path class="inward-leg" d={map.inward}/>}
+      <path class="trace-cue" d={map.path} pathLength="1" stroke-dasharray="1 1"/>
+    </g>
+    {map.arrows.map(arrow => <path class:list={['direction', {inward: arrow.inward}]} d="M-5 -3.5 L2 0 L-5 3.5"
+      transform={`translate(${arrow.x} ${arrow.y}) rotate(${arrow.angle})`} />)}
+    {map.stops.map((stop, i) => <g class:list={['stop', {venus: stop.label === 'Venus'}]}>
+      {i === map.stops.length-1 ? <rect x={stop.x-4} y={stop.y-4} width="8" height="8" transform={`rotate(45 ${stop.x} ${stop.y})`} /> :
+        <circle cx={stop.x} cy={stop.y} r="3.8" />}
+      <text x={stop.labelX} y={stop.labelY} text-anchor={stop.align ?? 'middle'}>{stop.label}</text>
+    </g>)}
+  </svg>
+  <figcaption>Encounter schematic · distances and angles illustrative</figcaption>
+</figure>
+<style>
+  .route-map {min-width:0; margin:0; background:radial-gradient(ellipse at 42% 49%,#132533,#0a1622 60%,#08121b)}
+  svg {display:block;width:100%;height:auto;max-height:clamp(270px,27vw,435px)}
+  .orbits circle {stroke:#34495a;stroke-width:1;vector-effect:non-scaling-stroke}
+  .sun {fill:#f0cd88}
+  text {fill:#e0e9ee;font:12px "Helvetica Neue",Arial,sans-serif;paint-order:stroke;stroke:#0f1c28;stroke-width:3.5px;stroke-linejoin:round}
+  .sun-label {fill:#eacda3}
+  .route-line {stroke:#b7d4e7;stroke-width:2.15;vector-effect:non-scaling-stroke}
+  .inward-leg {stroke:#e7b96f;stroke-width:3;vector-effect:non-scaling-stroke}
+  .trace-cue {stroke:#ffdc96;stroke-width:3.4;opacity:0;vector-effect:non-scaling-stroke}
+  .direction {fill:none;stroke:#cde6f5;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .direction.inward {stroke:#f3cb8a}
+  .stop circle,.stop rect {fill:#132330;stroke:#cce4f3;stroke-width:1.7}
+  .stop rect {fill:#cce4f3}
+  .stop.venus circle {fill:#edc586;stroke:#edc586}
+  .stop.venus text {fill:#f3d4a4;font-weight:600}
+  figcaption {padding:4px 16px 12px;border:0;color:#afc0ce;font-size:12px;line-height:1.4}
+  @media (max-width:760px) {
+    text {font-size:14.5px}
+    svg {max-height:330px}
+    figcaption {padding:3px 8px 8px}
+  }
+</style>

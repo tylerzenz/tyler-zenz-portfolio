@@ -1,0 +1,50 @@
+---
+import type {TrussDesign} from '../data/truss';
+interface Props {design: TrussDesign}
+const {design} = Astro.props;
+const [originX, originY] = design.origin;
+const [xScale, yScale] = design.pixelsPerMetre;
+const unitsPerMetre = 23;
+const baseline = 300;
+const points = design.nodes.map(([x, y]) => ({
+  x: 131 + unitsPerMetre * (x - originX) / xScale,
+  y: baseline + unitsPerMetre * (y - originY) / yScale,
+}));
+---
+<svg class="structure" viewBox="0 0 400 338" aria-hidden="true" focusable="false">
+  <path class="datum" d={`M22 ${baseline}H378`} />
+  {design.members.map(([a,b]) => <line class="member"
+    x1={points[a-1].x} y1={points[a-1].y} x2={points[b-1].x} y2={points[b-1].y}/>)}
+  {points.map(({x,y}) => <circle class="joint" cx={x} cy={y} r="3" />)}
+  {design.addedJoints.map(n => <rect class="added" x={points[n-1].x-5} y={points[n-1].y-5} width="10" height="10"/>)}
+  {design.supports.map(n => <g transform={`translate(${points[n-1].x} ${points[n-1].y})`}>
+    <circle class="support-ring" r="7.2"/><circle class="support-core" r="2.3"/>
+    <circle class="support-accent" r="10.2"/>
+  </g>)}
+  <g class="scale" transform="translate(331 322)">
+    <path d={`M0 -5v5h${2*unitsPerMetre}v-5`}/><text x={unitsPerMetre} y="-6" text-anchor="middle">2 m</text>
+  </g>
+</svg>
+<style>
+  .structure {display:block;width:100%;height:100%;overflow:visible}
+  .member,.datum,.scale path {fill:none;vector-effect:non-scaling-stroke}
+  .member {stroke:#c4d8e5;stroke-width:1.65}
+  .datum {stroke:#3e5262;stroke-width:1}
+  .joint {fill:#ccdae4}
+  .added {fill:#142534;stroke:#bde2ff;stroke-width:2}
+  .support-ring,.support-accent {fill:#172735;stroke:#e2bd83;stroke-width:2}
+  .support-core {fill:#e2bd83}
+  .support-accent {fill:none;stroke-width:1.2;opacity:0}
+  .scale path {stroke:#899daa}
+  .scale text {fill:#bdcdd7;font:18px/1 Menlo,monospace}
+  @media(max-width:760px) {
+    .scale text {font-size:21px}
+    :global(.design-switch:has(input[value=starting]:checked) ~ .layouts .starting) .support-accent,
+    :global(.design-switch:has(input[value=redesign]:checked) ~ .layouts .redesign) .support-accent {
+      opacity:.58
+    }
+  }
+  @media(max-width:760px) and (prefers-reduced-motion:no-preference) {
+    .support-accent {transition:opacity 170ms ease-out 150ms}
+  }
+</style>

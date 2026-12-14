@@ -1,0 +1,240 @@
+---
+import Pointing from './Pointing.astro';
+import FaceStudy from './FaceStudy.astro';
+import { phases, missionEnd, bursts, figures, seconds } from '../data/lunar';
+const torque = figures.torque;
+const src = '/figures/' + torque.file;
+---
+<section id="mission" class="mission" aria-labelledby="mission-heading" data-view="spacecraft">
+ <div class="mission-heading"><h2 id="mission-heading">CubeSat mission timeline</h2></div>
+ <p class="mission-context interactive">Choose a pointing task or play the 7,500-second simulation.</p>
+ <div class="phase-picker interactive" role="group" aria-label="Select mission phase">
+   {phases.map(p=><button data-start={p.start} aria-pressed={p.start===0} aria-label={`${p.name}, ${p.face.toLowerCase()} toward ${p.targetLabel}, ${seconds(p.start)} seconds`}>
+     <FaceStudy face={p.face} /><span class="phase-label"><strong>{p.name}</strong><small>{p.face} <span>→ {p.targetLabel.replace('the ', '')}</span></small></span>
+   </button>)}
+ </div>
+ <div class="schedule"><dl>{phases.map((p,i)=><div><dt>{p.name} · {seconds(p.start)}–{seconds(phases[i+1]?.start ?? missionEnd)} s</dt><dd>{p.text}</dd></div>)}</dl></div>
+ <div class="view-picker interactive" role="group" aria-label="Timeline view">
+   <button data-view-choice="spacecraft" aria-pressed="true">Spacecraft view</button><button data-view-choice="torque" aria-pressed="false">Torque plot</button>
+ </div>
+ <div class="instruments">
+  <div class="craft-panel interactive">
+   <div class="instrument-heading phase-progress">
+    <div class="phase-status"><span><strong data-progress-name></strong><span class="playing-label" hidden> · Playing</span></span><span data-next-phase></span></div>
+    <progress value="0" aria-label="Pointing phase progress"></progress>
+   </div>
+   <div class="stage"><Pointing /></div>
+   <p class="geometry-note">Illustrative turns · Targets shown in a common view</p>
+   <p class="task" data-task>{phases[0].text}</p>
+  </div>
+  <div class="torque-panel">
+    <figure class="original">
+     <figcaption class="instrument-heading"><span><b>Fig. 23</b> Control torque</span><a class="expand" aria-haspopup="dialog" href={src} aria-label="Expand Figure 23 in dialog">Expand ↗</a></figcaption>
+     <a class="plot" href={src} aria-label="Expand original Figure 23" aria-haspopup="dialog"><img src={src} width="1105" height="721" alt={torque.alt} />
+      <svg class="overlay interactive" viewBox="0 0 1105 721" aria-hidden="true"><g data-marker transform="translate(175 0)" fill="#802454" stroke="#fff" stroke-width="1.4">
+       <path d="M-12 52h24L0 75z M-11 652h22L0 633z"/>
+      </g></svg>
+     </a>
+    </figure>
+    <p class="plot-key interactive"><span aria-hidden="true">▼</span> Selected time <span class="dash" aria-hidden="true"></span> Phase switch</p>
+  </div>
+ </div>
+ <div class="transport interactive">
+  <div class="readout"><button type="button" data-play>Play</button>
+   <span data-phase-name>Imaging</span><label for="mission-time">Mission time <strong data-clock>0 s</strong></label>
+  </div>
+  <input id="mission-time" type="range" min="0" max={missionEnd} step="1" value="0" aria-label="Mission time in seconds" />
+  <div class="time-scale" aria-hidden="true">{[...phases.map(p=>p.start),missionEnd].map(t=><span>{seconds(t)} s</span>)}</div>
+ </div>
+ <div class="inspection interactive">
+  <div role="group" aria-labelledby="burst-label"><h3 id="burst-label">Inspect a torque burst</h3>
+   <div class="event-buttons">{bursts.map(b=><button data-event={b.time} aria-label={`Inspect torque burst at about ${seconds(b.time)} seconds`} aria-pressed="false">≈{seconds(b.time)} s</button>)}</div>
+  </div>
+  <p data-observation>The commanded torque stays close to zero between bursts.</p>
+ </div>
+ <noscript><p>Figure 23 shows three commanded torque components in N·m. The bursts near 2,800 and 6,500 seconds occur during relay and recharge, away from the phase switches. Their cause cannot be determined from this plot alone.</p></noscript>
+</section>
+<script>
+ import { phases, bursts, missionEnd, seconds } from '../data/lunar';
+ import { spacecraft } from '../scripts/craft';
+ const root = document.querySelector<HTMLElement>('#mission')!;
+ const range = root.querySelector<HTMLInputElement>('input[type=range]')!;
+ const play = root.querySelector<HTMLButtonElement>('[data-play]')!;
+ const clock = root.querySelector<HTMLElement>('[data-clock]')!;
+ const phaseProgress = root.querySelector<HTMLProgressElement>('progress')!;
+ const progressName = root.querySelector<HTMLElement>('[data-progress-name]')!;
+ const nextPhase = root.querySelector<HTMLElement>('[data-next-phase]')!;
+ const playingLabel = root.querySelector<HTMLElement>('.playing-label')!;
+ const marker = root.querySelector<SVGGElement>('[data-marker]')!;
+ const phaseButtons = [...root.querySelectorAll<HTMLButtonElement>('[data-start]')];
+ const eventButtons = [...root.querySelectorAll<HTMLButtonElement>('[data-event]')];
+ const views = [...root.querySelectorAll<HTMLButtonElement>('[data-view-choice]')];
+ const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+ const turn = spacecraft(root.querySelector<SVGSVGElement>('svg.craft')!, reduced);
+ const note = root.querySelector<HTMLElement>('[data-observation]')!;
+ const overview = note.textContent!;
+ let time = 0;
+ let phaseIndex = -1;
+ let playback: number | null = null;
+
+ function selectTime(value: number) {
+   time = Math.max(0, Math.min(missionEnd, Math.round(value)));
+   const index = phases.reduce((latest, phase, i) => time >= phase.start ? i : latest, 0);
+   const phase = phases[index];
+   if (index !== phaseIndex) {
+     turn(phase, phaseIndex >= 0);
+     phaseIndex = index;
+     phaseButtons.forEach((b,i) => b.setAttribute('aria-pressed', String(i === index)));
+     root.querySelector('[data-phase-name]')!.textContent = phase.name;
+     root.querySelector('[data-task]')!.textContent = phase.text;
+     const next = phases[index + 1];
+     phaseProgress.max = (next?.start ?? missionEnd) - phase.start;
+     progressName.textContent = phase.name;
+     phaseProgress.setAttribute('aria-label', phase.name + ' phase progress');
+     nextPhase.textContent = next
+       ? `Next · ${next.name} at ${seconds(next.start)} s`
+       : `Ends at ${seconds(missionEnd)} s`;
+   }
+   phaseProgress.value = time - phase.start;
+   clock.textContent = seconds(time) + ' s';
+   range.value = String(time);
+   range.setAttribute('aria-valuetext', seconds(time) + ' seconds, ' + phase.name);
+   // Native Fig. 23 coordinates: x=175 at 0 s, x=926 at the printed 8,000 s tick.
+   marker.setAttribute('transform', `translate(${175 + time*(926-175)/8000} 0)`);
+   const event = bursts.find(b => b.time === time);
+   eventButtons.forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.event) === time)));
+   const detail = event ? event.text + ' The plot alone cannot establish its cause.' : overview;
+   if (note.textContent !== detail) note.textContent = detail;
+   play.textContent = time === missionEnd ? 'Replay' : playback === null ? 'Play' : 'Pause';
+ }
+
+ function pause() {
+   if (playback !== null) cancelAnimationFrame(playback);
+   playback = null;
+   playingLabel.hidden = true;
+   play.textContent = time === missionEnd ? 'Replay' : 'Play';
+ }
+ function jump(value: number) { pause(); selectTime(value); }
+ function showView(view: string) {
+   root.dataset.view = view;
+   views.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.viewChoice === view)));
+ }
+ phaseButtons.forEach(b => b.addEventListener('click', () => jump(Number(b.dataset.start))));
+ eventButtons.forEach(b => b.addEventListener('click', () => { showView('torque'); jump(Number(b.dataset.event)); }));
+ views.forEach(b => b.addEventListener('click', () => showView(b.dataset.viewChoice!)));
+ range.addEventListener('input', () => jump(range.valueAsNumber));
+ range.addEventListener('pointerdown', pause);
+ play.addEventListener('click', () => {
+   if (playback !== null) { pause(); return; }
+   const from = time === missionEnd ? 0 : time;
+   const started = performance.now();
+   function tick(now: number) {
+     selectTime(from + (now-started)*missionEnd/25000);
+     if (time === missionEnd) pause();
+     else playback = requestAnimationFrame(tick);
+   }
+   playback = requestAnimationFrame(tick);
+   playingLabel.hidden = false;
+   selectTime(from);
+ });
+ document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+ window.addEventListener('pagehide', pause);
+ const dialog = document.querySelector('dialog.figure-viewer')!;
+ new MutationObserver(() => { if (dialog.hasAttribute('open')) pause(); }).observe(dialog,{attributes:true,attributeFilter:['open']});
+ reduced.addEventListener('change', () => { pause(); turn(phases[phaseIndex], false); });
+ selectTime(0);
+ root.dataset.ready = '';
+</script>
+<style>
+ .mission {background:#101e2b;border-block:1px solid #516578;scroll-margin:12px}
+ .mission-heading,.instrument-heading,.readout,.event-buttons,.view-picker {display:flex;align-items:center}
+ .mission-heading {justify-content:space-between;padding:16px 22px;gap:12px}
+ .mission-heading h2 {font-size:clamp(24px,2.45vw,36px)}
+ .mission button {min-height:44px;min-width:44px}
+ .mission button:focus-visible,.mission input:focus-visible {outline-offset:-3px}
+ .phase-picker {display:grid;grid-template-columns:repeat(3,1fr);border-block:1px solid var(--line)}
+ .phase-picker button {display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:12px 18px;color:var(--muted)}
+ .phase-picker button+button {border-left:1px solid var(--line)}
+ .phase-picker strong {font-weight:550}
+ .time-scale,.readout strong {font-family:ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums}
+ .phase-picker small {font-size:14px;line-height:1.25}.phase-picker small span {white-space:nowrap}
+ .mission-context {padding:0 22px 14px;max-width:90ch;font-size:15px;line-height:1.45;color:var(--muted)}
+ .phase-picker button {justify-content:flex-start;align-items:center;gap:10px;padding:7px 16px;text-align:left}
+ .phase-picker button :global(svg) {flex:none;width:clamp(44px,3.8vw,67px);height:auto}
+ .phase-label {display:grid;gap:2px}
+ .phase-picker button[aria-pressed=true] {--payload-accent:1;color:var(--ink);background:#203344;box-shadow:inset 0 -2px #d5bd92}
+
+ button[aria-pressed=true] {background:#242e35;color:var(--ink);box-shadow:inset 0 -2px var(--ice)}
+ .instruments {display:grid;grid-template-columns:1fr 1.1fr}
+ .craft-panel,.torque-panel {min-width:0;padding:0 20px 10px}
+ .craft-panel {display:flex;flex-direction:column;background:#122332;border-right:1px solid var(--line)}
+ .stage {flex:1;display:grid;place-items:center;min-height:180px;background:radial-gradient(ellipse at 32% 55%,#283843,transparent 75%)}
+ .instrument-heading {height:46px;justify-content:space-between;color:#dbe4e9;font-size:14px;border:0;padding:0}
+ .phase-progress {flex-direction:column;align-items:stretch;justify-content:center;gap:6px}
+ .phase-status {display:flex;align-items:baseline;justify-content:space-between;gap:6px}
+ .phase-status strong {font-weight:550}
+ .playing-label {color:var(--ice)}
+ [data-next-phase] {color:var(--muted);font-size:13px}
+ .phase-progress progress {display:block;appearance:none;width:100%;height:4px;border:0;background:#354b5b;color:#ddc198}
+ progress::-webkit-progress-bar {background:#354b5b}
+ progress::-webkit-progress-value {background:#ddc198}
+ progress::-moz-progress-bar {background:#ddc198}
+ .geometry-note,.plot-key {font-size:13px;color:#bec9d1;line-height:1.4;margin:8px 0}
+ .task,.inspection p,.mission noscript p {color:#d0d6dc;font-size:15px;line-height:1.45}
+ .task {max-width:52ch;margin:3px 0 8px}
+ .original {margin:0}
+ .plot {position:relative;display:block}
+ .plot img {width:100%;height:auto}
+ .overlay {position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none}
+ .plot-key {display:flex;align-items:center;gap:7px}
+ .plot-key>span:first-child {color:#e2a2c4}
+ .dash {height:0;width:18px;border-top:2px dashed #aeb5bb;margin-left:10px}
+ .transport,.inspection {border-top:1px solid var(--line);padding:12px 20px}
+ .readout {gap:12px}
+ .readout button,.event-buttons button {border:1px solid #56656f;font-size:14px;padding:7px 14px}
+ .readout button {min-width:80px;background:var(--ice);color:#122029;font-weight:600}
+ .readout label {margin-left:auto;color:var(--muted);font-size:14px}
+ .readout strong {margin-left:7px;font-size:18px;color:var(--ink);letter-spacing:-.04em}
+ .readout [data-phase-name] {font-size:15px}
+ input {display:block;width:100%;margin:0;height:44px;accent-color:var(--ice);cursor:pointer}
+ .time-scale {position:relative;display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--muted);padding-inline:2px}
+ .time-scale span:nth-child(2),.time-scale span:nth-child(3) {position:absolute;left:33.333%;transform:translateX(-50%)}
+ .time-scale span:nth-child(3) {left:66.667%}
+ .inspection {display:flex;align-items:center;gap:20px}
+ #burst-label {font-size:15px;font-weight:550;margin:0 0 6px;letter-spacing:0}
+ .event-buttons {flex:none;gap:8px}
+ .inspection p {max-width:67ch}
+ .schedule dl {padding:0 20px}.schedule dd {margin:4px 0 12px;color:var(--muted)}
+ .mission noscript p {padding:16px}
+ .mission:not([data-ready]) .interactive,.view-picker,.mission[data-ready] .schedule {display:none}
+ .mission:not([data-ready]) .instruments {grid-template-columns:1fr}
+ .mission:not([data-ready]) .torque-panel {max-width:770px}
+ @media(max-width:900px) {.inspection {flex-wrap:wrap;gap:10px}}
+ @media(max-width:760px) {
+  .mission-heading {padding:8px 12px;flex-wrap:wrap;gap:4px 12px}
+  .view-picker {display:flex;gap:5px;padding:9px 12px 0}
+  .view-picker button {padding:0 12px;font-size:14px;border:1px solid var(--line);color:var(--ice)}
+  .mission-context {padding:0 12px 10px;font-size:14px}
+  .phase-picker button {display:grid;justify-content:start;align-content:start;justify-items:start;gap:3px;padding:6px 10px}
+  .phase-picker button :global(svg) {width:38px}
+  .phase-label strong {font-size:14px}
+  .phase-label small {font-size:13px}.phase-label small span {display:block}
+
+  .instruments {grid-template-columns:minmax(0,1fr)}
+  .instruments>div {grid-area:1 / 1;padding:0 12px 8px}
+  .craft-panel {border:0}
+  .mission[data-ready][data-view=torque] .craft-panel,.mission[data-ready][data-view=spacecraft] .torque-panel {visibility:hidden}
+  .stage {min-height:0;height:clamp(150px,36vw,210px)}
+  .stage :global(svg) {height:clamp(150px,36vw,210px)}
+  .instrument-heading {height:44px}
+  .torque-panel .plot {max-width:430px;margin:auto}
+  .transport,.inspection {padding:10px 12px}
+  .readout {gap:8px}
+  .readout button {min-width:62px;padding-inline:9px}
+  .readout label {font-size:12px}
+  .readout strong {margin-left:3px;font-size:16px}
+  .time-scale {font-size:11px}
+  .event-buttons {gap:6px;flex-wrap:wrap}
+  .event-buttons button {padding:6px 9px}
+ }
+</style>

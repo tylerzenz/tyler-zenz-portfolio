@@ -1,0 +1,101 @@
+---
+import {aircraftPanels} from '../data/aircraft';
+interface Props { kind: keyof typeof aircraftPanels }
+const {kind} = Astro.props;
+const panel = aircraftPanels[kind];
+const fig = panel.figure;
+const original = '/figures/' + fig.file;
+const command = kind === 'rudder';
+const extent = command ? 6 : 10;
+const ticks = command ? [5, 0, -5] : [10, 5, 0, -5, -10];
+const chartTop = panel.zeroY - extent * panel.pixelsPerDegree;
+const chartHeight = 2 * extent * panel.pixelsPerDegree;
+const sourceWindow = `146 ${chartTop} 868 ${chartHeight}`;
+const filterId = 'aircraft-ink-' + kind;
+const tickText = (n:number) => n < 0 ? '−' + Math.abs(n) : String(n);
+---
+<figure class:list={['original','flight-plot',kind]}>
+  <header>
+    <div class="plot-meta"><span>Figure {fig.number}</span><span class="duration">
+      {kind === 'open' ? <><span class="report-time">0–100 s</span><span class="matched-time">0–20 s</span></> : '0–20 s'}
+    </span></div>
+    <h3>{panel.heading}</h3>
+  </header>
+  <div class="axes" role="img" aria-label={panel.reading}>
+    <div class="unit">{command ? 'Rudder angle (°)' : 'Roll angle (°)'}</div>
+    <div class="plot-area">
+      {ticks.map(n => <div class:list={['grid-line',{'zero':n === 0,'limit':command && n !== 0}]}
+        style={`top:${100*(extent-n)/(2*extent)}%`}><span>{tickText(n)}</span></div>)}
+      {kind === 'open' && <span class="window-bracket" aria-hidden="true"></span>}
+      <div class="trace-window"><svg class="trace-ink" viewBox={sourceWindow} preserveAspectRatio="none" focusable="false">
+        <defs>
+          <!-- Gray ink becomes transparent. Red and blue ink retain their positions
+               and overlap, with lighter colors for legibility on the dark surface. -->
+          <filter id={filterId} filterUnits="userSpaceOnUse" x="145" width="871"
+            y={panel.cropTop} height={panel.cropBottom-panel.cropTop} color-interpolation-filters="sRGB">
+            <feColorMatrix type="matrix" values="1 -1.53 .53 0 0   .57 -1.34 .77 0 0   .59 -1.59 1 0 0   1 -2 1 0 0" result="traces" />
+            {command && <>
+              <!-- The source's black limit dashes cover part of each saturated trace.
+                   Retain those marks at their original coordinates. -->
+              <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 .80   0 0 0 0 .72   0 0 0 0 .60   -1 0 -1 0 1" result="limits"/>
+              <feOffset in="limits" y={panel.zeroY-5*panel.pixelsPerDegree-4} height="8" result="upper-limit"/>
+              <feOffset in="limits" y={panel.zeroY+5*panel.pixelsPerDegree-4} height="8" result="lower-limit"/>
+              <feMerge><feMergeNode in="upper-limit"/><feMergeNode in="lower-limit"/><feMergeNode in="traces"/></feMerge>
+            </>}
+          </filter>
+        </defs>
+        <image x="0" y="0" width="1120" height="840" href={original} filter={`url(#${filterId})`} />
+      </svg></div>
+    </div>
+    <div class="x-ticks">{[0,1,2,3,4].map(i => <span>
+      {kind === 'open' ? <><span class="report-time">{i*25}</span><span class="matched-time">{i*5}</span></> : i*5}
+    </span>)}</div>
+    <div class="time-label">Time (s)</div>
+  </div>
+  <figcaption>
+    <a href={original} aria-haspopup="dialog" aria-label={`Open full Figure ${fig.number} — ${fig.title}`}>
+      <img src={original} width="48" height="36" loading="lazy" alt={fig.alt}/>
+      <span>Figure {fig.number} · {command ? 'Original command plot' : 'All four states'}</span><i aria-hidden="true">↗</i>
+    </a>
+  </figcaption>
+</figure>
+<style>
+  .flight-plot {margin:0;display:flex;flex-direction:column;min-width:0;background:#101e2c;
+    padding:clamp(16px,1.8vw,28px);border-top:1px solid #536a7c}
+  .plot-meta {display:flex;align-items:baseline;justify-content:space-between;gap:12px;color:#adc1ce;font:11px/1.4 Menlo,monospace}
+  .duration {font-size:clamp(14px,1.1vw,18px);color:#e6cb9f;font-variant-numeric:tabular-nums}
+  header h3 {font-size:clamp(22px,2vw,36px);line-height:1.12;letter-spacing:-.042em;margin:6px 0 0}
+  .axes {margin:18px 0 12px;min-width:0}
+  .unit,.time-label {font-size:12px;line-height:1.4;color:#c0cfd9}
+  .unit {margin-bottom:14px}
+  .plot-area,.x-ticks {margin-inline:27px 9px;position:relative}
+  .plot-area {height:clamp(110px,12vw,200px);border-inline:1px solid #364959}
+  .grid-line {position:absolute;inset-inline:0;border-top:1px solid #324555}
+  .grid-line.zero {border-color:#738999}
+  .grid-line.limit {border-color:transparent}
+  .grid-line>span {position:absolute;right:calc(100% + 6px);top:-1px;transform:translateY(-50%);font:11px/1 Menlo,monospace;color:#bdcedb}
+  .trace-ink {position:absolute;inset:0;width:100%;height:100%;display:block;overflow:hidden}
+  .trace-window {position:absolute;inset:0;overflow:hidden}
+  .window-bracket {position:absolute;top:-2px;left:0;width:20%;height:6px;border:solid #cfb488;border-width:1px 1px 0}
+  :global(.response-comparison:has(#match-time:checked)) .window-bracket {width:100%}
+  @media(prefers-reduced-motion:no-preference){.window-bracket {transition:width 180ms ease-out}}
+  .x-ticks {display:flex;justify-content:space-between;padding-top:8px;color:#bdcedb;font:11px/1 Menlo,monospace}
+  .x-ticks>span {width:0;display:flex;justify-content:center}
+  .time-label {text-align:center;margin:5px 0 0 18px}
+  figcaption {margin-top:auto;display:block;border:0;border-top:1px solid #344959;padding:0}
+  figcaption a {display:flex;align-items:center;gap:10px;min-height:45px;padding:7px 2px 0;color:var(--ice);font-size:13px}
+  figcaption a:hover span,figcaption a:focus-visible span {text-decoration:underline;text-underline-offset:3px}
+  figcaption img {width:36px;height:27px;object-fit:contain;background:white}
+  figcaption i {font-style:normal;margin-left:auto}
+  .matched-time {display:none}
+  :global(.response-comparison:has(#match-time:checked)) .open .report-time {display:none}
+  :global(.response-comparison:has(#match-time:checked)) .open .matched-time {display:inline}
+  /* Enlarge the first fifth of Figure 2 about its original time origin. */
+  :global(.response-comparison:has(#match-time:checked)) .open .trace-ink {width:500%}
+  .rudder .plot-area {height:clamp(156px,15vw,245px)}
+  @media(max-width:600px) {
+    .flight-plot {padding:13px 14px 6px}
+    .axes {margin-block:12px 9px}
+    .unit {margin-bottom:10px}
+  }
+</style>
