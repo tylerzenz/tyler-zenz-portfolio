@@ -1,0 +1,63 @@
+---
+import { linkedIn } from '../data/portfolio';
+---
+<footer class="site-end">
+  <div class="horizon" aria-hidden="true">
+    <img src="/art/lunar-orbit.jpg" width="1774" height="887" loading="lazy" decoding="async" alt="" />
+  </div>
+  <div class="closing">
+    <a class="signature" href="/" aria-label="Tyler Zenz, home">Tyler Zenz</a>
+    <nav aria-label="Footer">
+      <a href={linkedIn}>LinkedIn <span aria-hidden="true">↗</span></a>
+      <a href="https://github.com/tylerzenz">GitHub <span aria-hidden="true">↗</span></a>
+      <a href="#top">Back to top <span aria-hidden="true">↑</span></a>
+    </nav>
+  </div>
+</footer>
+<style>
+  .site-end {
+    position:relative; isolation:isolate; color:#edf2f5; background:#080f17;
+    font-size:clamp(15px,1.2vw,20px); border-top:1px solid #344654;
+  }
+  .horizon {
+    position:absolute; inset:0; z-index:-1; overflow:hidden;
+    max-width:1960px; margin-inline:auto; pointer-events:none;
+  }
+  /* The left side of the opening illustration holds the uninterrupted horizon. */
+  .horizon img {
+    position:absolute; width:152%; height:auto; left:0; bottom:0; transform:translateY(26%);
+    opacity:.78;
+  }
+  .horizon::after {
+    content:""; position:absolute; inset:0;
+    background:linear-gradient(180deg,#080f17 0%,#080f17bb 31%,#080f172b 90%);
+  }
+  .closing {
+    display:flex; align-items:center; justify-content:space-between; gap:1.4rem;
+    max-width:1960px; margin:auto; min-height:clamp(200px,19.8vw,388px);
+    padding:clamp(26px,3vw,60px) clamp(22px,4.1vw,82px) clamp(72px,8.4vw,164px);
+  }
+  .signature {font-size:clamp(58px,8.4vw,164px); line-height:1; letter-spacing:-.075em; margin-left:-.052em; font-weight:500}
+  nav {display:flex; align-items:center; gap:clamp(22px,3.2vw,65px); color:var(--ice)}
+  nav a {display:flex; gap:.5em; font-weight:520}
+  nav a:last-child {color:#f1f5f8}
+  nav a:is(:hover,:focus-visible) {text-decoration:underline; text-underline-offset:.34em}
+  @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+    span {transition:transform .2s ease-out}
+    a:is(:hover,:focus-visible) span {transform:translate(2px,-2px)}
+    a:last-child:is(:hover,:focus-visible) span {transform:translateY(-4px)}
+  }
+  @media (max-width:760px) {
+    .closing {
+      flex-direction:column; align-items:start; justify-content:start; gap:18px;
+      padding:32px clamp(18px,5vw,34px) 112px; min-height:0;
+    }
+    .signature {font-size:clamp(48px,14vw,84px)}
+    nav {width:100%; gap:10px; justify-content:space-between; font-size:clamp(14px,3.75vw,16px)}
+    nav a {gap:.33em}
+    .horizon img {transform:translateY(max(0px,calc(40% - 94px)))}
+  }
+  @media (min-width:1961px) {
+    .horizon {mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+  }
+</style>

@@ -1,3 +1,5 @@
+import { missingPacket } from './cansat';
+
 export const linkedIn = 'https://www.linkedin.com/in/tyler-zenz-profile/';
 export const projectPath = (project: Project) => `/projects/${project.slug}/`;
 
@@ -36,13 +38,13 @@ export const projects: Project[] = [
   { slug: 'cansat-telemetry', title: 'CanSat flight telemetry', field: 'Ground station software', date: '2024–2025',
     gallerySummary: 'I updated our team’s Python receiver to read sensor values from incoming packets and reorganized the ground-station plots. Explore an archived sample one packet at a time.',
     homeFinding: 'I updated our team’s Python receiver and dashboard. Step through an archived sample to see how each packet becomes a set of sensor readings.',
-    homeLink: 'Inspect the packets',
+    homeLink: `Inspect packet ${missingPacket}`,
     intro: 'Follow 29 sample packets from launch wait through descent to see what our ground station could read from each one.',
     detail: 'On the University of Minnesota CanSat software team, I updated how our Python ground station read sensor values from telemetry packets. I revised the XBee receiver code and reorganized the plots in our Dash/Plotly dashboard.' },
   { slug: 'jupiter-trajectories', title: 'Three routes to Jupiter’s orbit', field: 'Orbital mechanics', date: '2024', image: 'jupiter',
     gallerySummary: 'I adjusted the flyby trajectories in MATLAB. Our team estimated that a flyby of Venus and two flybys of Earth reduced the required Δv by about 35% compared with the direct route.',
-    homeFinding: 'I adjusted the flyby trajectories in MATLAB. Our team’s lowest propulsion budget came from passing Venus once and Earth twice.',
-    homeLink: 'Compare the three routes',
+    homeFinding: 'I adjusted the flybys in MATLAB. Our team’s lowest Δv came from going inward to Venus first, then past Earth twice.',
+    homeLink: 'Read the case study',
     intro: 'Our team compared the propulsion needed to reach Jupiter’s orbit on a direct transfer and two flyby routes.',
     detail: 'I adjusted the spacecraft trajectories and flyby calculations in MATLAB and checked how closely the simulated paths approached Jupiter.' },
   { slug: 'music-genre-classification', title: 'Classifying music genres from lyrics', field: 'Machine learning', date: '2026', image: 'lyrics',

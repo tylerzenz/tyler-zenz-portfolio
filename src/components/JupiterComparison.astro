@@ -1,10 +1,9 @@
 ---
-import {defaultRoute, routes, type JupiterRouteId} from '../data/jupiter';
+import {routeLink, routes, type JupiterRouteId} from '../data/jupiter';
 import JupiterRouteMap from './JupiterRouteMap.astro';
 import FigureViewer from './FigureViewer.astro';
 interface Props { initialRoute: JupiterRouteId; casePath: string }
 const {initialRoute, casePath} = Astro.props;
-const linkTo = (id: JupiterRouteId) => casePath + (id === defaultRoute ? '' : id + '/') + '#routes';
 ---
 <section class="compare" id="routes" aria-labelledby="compare-title">
   <div class="compare-heading">
@@ -20,7 +19,7 @@ const linkTo = (id: JupiterRouteId) => casePath + (id === defaultRoute ? '' : id
       <legend>Choose a route <span>Team Δv estimate · km/s</span></legend>
       <div class="options">{routes.map(route =>
         <label class="choice">
-          <input type="radio" name="jupiter-route" value={route.id} checked={route.id === initialRoute} data-view-link={linkTo(route.id)} aria-controls={'detail-'+route.id}/>
+          <input type="radio" name="jupiter-route" value={route.id} checked={route.id === initialRoute} data-view-link={routeLink(casePath, route.id)} aria-controls={'detail-'+route.id}/>
           <span class="radio-mark" aria-hidden="true"></span>
           <span class="route-name">{route.name}</span><strong>{route.budget.toFixed(2)}</strong>
           <span class="track" aria-hidden="true"><i style={`width:${100 * route.budget / routes[0].budget}%`}></i></span>
@@ -33,7 +32,7 @@ const linkTo = (id: JupiterRouteId) => casePath + (id === defaultRoute ? '' : id
         <div class="evidence">
           <h3>{route.heading}</h3>
           <p>{route.explanation}</p>
-          <noscript><a class="view-link" href={linkTo(route.id)}>Link to this view ↗</a></noscript>
+          <noscript><a class="view-link" href={routeLink(casePath, route.id)}>Link to this view ↗</a></noscript>
           <figure class="original source">
             <a class="thumbnail" href={'/figures/'+route.figure.file} aria-haspopup="dialog" aria-label={'Enlarge '+route.figure.title}>
               <img src={'/figures/'+route.figure.file} alt={route.figure.alt} />
@@ -89,6 +88,15 @@ const linkTo = (id: JupiterRouteId) => casePath + (id === defaultRoute ? '' : id
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let cue: Animation | undefined;
+  // Expand a homepage sketch inside the map area, clear of the report figure.
+  const visit = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+  if (location.hash === '#routes' && visit?.type === 'navigate' && document.referrer === location.origin + '/' &&
+      !reduced.matches && matchMedia('(hover:hover) and (pointer:fine)').matches) {
+    const selected = workbench.querySelector<HTMLInputElement>('input:checked')!;
+    const map = document.getElementById('detail-' + selected.value)?.querySelector('.route-map svg');
+    cue = map?.animate([{transform:'scale(.84)'}, {transform:'scale(1)'}],
+      {duration:250, easing:'cubic-bezier(.21,.65,.32,1)'});
+  }
   workbench.addEventListener('change', event => {
     const input = event.target;
     if (!(input instanceof HTMLInputElement) || input.name !== 'jupiter-route') return;

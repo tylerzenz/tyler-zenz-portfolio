@@ -6,6 +6,14 @@
 .sim-links {display:flex;align-items:center;justify-content:space-between;min-height:clamp(50px,4.45vw,75px)}
 .sim-links a,.autonomy .source {display:inline-flex;gap:7px;min-height:44px;align-items:center;color:var(--ice);font-size:14px;font-weight:540}
 .sim-opening {display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1.38fr);gap:1.5vw;align-items:center;padding:clamp(14px,1.45vw,26px) 0 clamp(14px,1.8vw,34px)}
+/* The incoming plot crosses the left column on its way to the right.
+   Keep the title stationary and reveal it once the plot has cleared it. */
+@media (min-width:761px) and (prefers-reduced-motion:no-preference) {
+  :root[data-project-art="simulator"] .sim-opening header {view-transition-name:simulator-intro}
+  ::view-transition-new(simulator-intro) {animation:simulator-intro 235ms ease-out both}
+  @keyframes simulator-intro {0%,48% {opacity:0} 100% {opacity:1}}
+  :root[data-project-art="simulator"] .mission-replay:has(.transport[hidden]) :is(.replay-desk,.replay-note) {visibility:hidden}
+}
 .autonomy .case-heading {font-size:clamp(45px,5.3vw,91px);line-height:.98;font-weight:480;letter-spacing:-.062em;margin-left:-.045em}
 .autonomy .case-summary {margin:clamp(14px,1.35vw,28px) 0 0;max-width:46ch;font-size:clamp(16px,1.25vw,21px)}
 .finish-times {display:flex;gap:clamp(24px,3.7vw,76px);margin:clamp(20px,2.2vw,38px) 0 0}

@@ -10,7 +10,7 @@ html[data-orbit-theme] {
   color: var(--ink);
   background: var(--space);
 }
-[data-orbit-theme] .site-header, [data-orbit-theme] footer {background: #090f17; border-color:var(--line)}
+[data-orbit-theme] .site-header {background: #090f17; border-color:var(--line)}
 [data-orbit-theme] .hero {background:var(--space)}
 [data-orbit-theme] .hero::before {
   content:""; position:absolute; inset:auto 0 0; height:14%; z-index:-1; pointer-events:none;

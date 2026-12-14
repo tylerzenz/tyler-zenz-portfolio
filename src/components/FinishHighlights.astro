@@ -1,0 +1,65 @@
+---
+import {ideal, limited, position, project, xy, stroke} from '../data/autonomy';
+
+const start = ideal.legs[3], finish = ideal.samples.length;
+const at = (point:number[]) => project(point,'oblique');
+// Use the same interval for both highlights. Convert sampled displacement
+// to a CSS timing curve at build time so the homepage needs no replay JS.
+const highlights = [ideal,limited].map(run => {
+  const path: number[][] = [];
+  const distance = [0];
+  for (let t=start; t<=finish; t++) {
+    const point = at(position(run,t));
+    const previous = path.at(-1);
+    if (previous) distance.push(distance.at(-1)!+Math.hypot(point[0]-previous[0],point[1]-previous[1]));
+    path.push(point);
+  }
+  const total = distance.at(-1)!;
+  const samples = Array.from({length:41},(_,i) =>
+    +(distance[Math.round((finish-start)*i/40)]/total).toFixed(4));
+  return {d:stroke(path,.08),
+    timing:'linear('+samples.join(',')+')'};
+});
+const [x,y] = at(position(limited,finish));
+const [u,v] = at(ideal.finish);
+---
+<g fill="none" aria-hidden="true">
+  {highlights.map(({d,timing},i) =>
+    <path class="highlight" d={d} pathLength="100" stroke={i ? '#ffdda1' : '#f2fbff'}
+      style={{'--pace':timing}} />
+  )}
+  <g class="limited">
+    <path d={'M'+xy([x,y-30])+'L158 60H38'}/>
+    <text x="98" y="30">Limited</text>
+  </g>
+  <g class="ideal">
+    <path d={'M'+xy([u+24,v+17])+'L863 314H963'}/>
+    <text x="912" y="280">Ideal</text>
+  </g>
+</g>
+<style>
+.limited {color:#ffcd8d}
+.ideal {color:#b1e3ff}
+g path:not(.highlight) {stroke:currentColor;stroke-width:2;stroke-opacity:.86}
+text {font:520 32px "Helvetica Neue",Arial,sans-serif;fill:currentColor;text-anchor:middle;dominant-baseline:middle;letter-spacing:-.02em}
+@container (max-width:520px) {
+  text {font-size:40px}
+}
+@container (max-width:330px) {
+  text {font-size:44px}
+}
+.highlight {opacity:0;stroke-width:10;stroke-dasharray:16 200;stroke-linecap:round}
+@keyframes follow {
+  from {stroke-dashoffset:16}
+  to {stroke-dashoffset:-84}
+}
+@keyframes fade {
+  0%,100% {opacity:0}
+  16%,78% {opacity:1}
+}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  :global(.sim-feature:is(:hover,:focus-visible)) .highlight {
+    animation:follow 1250ms var(--pace) both, fade 1250ms ease-out both;
+  }
+}
+</style>

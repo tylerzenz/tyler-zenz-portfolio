@@ -32,3 +32,11 @@ export const aircraftPanels = {
     reading: 'Both commands reach the dashed ±5° limits, reverse, then taper toward zero after a smaller correction.',
   },
 } as const;
+
+// Centerline of the red command in Figure 4, traced in report-image pixels.
+// The first four seconds occupy x = 146 through 319.6 on the 20 s axis.
+// These are approximate drawing coordinates, not simulation time samples.
+export const rudderExcerpt = {
+  figure: aircraftFigures.rudder.number,
+  points: [[146,577], [192,577], [193.5,234], [275,234], [277.5,577], [319.6,577]],
+} as const;

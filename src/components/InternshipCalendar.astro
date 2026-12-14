@@ -9,7 +9,7 @@ const monthIndex = (period:string) => {
 };
 ---
 <nav class="calendar" aria-label="Jump to an industry internship" style={`--years:${yearCount}`}>
-  <div class="scale"><p>Industry internships</p><div class="years">
+  <div class="scale"><p>Internships</p><div class="years">
     {Array.from({length:yearCount}, (_,i)=><span>{firstYear+i}</span>)}
   </div></div>
   {internships.map(job => <a href={'#'+job.id} aria-label={job.shortName+', '+job.date}>
@@ -19,22 +19,22 @@ const monthIndex = (period:string) => {
 </nav>
 <style>
   .calendar {padding:clamp(14px,2vw,32px);background:linear-gradient(120deg,#182b3b,#10202e);border-block:1px solid #3f5463}
-  .calendar>a,.scale {display:grid;grid-template-columns:minmax(108px,.72fr) minmax(0,1.3fr);gap:12px;align-items:center}
+  .calendar>a,.scale {display:grid;grid-template-columns:minmax(124px,.72fr) minmax(0,1.3fr);gap:12px;align-items:center}
   .scale {padding-bottom:8px}
-  .scale p,.years {color:#cfdddf;font:11px/1.5 Menlo,monospace}
+  .scale p,.years {color:#cfdddf;font:12px/1.5 Menlo,monospace}
   .years {display:grid;grid-template-columns:repeat(var(--years),1fr)}
   .calendar a {min-height:45px;border-top:1px solid #344956;position:relative}
-  .employer {padding:8px 0;font-size:clamp(13px,1.02vw,17px);line-height:1.25}
+  .employer {padding:8px 0;font-size:clamp(14px,1.12vw,18px);line-height:1.25}
   .employer>span {text-decoration:underline;text-underline-offset:3px;text-decoration-color:#698799}
-  .employer small {display:block;margin-top:3px;color:#b0c3d2;font:10px/1.35 Menlo,monospace}
-  .calendar a:is(:hover,:focus-visible) .employer {color:#e6cfab}
+  .employer small {display:block;margin-top:3px;color:#c3d2df;font:11px/1.35 Menlo,monospace}
+  .calendar a:is(:hover,:focus-visible) .employer {color:var(--ice)}
   .months {display:grid;grid-template-columns:repeat(calc(12 * var(--years)),1fr);align-items:center;
     align-self:stretch;background:repeating-linear-gradient(90deg,#486174 0 1px,transparent 1px calc(100% / var(--years))),
       repeating-linear-gradient(90deg,#2c4352 0 1px,transparent 1px calc(25% / var(--years)))}
   .months::before {content:"";grid-area:1/1/2/-1;height:1px;background:#496072}
-  .months i {grid-row:1;height:7px;background:#c6dfec;border-inline:2px solid #ecf6fb}
-  .calendar a:is(:hover,:focus-visible) i {background:#e4c58f;border-color:#f7dfb6}
-  @media (prefers-reduced-motion:no-preference) {
+  .months i {grid-row:1;height:7px;background:#e4c58f;border-inline:2px solid #f7dfb6}
+  .calendar a:is(:hover,:focus-visible) i {background:var(--ice);border-color:#ecf6fb}
+  @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
     .months i {transition:background-color .18s,transform .18s}
     .calendar a:is(:hover,:focus-visible) i {transform:scaleY(1.4)}
   }

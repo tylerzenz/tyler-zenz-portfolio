@@ -2,13 +2,29 @@
      illustration or the measured trace is captured on a supported forward visit. -->
 <style is:inline>
   :root {view-transition-name:none}
-  :root[data-project-art="aircraft"] [data-aircraft-art] {view-transition-name:aircraft-art}
-  :root[data-project-art="telemetry"] [data-telemetry-art] {view-transition-name:sample-altitude}
+  :root:is([data-project-art="aircraft"],[data-project-art="home-aircraft"]) [data-aircraft-art] {view-transition-name:aircraft-art}
+  :root:is([data-project-art="telemetry"],[data-project-art="home-telemetry"]) [data-telemetry-art] {view-transition-name:sample-altitude}
   ::view-transition-group(aircraft-art) {animation-duration:250ms;animation-timing-function:cubic-bezier(.21,.65,.32,1)}
   ::view-transition-old(aircraft-art) {animation:none;opacity:0}
   ::view-transition-new(aircraft-art) {animation:none;width:100%;height:100%;object-fit:cover}
+  /* Keep the incoming heading clear while the wider homepage image settles. */
+  @media (min-width:761px) {
+    :root[data-project-art="home-aircraft"]::view-transition-new(aircraft-art) {
+      animation:home-aircraft-in 250ms cubic-bezier(.21,.65,.32,1) both;
+    }
+    @keyframes home-aircraft-in {
+      from {clip-path:inset(12% 0 21% 21%);opacity:.82}
+      to {clip-path:inset(0);opacity:1}
+    }
+  }
   ::view-transition-group(sample-altitude) {animation-duration:220ms;animation-timing-function:ease-out}
   ::view-transition-old(sample-altitude),::view-transition-new(sample-altitude) {animation-duration:220ms;width:100%;height:100%;object-fit:fill}
+  /* The homepage opens at a fragment. Align the two plots in the inspector
+     before fading the overview into the selected packet. */
+  :root[data-project-art="home-telemetry"]::view-transition-group(sample-altitude) {animation:none}
+  :root[data-project-art="home-telemetry"]::view-transition-old(sample-altitude) {
+    object-fit:contain;animation-duration:180ms;
+  }
   :root[data-project-art="simulator"] [data-simulator-art] {view-transition-name:simulator-path}
   ::view-transition-group(simulator-path) {animation-duration:235ms;animation-timing-function:cubic-bezier(.21,.65,.32,1)}
   ::view-transition-old(simulator-path),::view-transition-new(simulator-path) {animation-duration:200ms}
@@ -27,7 +43,9 @@
     };
     function fromTile(source, target) {
       const kind = routes[target];
-      if (source === '/projects/' || (source === '/' && (kind === 'aircraft' || kind === 'simulator'))) return kind;
+      if (source === '/' && target.startsWith('/projects/cansat-telemetry/packet/')) return 'home-telemetry';
+      if (source === '/' && kind === 'aircraft') return 'home-aircraft';
+      if (source === '/projects/' || (source === '/' && kind === 'simulator')) return kind;
     }
     function onArrival() {
       const visit = navigation.activation;
@@ -66,8 +84,12 @@
     });
     window.addEventListener('pagereveal', event => {
       event.viewTransition?.ready.catch(() => {});
-      if (event.viewTransition && onArrival() && matchMedia(media).matches) {
-        enable(onArrival());
+      const arrival = onArrival();
+      if (event.viewTransition && arrival && matchMedia(media).matches) {
+        enable(arrival);
+        // Put the destination in place before capturing the new chart.
+        if (arrival === 'home-telemetry' && location.hash === '#packet-inspector')
+          document.getElementById('packet-inspector')?.scrollIntoView({behavior:'instant'});
         event.viewTransition.finished.then(reset, reset);
       } else {
         event.viewTransition?.skipTransition();

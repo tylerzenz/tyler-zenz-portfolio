@@ -21,7 +21,6 @@ button {color: inherit; font: inherit; background: transparent; border: 0}
 .skip {position:fixed; top:-80px; left:16px; background:#fff; color:#000; padding:14px; z-index:20}
 .skip:focus {top:12px}
 .skip:not(:focus) {clip-path:inset(50%)}
-footer {display:flex; align-items:center; justify-content:space-between}
 .brand {font-size:22px; font-weight:650; letter-spacing:-1.25px}
 .site-header {position:relative; z-index:5; background:#08090a; border-bottom:1px solid #282b2d}
 .masthead, #nav-links, .project-nav {display:flex; align-items:center}
@@ -83,7 +82,6 @@ h3 {font-size:clamp(21px,1.7vw,32px); font-weight:500; line-height:1.16; letter-
 .about,.chapter {display:grid; grid-template-columns:1fr 1.65fr; gap:6vw}
 .about p {max-width:66ch; margin-bottom:15px}
 .about .about-lead {font-size:clamp(23px,2.15vw,37px); letter-spacing:-.035em; line-height:1.35; color:var(--ink)}
-footer {padding-block:30px; background:#090a0b; border-top:1px solid var(--line); font-size:14px}
 .case {max-width:1520px; padding-bottom:65px}
 .case-intro {padding:34px 0 34px}
 .back,.expand {color:var(--ice)}

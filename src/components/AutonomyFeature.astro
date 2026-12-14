@@ -5,17 +5,23 @@ import TrajectoryMap from './TrajectoryMap.astro';
 interface Props { project: Project; gallery?: boolean }
 const {project, gallery} = Astro.props;
 const Heading = gallery ? 'h2' : 'h3';
+const instant = seconds(ideal.samples.length);
 ---
-<a data-simulator-link class:list={['sim-feature',{gallery}]} href={projectPath(project)} aria-labelledby="sim-feature-title">
-  <div class="map-art" data-simulator-art><TrajectoryMap preview /></div>
+<a data-simulator-link class:list={['sim-feature',{gallery}]}
+  href={projectPath(project) + (gallery ? '' : '?t=' + instant)}
+  aria-labelledby="sim-feature-title sim-feature-action" aria-describedby="sim-feature-summary">
+  <div class="map-art" data-simulator-art><TrajectoryMap preview={gallery ? 'peak' : 'finish'} /></div>
   <div class="sim-heading">
     <p class="field">{project.field} · Personal project</p>
     <Heading id="sim-feature-title">{project.title}</Heading>
   </div>
   <div class="sim-preview">
-    <p>{gallery ? project.gallerySummary : project.homeFinding}</p>
-    <div class="summary-times"><span>Ideal <b>{seconds(ideal.samples.length)} s</b></span><span>Limited <b>{seconds(end)} s</b></span></div>
-    <span class="sim-action">{project.homeLink} <span aria-hidden="true">↗</span></span>
+    <p id="sim-feature-summary">{gallery ? project.gallerySummary : project.homeFinding}</p>
+    {!gallery && <div class="summary-times">
+      <div><span>Ideal finish</span><strong>{instant} <small>s</small></strong></div>
+      <div><span>Limited finish</span><strong>{seconds(end)} <small>s</small></strong></div>
+    </div>}
+    <span id="sim-feature-action" class="sim-action">{gallery ? project.homeLink : 'Open replay at ' + instant + ' s'} <span aria-hidden="true">↗</span></span>
   </div>
 </a>
 <style>
@@ -25,18 +31,22 @@ const Heading = gallery ? 'h2' : 'h3';
 .sim-preview {align-self:start;color:#bdcdd9;line-height:1.5;max-width:52ch;text-wrap:pretty;font-size:clamp(16px,1.15vw,20px)}
 .field {font:11px/1.4 Menlo,monospace;color:#ddc198;text-transform:uppercase;letter-spacing:.08em}
 h3,h2 {font-size:clamp(36px,4.2vw,73px);font-weight:480;letter-spacing:-.057em;line-height:1.01;margin:9px 0 13px;color:#f1f5f7;text-wrap:balance;max-width:14ch}
-.summary-times {display:flex;flex-wrap:wrap;gap:8px 22px;margin:18px 0 8px;font-size:14px;color:#b5e1fc;align-items:baseline}
-.summary-times span+span {color:#f2c58a}
-.summary-times b {font-size:clamp(20px,1.7vw,30px);letter-spacing:-.04em;font-weight:500;margin-left:3px}
-.sim-action {display:inline-flex;align-items:center;gap:16px;color:var(--ice);min-height:44px;border-top:1px solid #53606c;font-weight:550;font-size:14px}
-.sim-feature:is(:focus-visible,:hover) .sim-action {text-decoration:underline;text-underline-offset:4px}
+.sim-feature:not(.gallery) {background:radial-gradient(ellipse 39% 66% at 29% 48%,#19364f 0%,#112334 57%,transparent 100%)}
+.summary-times {display:flex;gap:clamp(24px,4vw,72px);margin:clamp(15px,1.45vw,24px) 0 9px;color:#afe1ff}
+.summary-times div+div {color:#f4c387}
+.summary-times span {display:flex;align-items:center;gap:9px;font-size:14px;color:#c4d2dd}
+.summary-times span::before {content:"";width:10px;height:10px;margin-inline:2px;background:#afe1ff;transform:rotate(45deg)}
+.summary-times div+div span::before {width:13px;height:13px;margin-inline:0;background:none;border:2px solid #f4c387;border-radius:50%}
+.summary-times strong {display:block;margin-top:3px;font-size:clamp(27px,2.55vw,44px);line-height:1.12;letter-spacing:-.045em;font-weight:500;font-variant-numeric:tabular-nums}
+.summary-times small {font-size:.7em}
+.sim-action {display:inline-flex;align-items:center;gap:12px;color:var(--ice);min-height:44px;font-weight:550;font-size:14px;text-decoration:underline;text-underline-offset:.34em;text-decoration-color:#6b8aa1}
+.sim-feature:is(:focus-visible,:hover) .sim-action {text-decoration-color:currentColor}
 .sim-feature:is(:focus-visible,:hover) :is(h3,h2) {color:#c9e9ff}
 .gallery {border-top:none;border-bottom:1px solid #374754;margin-bottom:clamp(18px,2vw,40px);padding:0 3% 1.4vw;grid-template-columns:minmax(0,.93fr) minmax(0,1.07fr);grid-template-rows:1fr 1fr}
 .gallery .sim-heading {align-self:end}
 .gallery h2 {font-size:clamp(32px,3.2vw,65px);max-width:none;text-align:left;margin:6px 0 10px}
 .gallery .sim-preview {font-size:clamp(15px,1.12vw,19px)}
-.gallery .summary-times {display:none}
-.gallery .sim-action {margin-top:6px;min-height:32px;border:none;text-decoration:underline;text-decoration-color:#7491a6;text-underline-offset:4px}
+.gallery .sim-action {margin-top:6px;min-height:32px;gap:16px;text-decoration-color:#7491a6;text-underline-offset:4px}
 @media(min-width:761px) and (max-width:1000px){.sim-feature {grid-template-columns:1fr 1fr;gap:0 20px}.gallery{padding:14px 0;grid-template-rows:auto 1fr}}
 @media(max-width:760px){
   .sim-feature,.gallery {grid-template-columns:1fr;grid-template-rows:auto;gap:0;padding:24px 0;background:radial-gradient(ellipse at 48% 40%,#152c41,transparent 66%)}
@@ -45,10 +55,13 @@ h3,h2 {font-size:clamp(36px,4.2vw,73px);font-weight:480;letter-spacing:-.057em;l
   .sim-heading h3,.sim-heading h2 {font-size:clamp(27px,7.4vw,40px);margin:7px 0 4px;max-width:none}
   .gallery .sim-heading h2 {font-size:clamp(25px,6.2vw,38px)}
   .sim-preview {font-size:15px}
-  .summary-times {margin-top:11px}
+  .sim-feature:not(.gallery) {background:radial-gradient(ellipse 64% 33% at 48% 38%,#17334a,transparent)}
+  .sim-feature:not(.gallery) .map-art {margin:18px auto 16px}
+  .summary-times {margin:15px 0 10px;gap:clamp(24px,11vw,70px)}
+  .summary-times span {font-size:13px}
 }
 @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
-  .map-art {transition:transform .32s ease-out}
-  .sim-feature:is(:hover,:focus-visible) .map-art {transform:translateY(-3px) scale(1.012)}
+  .gallery .map-art {transition:transform .32s ease-out}
+  .gallery:is(:hover,:focus-visible) .map-art {transform:translateY(-3px) scale(1.012)}
 }
 </style>

@@ -49,3 +49,22 @@ addEventListener('pageshow', event => {
 reduced.addEventListener('change', () => {
   if (reduced.matches) finishSequence();
 });
+
+// Keep the photo visible on direct visits, history navigation and touch devices.
+const portrait = document.querySelector<HTMLImageElement>('.home-bio .launch-portrait img');
+if (portrait && !consumed && 'IntersectionObserver' in window &&
+    matchMedia('(hover:hover) and (pointer:fine)').matches) {
+  const observer = new IntersectionObserver(([entry]) => {
+    if (entry.intersectionRatio < .12) return;
+    observer.disconnect();
+    if (!reduced.matches && portrait.complete && entry.boundingClientRect.top > innerHeight * .48) {
+      const clear = () => portrait.removeAttribute('data-arriving');
+      portrait.addEventListener('animationend', clear, {once:true});
+      portrait.addEventListener('animationcancel', clear, {once:true});
+      portrait.dataset.arriving = '';
+    }
+  }, {threshold: .12});
+  observer.observe(portrait);
+  addEventListener('pagehide', () => observer.disconnect(), {once:true});
+  addEventListener('hashchange', () => observer.disconnect(), {once:true});
+}

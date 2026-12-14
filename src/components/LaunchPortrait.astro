@@ -1,0 +1,41 @@
+---
+import { projects } from '../data/portfolio';
+
+interface Props { closeup?: boolean }
+const { closeup = false } = Astro.props;
+const photo = projects.find(project => project.slug === 'level-1-rocket')!.portrait!;
+---
+<figure class:list={['launch-portrait', {closeup}]}>
+  <img src={photo.src} width={photo.width} height={photo.height} alt={photo.alt}
+    loading={closeup ? 'eager' : 'lazy'} decoding="async" />
+  <figcaption>
+    {!closeup && <span class="subject">My Level&nbsp;1 rocket</span>}
+    <span>Gopher Launch</span>
+    <time datetime="2023-10">October 2023</time>
+  </figcaption>
+</figure>
+<style>
+  .launch-portrait {min-width:0}
+  img {display:block; width:100%; height:auto}
+  .closeup img {aspect-ratio:1.04; object-fit:cover; object-position:50% 6%}
+  figcaption {
+    display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap;
+    padding:12px 0 0; border:0; gap:3px 10px; font:12px/1.45 Menlo,monospace; color:#c2d1dc;
+  }
+  time {color:#dfc395}
+  .subject {display:none}
+  @media (max-width:680px) {
+    /* Share the last two rows with the homepage link, keeping the full portrait. */
+    .launch-portrait:not(.closeup) {display:contents}
+    .launch-portrait:not(.closeup) img {grid-area:4/2/6; max-width:264px; justify-self:end}
+    .launch-portrait:not(.closeup) figcaption {
+      grid-area:4/1; align-self:end; flex-direction:column;
+      padding:0 0 16px; border-bottom:1px solid #415968;
+    }
+    .subject {display:block; color:var(--ink); font:500 clamp(19px,5vw,25px)/1.15 "Helvetica Neue",Arial,sans-serif; letter-spacing:-.035em; margin-bottom:8px}
+  }
+  @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+    img[data-arriving] {animation:arrive .65s cubic-bezier(.2,.7,.2,1)}
+    @keyframes arrive {from {transform:translateY(10px); opacity:.82}}
+  }
+</style>

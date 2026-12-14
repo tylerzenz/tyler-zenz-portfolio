@@ -1,0 +1,59 @@
+---
+import { rudderExcerpt } from '../data/aircraft';
+import { projectPath, type Project } from '../data/portfolio';
+
+interface Props { project: Project }
+const { project } = Astro.props;
+
+// Fit the two reversals to a compact plot while retaining their relative timing.
+const xs = rudderExcerpt.points.map(([x]) => x);
+const ys = rudderExcerpt.points.map(([, y]) => y);
+const left = Math.min(...xs), top = Math.min(...ys);
+const width = Math.max(...xs) - left, height = Math.max(...ys) - top;
+const points = rudderExcerpt.points.map(([x, y]) => {
+  const px = (x - left) * 300 / width;
+  const py = 24 + (y - top) * 36 / height;
+  return [px.toFixed(1), py.toFixed(1)].join(',');
+}).join(' ');
+---
+<a data-aircraft-link class:list={['feature-link','project-piece',project.slug]} href={projectPath(project)}
+   aria-labelledby="home-aircraft-stability aircraft-action" aria-describedby="aircraft-finding rudder-excerpt">
+  <div class="project-art">
+    <img src="/art/aircraft.jpg" alt="" width="900" height="600" loading="lazy" data-aircraft-art />
+  </div>
+  <div class="project-copy">
+    <p class="field">{project.field}</p>
+    <h3 id="home-aircraft-stability">{project.title.replace(' and ', '\nand ')}</h3>
+    <p class="finding" id="aircraft-finding">{project.homeFinding}</p>
+    <figure class="rudder-sequence" id="rudder-excerpt">
+      <figcaption>Rudder command <span>Mach 0.8 · 0–4 s</span></figcaption>
+      <svg viewBox="0 0 300 70" role="img" aria-label={`Approximate trace from Figure ${rudderExcerpt.figure}. The commanded angle goes from −5° to +5° and back to −5°.`}>
+        <g fill="currentColor" text-anchor="middle">
+          <text x="39" y="50">−5°</text>
+          <text x="153" y="16">+5°</text>
+          <text x="264" y="50">−5°</text>
+          <text x="153" y="52" class="source">Traced from Fig. {rudderExcerpt.figure}</text>
+        </g>
+        <polyline points={points} />
+        <polyline points={points} class="highlight" pathLength="100" />
+      </svg>
+    </figure>
+    <span class="project-action" id="aircraft-action">{project.homeLink} <span aria-hidden="true">↗</span></span>
+  </div>
+</a>
+
+<style>
+  .rudder-sequence {width:min(100%, clamp(275px,24vw,420px)); margin:clamp(18px,1.8vw,32px) 0 0}
+  figcaption {align-items:baseline; gap:4px 12px; flex-wrap:wrap; padding:0 0 10px;
+    color:#cbdae6; font-size:clamp(14px,1.1vw,19px); line-height:1.4}
+  figcaption span {font:clamp(11px,.88vw,15px)/1.4 Menlo,monospace; color:#adc1d0}
+  svg {display:block; width:100%; margin-top:10px; font-size:21px; letter-spacing:-.045em; font-variant-numeric:tabular-nums}
+  .source {fill:#adc1d0; font-size:13px; letter-spacing:0}
+  @media (max-width:760px) { .rudder-sequence {width:min(100%,340px)} }
+  polyline {fill:none; stroke:#e1b882; stroke-width:1.8; stroke-linejoin:round}
+  .highlight {stroke:#fff4d8; stroke-width:2.6; stroke-dasharray:14 100; stroke-dashoffset:14}
+  @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+    .aircraft-stability:is(:hover,:focus-visible) .highlight {animation:follow-command 950ms ease-in-out}
+    @keyframes follow-command {to {stroke-dashoffset:-100}}
+  }
+</style>

@@ -29,6 +29,14 @@ async function test(browser, width, height, reducedMotion, javaScriptEnabled = t
     assert.match(await value('.replay-note'), /waypoint 3/);
     assert.equal(await value('[data-fixed]'),'0.857 m');
     assert(await page.locator('.original a').first().isVisible());
+    await page.goto(base+'/');
+    assert.equal(await page.locator('.sim-feature').getAttribute('href'),route+'?t=15.66');
+    assert.match(await page.locator('.sim-feature svg').getAttribute('aria-label'),/15\.66 seconds/);
+    const markers=await page.locator('.sim-feature .vehicle').evaluateAll(nodes=>nodes.map(el=>el.getAttribute('transform')));
+    await fit();
+    await click('.sim-feature');
+    assert.match(await value('.replay-note'),/15\.66 s/);
+    assert.deepEqual([await position('ideal'),await position('limited')],markers);
     await page.close();
     return;
   }
@@ -123,15 +131,38 @@ async function test(browser, width, height, reducedMotion, javaScriptEnabled = t
     await page.waitForURL(base+route);
   }
   for (const path of ['/','/projects/']) {
+    const home = path === '/';
     await page.goto(base+path);
     await fit();
     const feature=page.locator('.sim-feature');
     await feature.evaluate(el=>el.scrollIntoView({block:'center'}));
+    const preview = await feature.locator('.vehicle').evaluateAll(nodes=>nodes.map(el=>el.getAttribute('transform')));
+    assert.equal(await feature.getAttribute('href'),route+(home?'?t=15.66':''));
+    if (home) {
+      assert.match(await feature.innerText(),/Open replay at 15\.66 s/);
+      assert.doesNotMatch(await feature.innerText(),/peak error/i);
+    }
+    if (home && !touch) {
+      await page.locator('.mission-link').evaluate(el=>el.focus({preventScroll:true}));
+      await page.keyboard.press('Tab');
+      assert(await feature.evaluate(el=>el.matches(':focus-visible')));
+    }
+    if (home) {
+      const active = await feature.locator('.highlight').evaluateAll(paths =>
+        paths.filter(path=>getComputedStyle(path).animationName!=='none').length);
+      assert.equal(active,touch || reducedMotion==='reduce' ? 0 : 2);
+    }
     const y=await page.evaluate(()=>scrollY);
-    await click('.sim-feature');
-    await page.waitForURL(base+route);
-    assert.equal(await value('[data-current]'),'0.00');
-    await click('[data-frame="1566"]');
+    if (home && !touch) await page.keyboard.press('Enter');
+    else await click('.sim-feature');
+    await page.waitForURL(base+route+(home?'?t=15.66':''));
+    assert.equal(await value('[data-current]'),home?'15.66':'0.00');
+    if (home) {
+      assert.equal(await value('[data-play] span'),'Resume');
+      assert.equal(await page.locator('[data-frame="1566"]').getAttribute('aria-current'),'true');
+      assert.deepEqual([await position('ideal'),await position('limited')],preview);
+    }
+    await click(home?'[data-frame="2764"]':'[data-frame="1566"]');
     await page.goBack();
     await page.waitForURL(base+path);
     await page.waitForFunction(y=>Math.abs(scrollY-y)<4,y);

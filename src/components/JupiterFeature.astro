@@ -1,0 +1,160 @@
+---
+import { projectPath, type Project } from '../data/portfolio';
+import { reduction, routeLink, routes } from '../data/jupiter';
+import { routeMaps } from '../data/jupiterMap';
+
+interface Props { project: Project }
+const { project } = Astro.props;
+const casePath = projectPath(project);
+---
+<article id="featured-jupiter" class="jupiter-trajectories" aria-labelledby="home-jupiter-trajectories">
+  <a class="destination" href={casePath}
+     aria-labelledby="home-jupiter-trajectories jupiter-action" aria-describedby="jupiter-finding jupiter-result">
+    <div class="planet"><img src="/art/jupiter.jpg" alt="" width="900" height="600" loading="lazy" /></div>
+    <div class="story">
+      <p class="field">{project.field}</p>
+      <h3 id="home-jupiter-trajectories">{project.title}</h3>
+      <p id="jupiter-finding">{project.homeFinding}</p>
+      <p id="jupiter-result">
+        <strong>≈ {reduction}%</strong>
+        <span>less velocity change from propulsion than on the direct route</span>
+      </p>
+      <span id="jupiter-action">{project.homeLink} <span aria-hidden="true">↗</span></span>
+    </div>
+  </a>
+  <div class="comparison" role="group" aria-labelledby="jupiter-routes">
+    <div class="key"><p id="jupiter-routes">Explore a route</p><span>Illustrative paths · Team Δv estimates</span></div>
+    <ul>
+      {routes.map(route => {
+        const map = routeMaps[route.id];
+        return <li>
+          <a class="route" href={routeLink(casePath, route.id)} data-jupiter-link={route.id}>
+            <svg class="diagram" viewBox="49 18 327 238" aria-hidden="true" focusable="false" fill="none">
+              <g class="orbits">
+                {[42,80,181].map(radius => <circle cx="174" cy="125" r={radius} />)}
+              </g>
+              <circle fill="#f2cc89" cx="174" cy="125" r="8"/>
+              <path class="transfer" d={map.path}/>
+              {map.inward && <path class="transfer inward" d={map.inward}/>}
+              <path class="cue" d={map.path} pathLength="1" />
+              {map.stops.map((stop, i) => i === map.stops.length - 1 ?
+                <rect x={stop.x-8} y={stop.y-8} width="16" height="16" transform={`rotate(45 ${stop.x} ${stop.y})`} fill="#d1ecff"/> :
+                <circle class:list={['stop',{inward:stop.label === 'Venus'}]} cx={stop.x} cy={stop.y} r="8" />
+              )}
+            </svg>
+            <span class="name">{route.shortName}</span>
+            <strong>{route.budget.toFixed(2)} <small>km/s</small></strong>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>;
+      })}
+    </ul>
+  </div>
+</article>
+
+<style>
+  .jupiter-trajectories {
+    margin-inline:calc(-1 * var(--margin));
+    background:linear-gradient(180deg,#0a111b,#04080f 29%,#070e17 69%,#0a111b);
+    scroll-margin-top:max(10px,calc(50svh - max(280px,26.8vw)));
+  }
+  .destination {
+    display:flex; align-items:center; position:relative; isolation:isolate; overflow:hidden;
+    min-height:clamp(400px,38vw,740px); padding:clamp(38px,4.7vw,92px) var(--margin) clamp(20px,2vw,52px);
+    color:var(--paper);
+  }
+  .destination:focus-visible {outline-offset:-5px}
+  .planet {
+    position:absolute; inset:0 0 0 29%; z-index:-1; overflow:hidden;
+    mask-image:linear-gradient(90deg,transparent,#0002 10%,#000 38%),
+      linear-gradient(180deg,transparent,#0003 5%,#000 20%,#000 72%,#0002 95%,transparent 99%);
+    mask-composite:intersect;
+  }
+  .planet img {display:block; width:100%; height:100%; object-fit:cover; object-position:64% 64%}
+  .story {width:44%; min-width:315px}
+  h3 {
+    max-width:14ch; font-size:clamp(35px,4.6vw,88px); font-weight:470; margin:9px 0 14px;
+    line-height:1.005; letter-spacing:-.058em; text-wrap:balance;
+  }
+  #jupiter-finding {color:#c8d5e0; max-width:40ch; font-size:clamp(15px,1.24vw,23px); line-height:1.52; text-wrap:pretty}
+  #jupiter-result {display:flex; align-items:center; gap:clamp(12px,1.35vw,26px); margin-top:clamp(15px,1.75vw,32px)}
+  #jupiter-result strong {white-space:nowrap; font-size:clamp(44px,5vw,98px); line-height:1; letter-spacing:-.075em; font-weight:460; color:#efcb93}
+  #jupiter-result span {font-size:clamp(13px,1.06vw,18px); line-height:1.4; max-width:30ch; color:#dae2e8; text-wrap:pretty}
+  #jupiter-action {
+    display:inline-flex; align-items:center; gap:12px; margin-top:10px; min-height:44px; font-size:14px; font-weight:550;
+    color:var(--ice); text-decoration:underline; text-underline-offset:.34em; text-decoration-color:#6b8aa1;
+  }
+  .destination:is(:hover,:focus-visible) #jupiter-action {text-decoration-color:currentColor}
+  .destination:is(:hover,:focus-visible) h3 {color:#d7eafb}
+  .comparison {padding:0 var(--margin) clamp(28px,3.3vw,68px)}
+  .key {display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:5px 12px; padding-bottom:12px}
+  .key p {font-size:clamp(18px,1.6vw,29px); letter-spacing:-.035em}
+  .key span {font-size:clamp(13px,1.03vw,18px); color:#b6c7d5}
+  ul {list-style:none; padding:0; margin:0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(16px,2.6vw,56px)}
+  .route {
+    display:grid; grid-template-columns:30% 1fr auto; grid-template-rows:1fr 1fr; align-items:center; column-gap:clamp(10px,1.2vw,24px);
+    border-top:1px solid #4a5c6a; min-height:100%; padding:clamp(15px,1.45vw,28px) 0;
+  }
+  .name {align-self:end; color:#d5e2eb; font-size:clamp(14px,1.15vw,21px); line-height:1.22; text-wrap:balance}
+  .route strong {
+    align-self:start; font-weight:480; color:var(--paper); margin-top:6px; font-size:clamp(25px,2.55vw,46px);
+    letter-spacing:-.045em; line-height:1.1; font-variant-numeric:tabular-nums;
+  }
+  .route small {font-size:.57em; font-weight:400; letter-spacing:-.02em}
+  .route[data-jupiter-link=venus] strong {color:#efcb93}
+  .arrow {grid-area:1/3/3; padding-right:4px; font-size:clamp(18px,1.55vw,28px); color:var(--ice)}
+  .diagram {display:block; grid-area:1/1/3; width:100%}
+  .orbits {stroke:#4a6073; stroke-width:3; mask-image:linear-gradient(180deg,transparent,#000 15%,#000 85%,transparent)}
+  .transfer,.stop,.cue {stroke:#c3e4fa; stroke-width:5; stroke-linecap:round}
+  .stop {fill:#0b1826}
+  .inward {stroke:#ecbf79}
+  .stop.inward {fill:#ecbf79}
+  .cue {opacity:0; stroke:#ffdb99; stroke-width:7; stroke-dasharray:1 1}
+  .route:is(:hover,:focus-visible) {border-color:var(--ice)}
+  .route:is(:hover,:focus-visible) .name {color:#fff; text-decoration:underline; text-underline-offset:.2em}
+  @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+    .planet img {transition:transform .9s cubic-bezier(.22,.61,.36,1)}
+    .destination:is(:hover,:focus-visible) img {transform:scale(1.018)}
+    .route:is(:hover,:focus-visible) .cue {animation:trace-route 950ms ease-in-out}
+    @keyframes trace-route {
+      from {opacity:1; stroke-dashoffset:1}
+      82% {opacity:1; stroke-dashoffset:0}
+      to {opacity:0; stroke-dashoffset:0}
+    }
+  }
+  @media (min-width:761px) and (max-width:1100px) {
+    .planet {left:33%; mask-image:linear-gradient(90deg,transparent,#0001 15%,#000 43%),
+      linear-gradient(180deg,transparent,#000 22%,#000 73%,transparent 99%)}
+    .planet img {object-position:57% 55%}
+  }
+  @media (max-width:760px) {
+    .jupiter-trajectories {scroll-margin-top:clamp(8px,50svh - 250px - 36vw,32px)}
+    .destination {padding:clamp(140px,45vw,260px) var(--margin) 18px; min-height:0}
+    .story {width:100%; min-width:0}
+    .planet {inset:0 0 auto; height:clamp(180px,56vw,325px);
+      mask-image:linear-gradient(180deg,transparent,#000 20%,#000 56%,#0003 82%,transparent)}
+    .planet img {object-position:60% 75%}
+    .field {text-shadow:0 1px 4px #000}
+    h3 {font-size:clamp(30px,9vw,51px); max-width:16ch; margin:6px 0 10px}
+    #jupiter-finding {max-width:55ch}
+    #jupiter-result {margin-top:13px}
+    #jupiter-action {margin-top:5px; font-size:13px}
+    .key {padding-bottom:10px; gap:5px 9px}
+    .key span {font-size:12px}
+    ul {grid-template-columns:1fr; gap:0}
+    .route {grid-template-columns:clamp(65px,18vw,104px) 1fr auto auto; grid-template-rows:auto; padding:10px 0; column-gap:clamp(9px,3vw,24px)}
+    .name,.route strong,.arrow,.diagram {grid-area:auto; align-self:center}
+    .route strong {display:flex; flex-direction:column; text-align:right; margin-top:0; font-size:22px}
+    .arrow {padding-right:1px}
+    .name {font-size:clamp(14px,3.9vw,19px)}
+  }
+  @media (max-width:369px), (max-width:500px) and (max-height:710px) {
+    .destination {padding-block:37vw 8px}
+    .planet {height:47vw}
+    .key {padding-bottom:7px}
+    .comparison {padding-bottom:14px}
+    .route {grid-template-columns:58px 1fr auto auto; padding-block:8px; column-gap:9px}
+    .name {font-size:14px}
+    #jupiter-result {margin-top:10px}
+  }
+</style>

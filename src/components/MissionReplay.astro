@@ -1,12 +1,14 @@
 ---
-import {ideal, limitedErrors, events, end, seconds, stroke} from '../data/autonomy';
+import {ideal, limitedErrors, events, end, project as projectPoint, seconds, stroke, xy} from '../data/autonomy';
 import type {Project} from '../data/portfolio';
 import TrajectoryMap from './TrajectoryMap.astro';
 interface Props { project: Project }
 const {project} = Astro.props;
 const errorPath = stroke(limitedErrors.map((error,i) => [i/end*1000,100-25*error]),.16);
+const firstFinish = seconds(ideal.samples.length);
+const start = xy(projectPoint(ideal.samples[0],'oblique'));
 ---
-<section class="mission-replay" aria-labelledby="simulator-title" data-at-start>
+<section class="mission-replay" aria-labelledby="simulator-title">
   <div class="sim-opening">
     <header>
       <p class="case-field">Independent project · C++17</p>
@@ -25,7 +27,7 @@ const errorPath = stroke(limitedErrors.map((error,i) => [i/end*1000,100-25*error
         <button aria-pressed="true" data-view="oblique">3D view</button>
         <button aria-pressed="false" data-view="top">Top view</button>
       </div>
-      <div class="projection" data-simulator-art><TrajectoryMap /></div>
+      <div class="projection" data-simulator-art><TrajectoryMap initialFrame={ideal.samples.length} /></div>
       <div class="projection" hidden><TrajectoryMap view="top"/></div>
       <p class="map-scale">1 m grid</p>
     </div>
@@ -39,7 +41,7 @@ const errorPath = stroke(limitedErrors.map((error,i) => [i/end*1000,100-25*error
       <button class="restart" aria-label="Reset to start" title="Reset to start" data-reset>
         <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8a7 7 0 1 1 .7 6M3 2v6h6"/></svg>
       </button>
-      <div class="elapsed"><span data-current>0.00</span> s<span class="speed">2× playback</span></div>
+      <div class="elapsed"><span data-current>{firstFinish}</span> s<span class="speed">2× playback</span></div>
     </div>
     <div class="track-wrap">
       <div class="chart-caption">
@@ -65,5 +67,17 @@ const errorPath = stroke(limitedErrors.map((error,i) => [i/end*1000,100-25*error
     <span>Jump to</span>
     {events.map(e => <button data-frame={e.frame} aria-current="false">{e.name} <span>{seconds(e.frame)} s</span></button>)}
   </div>
-  <p class="replay-note" data-note aria-live="polite">At 15.66 s the ideal vehicle had finished. The limited vehicle was still approaching waypoint 3.</p>
+  <p class="replay-note" data-note aria-live="polite">At {firstFinish} s the ideal vehicle had finished. The limited vehicle was still approaching waypoint 3.</p>
+  <script define:vars={{firstFinish,start}}>
+    // The static diagram matches the homepage and the no-JS caption. For
+    // ordinary visits, paint the start before the replay module takes over.
+    if (new URLSearchParams(location.search).get('t') !== firstFinish) {
+      const replay = document.currentScript.parentElement;
+      replay.setAttribute('data-at-start','');
+      replay.querySelector('[data-current]').textContent = '0.00';
+      replay.querySelectorAll('[data-simulator-art] .vehicle').forEach(marker => {
+        marker.setAttribute('transform','translate('+start+')');
+      });
+    }
+  </script>
 </section>

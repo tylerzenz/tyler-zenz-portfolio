@@ -1,36 +1,44 @@
 ---
 import { ideal, limited, peak, goals, project, position, seconds, stroke, xy, type View, type Run } from '../data/autonomy';
-interface Props { view?: View; preview?: boolean }
-const { view = 'oblique', preview = false } = Astro.props;
+import FinishHighlights from './FinishHighlights.astro';
+import RouteSurfaces from './RouteSurfaces.astro';
+interface Props { view?: View; preview?: 'peak' | 'finish'; initialFrame?: number }
+const { view = 'oblique', preview, initialFrame = 0 } = Astro.props;
 const top = view === 'top';
+const snapshot = preview === 'finish';
+const frame = snapshot ? ideal.samples.length : preview ? peak : initialFrame;
 const p = (point: number[]) => project(point,view);
 const floor = ([x,y]: number[]) => p([x,y,-1]);
-const trace = (run: Run) => stroke([...run.samples,run.finish].map(p));
+// At the first finish, the gold path ends at the same sample as its marker.
+// The interactive replay and gallery show the full paths for context.
+const gold = snapshot ? limited.samples.slice(0,frame+1) : [...limited.samples,limited.finish];
 const id = 'path-' + view;
 // The translucent curtains give vertical context to the four legs. The
 // overlaid trajectories use actual samples, including the return paths.
-const extremes = [0, ...limited.legs.slice(1).concat(limited.samples.length).map((last,i)=>{
+const extremes = snapshot || top ? [] : limited.legs.slice(1).concat(limited.samples.length).map((last,i)=>{
   const a = limited.legs[i], goal = goals[i+1], start = goals[i];
   const direction = goal.map((v,k) => v-start[k]);
   const along = (r:number[]) => direction.reduce((sum,d,k) => sum + d*r[k], 0);
   let extreme = a;
   for(let j=a+1;j<last;j++) if(along(limited.samples[j]) > along(limited.samples[extreme])) extreme = j;
   return extreme;
-})];
+});
 const stops = goals.map(p);
 const drop = (v:number[]) => 'M'+xy(p(v))+'L'+xy(floor(v));
 const grid = Array.from({length:39},(_,j)=>j-19).map(i =>
   'M'+xy(floor([i,-21]))+'L'+xy(floor([i,21]))+'M'+xy(floor([-21,i]))+'L'+xy(floor([21,i]))).join('');
-const shadows = stroke(limited.samples.map(floor),.55);
-const route = trace(limited);
-const idealRoute = trace(ideal);
+const shadows = stroke((snapshot ? goals : limited.samples).map(floor),.55);
+const route = stroke(gold.map(p));
+const idealRoute = stroke([...ideal.samples,ideal.finish].map(p));
 const offsets = top ? [[14,78],[83,21],[-77,-83],[-76,-45],[100,-34]] :
   [[0,-54],[8,71],[-57,59],[0,-45],[3,-47]];
 const [peakX,peakY] = p(limited.samples[peak]);
-const point = (run:Run) => xy(p(position(run,preview ? peak : 0)));
+const point = (run:Run) => xy(p(position(run,frame)));
+const description = snapshot
+  ? 'At '+seconds(frame)+' seconds the blue diamond has finished at waypoint 4. The gold ring is between waypoints 2 and 3. The paths show travel up to this instant.'
+  : 'Four waypoints in sequence. The dashed blue ideal path turns close to each target. The solid gold path overshoots, most visibly beyond waypoint 4.';
 ---
-<svg class:list={['flight-map',{preview}]} data-map={view} viewBox="0 0 1000 540" role="img"
-  aria-label="Four waypoints in sequence. The dashed blue ideal path turns close to each target. The solid gold path overshoots, most visibly beyond waypoint 4.">
+<svg class:list={['flight-map',{preview:!!preview,snapshot}]} data-map={view} viewBox="0 0 1000 540" role="img" aria-label={description}>
   <defs>
     <radialGradient id={id+'-fade'}><stop stop-color="white"/><stop offset=".63" stop-color="white" stop-opacity=".66"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient>
     <mask id={id+'-floor'}><ellipse cx="500" cy="303" rx="530" ry="260" fill={'url(#'+id+'-fade)'}/></mask>
@@ -41,8 +49,9 @@ const point = (run:Run) => xy(p(position(run,preview ? peak : 0)));
     <path d={grid} fill="none" stroke="#6394b7" stroke-opacity=".31" stroke-width="1.25"/>
     {!top && <path d={shadows} fill="none" stroke="#030911" stroke-opacity=".6" stroke-width="4"/>}
   </g>
-  {!top && goals.slice(1).map((goal,i)=>{
-    const beyond = limited.samples[extremes[i+1]];
+  {snapshot && <RouteSurfaces />}
+  {!top && !snapshot && goals.slice(1).map((goal,i)=>{
+    const beyond = limited.samples[extremes[i]];
     const points = [p(goals[i]),p(beyond),floor(beyond),floor(goals[i])].map(xy).join(' ');
     return <g>
       <polygon points={points} fill={'url(#'+id+'-wall)'}/>
@@ -53,16 +62,17 @@ const point = (run:Run) => xy(p(position(run,preview ? peak : 0)));
   })}
   <g fill="none" stroke-linejoin="round">
     <path d={route} stroke="#071423" stroke-width="10"/>
-    <path d={route} stroke="#f0bd77" stroke-width="6"/>
-    <path d={idealRoute} stroke="#102336" stroke-width="7" stroke-dasharray="13 11"/>
-    <path d={idealRoute} stroke="#aee3ff" stroke-width="5" stroke-dasharray="13 11"/>
+    <path d={route} stroke="#f0bd77" stroke-width={snapshot ? '7' : '6'}/>
+    <path d={idealRoute} stroke="#102336" stroke-width={snapshot ? '8' : '7'} stroke-dasharray="13 11"/>
+    <path d={idealRoute} stroke="#aee3ff" stroke-width={snapshot ? '6' : '5'} stroke-dasharray="13 11"/>
   </g>
+  {snapshot && <FinishHighlights />}
   {stops.map(([x,y],i)=><g>
     <circle cx={x} cy={y} r="10" fill="#0a1622" stroke="#e5f3fe" stroke-width="3"/>
     <circle cx={x} cy={y} r="3" fill="#e5f3fe"/>
     <text x={x+offsets[i][0]} y={y+offsets[i][1]}>{i ? 'WP '+i : 'Start'}</text>
   </g>)}
-  {!top && <g>
+  {!top && !snapshot && <g>
     <path d={'M'+xy([peakX,peakY])+'v73l-28 25h-42'} stroke="#f0c081" fill="none" stroke-width="1.8"/>
     <text x={peakX-78} y={peakY+99} class="peak" text-anchor="end">3.50 m</text>
     <text x={peakX-78} y={peakY+139} class="caption" text-anchor="end">{preview ? 'peak error' : 'peak at '+seconds(peak)+' s'}</text>
@@ -71,11 +81,11 @@ const point = (run:Run) => xy(p(position(run,preview ? peak : 0)));
     <path data-tail stroke="#ade6ff"/><path data-tail stroke="#ffc179"/>
   </g>}
   <g class="vehicle" data-ideal transform={'translate('+point(ideal)+')'}>
-    <path d="M0 -19 19 0 0 19 -19 0Z" stroke="#0c1c2b" stroke-width="5" fill="#b7e6ff"/>
+    <path d="M0 -19 19 0 0 19 -19 0Z" stroke="#0c1c2b" stroke-width="5" fill="#b7e6ff" transform={snapshot ? 'scale(1.22)' : undefined}/>
   </g>
   <g class="vehicle" data-limited transform={'translate('+point(limited)+')'}>
     <circle r="9" fill="#f9c27a" stroke="#291f16" stroke-width="4"/>
-    <circle r="23" fill="none" stroke="#fac57c" stroke-width="2.8"/>
+    <circle r="23" fill="none" stroke="#fac57c" stroke-width={snapshot ? '4.5' : '2.8'}/>
   </g>
 </svg>
 <style>

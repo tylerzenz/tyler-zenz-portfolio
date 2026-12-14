@@ -1,14 +1,11 @@
 ---
 import {featuredProjects, lunarProject, lunarFinding, projectPath} from '../data/portfolio';
 import {phases, missionEnd, seconds} from '../data/lunar';
-import {reduction} from '../data/jupiter';
-import {missingPacket, packets} from '../data/cansat';
+import AircraftFeature from './AircraftFeature.astro';
 import AutonomyFeature from './AutonomyFeature.astro';
+import CanSatFeature from './CanSatFeature.astro';
 import FaceStudy from './FaceStudy.astro';
-import TelemetryArtwork from './TelemetryArtwork.astro';
-const gapReadings = [missingPacket - 1, missingPacket, missingPacket + 1].map(number => ({
-  number, reading: packets.find(packet => packet.number === number),
-}));
+import JupiterFeature from './JupiterFeature.astro';
 ---
   <section id="projects" aria-labelledby="selected-title">
     <div class="project-heading"><h2 id="selected-title">Selected projects</h2><a class="index-link" href="/projects/">All projects <span aria-hidden="true">→</span></a></div>
@@ -31,23 +28,15 @@ const gapReadings = [missingPacket - 1, missingPacket, missingPacket + 1].map(nu
       </figure>
     </article>
     <div class="remaining">{featuredProjects.map(({project, finding}) =>
-      project.slug === 'autonomy-simulator' ? <AutonomyFeature project={project} /> :
-      <a id={project.image === 'aircraft' ? 'featured-aircraft' : undefined} class:list={['feature-link','project-piece', project.slug]} href={projectPath(project)} aria-labelledby={'home-'+project.slug} data-aircraft-link={project.image === 'aircraft' || undefined}>
-        <div class="project-art">{project.image ? <img src={'/art/'+project.image+'.jpg'} alt="" width="900" height="600" loading="lazy" data-aircraft-art={project.image === 'aircraft' || undefined} /> : <>
-          <TelemetryArtwork animated axes label="Sample altitude by packet" />
-          <dl class="gap-readings">{gapReadings.map(({number, reading}) =>
-            <div class:list={[{'missing-reading': !reading}]}><dt>Packet {number}</dt><dd>{reading ? reading.altitude.toFixed(1) + ' m' : 'No reading'}</dd></div>
-          )}</dl>
-        </>}
-        </div>
+      project.slug === 'autonomy-simulator' ? <article id={project.slug}><AutonomyFeature project={project} /></article> :
+      project.image === 'aircraft' ? <article id="featured-aircraft"><AircraftFeature project={project} /></article> :
+      project.slug === 'cansat-telemetry' ? <article id="featured-cansat"><CanSatFeature project={project} /></article> :
+      project.slug === 'jupiter-trajectories' ? <JupiterFeature project={project} /> :
+      <a class:list={['feature-link','project-piece', project.slug]} href={projectPath(project)} aria-labelledby={'home-'+project.slug}>
+        <div class="project-art"><img src={'/art/'+project.image+'.jpg'} alt="" width="900" height="600" loading="lazy" /></div>
         <div class="project-copy"><p class="field">{project.field}</p>
-          <h3 id={'home-'+project.slug}>{project.slug === 'aircraft-stability' ? <><span class="keep">Aircraft stability</span> and gust response</> : project.title}</h3>
+          <h3 id={'home-'+project.slug}>{project.title}</h3>
           <p class="finding">{finding}</p>
-          {project.image === 'jupiter' && <div class="jupiter-result"><strong>≈ {reduction}%</strong><span>less velocity change from propulsion<br />than the direct route</span></div>}
-          {project.image === 'aircraft' && <div class="rudder-sequence">
-            <small>Commanded rudder angle · Fig. 4</small>
-            <div><span>−5°</span> <i>→</i> <span>+5°</span> <i>→</i> <span>−5°</span></div>
-          </div>}
           <span class="project-action">{project.homeLink} <span aria-hidden="true">↗</span></span>
         </div>
       </a>)}</div>

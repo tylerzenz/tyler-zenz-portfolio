@@ -3,7 +3,9 @@ import '../styles/orbit-trial.css';
 import '../styles/home.css';
 import Base from '../layouts/Base.astro';
 import FeaturedProjects from '../components/FeaturedProjects.astro';
-import {internships, lunarProject, projectPath} from '../data/portfolio';
+import IndustryList from '../components/IndustryList.astro';
+import LaunchPortrait from '../components/LaunchPortrait.astro';
+import {lunarProject, projectPath} from '../data/portfolio';
 ---
 <Base orbitTheme artworkTransition title="Tyler Zenz — Aerospace engineering & software" description="Aerospace engineering and software projects by Tyler Zenz, from lunar spacecraft attitude control to aircraft stability.">
 <div class="home-page">
@@ -20,14 +22,20 @@ import {internships, lunarProject, projectPath} from '../data/portfolio';
   <FeaturedProjects />
 </div>
 <section id="experience" class="career-preview" aria-labelledby="career-title">
-  <header><h2 id="career-title">Experience</h2><a class="section-link" href="/experience/">View experience →</a></header>
-  <div class="career-rows">{internships.map(job =>
-    <article><div class="career-heading"><small>{job.date}</small><h3><a href={'/experience/#'+job.id}>{job.organization}&nbsp;<span aria-hidden="true">↗</span></a></h3></div>
-      <div class="career-detail"><p>{job.preview}</p><small>{job.role}</small></div></article>
-  )}</div>
+  <header>
+    <h2 id="career-title">Experience</h2>
+    <p>Across three internships, I tested the calculations behind aerospace software.</p>
+    <a class="section-link" href="/experience/"><span>All experience</span> <span aria-hidden="true">→</span></a>
+  </header>
+  <IndustryList preview />
 </section>
-<section id="about" class="home-bio"><h2>About me</h2><div><p>I enjoy the point where a physics problem becomes a program I can run.</p>
-  <p class="education">I study Aerospace Engineering and Mechanics at the University of Minnesota, with minors in Computer Science and Astrophysics.</p><a class="section-link" href="/about/">More about me →</a></div></section>
+<section id="about" class="home-bio" aria-labelledby="about-title">
+  <h2 id="about-title">About me</h2>
+  <p class="statement">I enjoy the point <span>where a physics</span> problem becomes <span>a program I can run.</span></p>
+  <p class="education">I study Aerospace Engineering and Mechanics at the University of Minnesota, with minors in Computer Science and Astrophysics.</p>
+  <LaunchPortrait />
+  <a class="section-link" href="/about/"><span>More about me</span> <span aria-hidden="true">→</span></a>
+</section>
 </Base>
 <script>
   import '../scripts/home-motion';

@@ -1,91 +1,95 @@
 ---
 import Base from '../layouts/Base.astro';
+import LaunchPortrait from '../components/LaunchPortrait.astro';
 import { lunarProject, projectPath } from '../data/portfolio';
 import '../styles/orbit-trial.css';
 ---
-<Base orbitTheme title="About — Tyler Zenz" description="How Tyler Zenz brings physics into software, from lunar pointing simulations to checking aircraft performance at Gulfstream.">
+<Base orbitTheme title="About — Tyler Zenz" description="Tyler Zenz on studying aerospace engineering at Minnesota, earning his Level 1 certification and checking flight software by hand.">
   <article class="profile wrap">
     <header class="opening">
-      <h1>About me</h1>
-      <p class="statement">I enjoy the point where a physics problem becomes <em>a program I can run.</em></p>
+      <div class="introduction">
+        <h1>About me</h1>
+        <p class="statement">I’m Tyler Zenz.</p>
+        <p class="lead">I’m a senior studying Aerospace Engineering and Mechanics at the University of Minnesota. My minors are Computer Science and Astrophysics.</p>
+      </div>
+      <LaunchPortrait closeup />
+      <div class="flight">
+        <p>I used SolidWorks to design the black nose cone and a 3D printer to make it. After simulating the flight in OpenRocket, I flew the rocket to about 2,000 feet and earned my Level&nbsp;1 certification.</p>
+        <a href="/projects/level-1-rocket/">My Level 1 rocket flight <span aria-hidden="true">↗</span></a>
+      </div>
     </header>
 
-    <div class="work">
-      <section>
-        <h2>Pointing a camera at the Moon</h2>
-        <p>As my simulated CubeSat moved around the Moon, the direction its camera needed to point kept changing. I used the spacecraft’s position to calculate that direction in MATLAB, then checked how closely the camera followed it.</p>
-        <a href={projectPath(lunarProject) + '#mission'}>Explore the CubeSat timeline <span aria-hidden="true">↗</span></a>
-      </section>
-      <section>
-        <h2>Checking flight software by hand</h2>
-        <p>At Gulfstream, I worked through takeoff and landing calculations by hand using charts in the Airplane Flight Manual. When a software result differed from mine, I checked how far apart the two were and whether the software was on the conservative side.</p>
-        <a href="/experience/#gulfstream">My Gulfstream internship <span aria-hidden="true">↗</span></a>
-      </section>
-    </div>
-
-    <section class="campus">
+    <section>
       <h2>At Minnesota</h2>
       <div>
-        <p>I’m a senior studying Aerospace Engineering and Mechanics at the University of Minnesota’s College of Science and Engineering. My minors are Computer Science and Astrophysics. I’m in the University Honors Program and expect to graduate in December 2026.</p>
-        <p>My interests include guidance, navigation and control, autonomy, and simulation. I’ve also taken a design from my computer to the launch field. In 2023 I flew the rocket that earned me my Level 1 certification.</p>
-        <div class="campus-links">
-          <a href="/projects/level-1-rocket/">My Level 1 rocket flight <span aria-hidden="true">↗</span></a>
-          <a href="/experience/#teams-and-leadership">My student teams <span aria-hidden="true">↗</span></a>
+        <p>I’m in the College of Science and Engineering and the University Honors Program. I expect to graduate in December 2026. My main interests are guidance, navigation and control, autonomy, and simulation.</p>
+        <p>On the UMN Rocket Team, my subteam simulated the rocket’s flight in MATLAB. For CanSat, I updated the Python receiver and reorganized the plots we used to read telemetry on the ground.</p>
+        <a href="/experience/#teams-and-leadership">My student teams <span aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+    <section>
+      <h2>Did the software get the physics right?</h2>
+      <div>
+        <div class="example">
+          <h3>Pointing a camera at the Moon</h3>
+          <p>As my simulated CubeSat moved around the Moon, the direction its camera needed to point kept changing. I used the spacecraft’s position to calculate that direction in MATLAB, then checked how closely the camera followed it.</p>
+          <a href={projectPath(lunarProject) + '#mission'}>Explore the CubeSat timeline <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="example">
+          <h3>Checking flight software by hand</h3>
+          <p>At Gulfstream, I worked through takeoff and landing calculations by hand using charts in the Airplane Flight Manual. When a software result differed from mine, I checked how far apart the two were and whether the software was on the conservative side.</p>
+          <a href="/experience/#gulfstream">My Gulfstream internship <span aria-hidden="true">↗</span></a>
         </div>
       </div>
     </section>
-    <section class="off-hours">
+    <section>
       <h2>Outside engineering</h2>
-      <p>I played in UMN’s Gold Campus Band, and I still love catching live music. I also like playing golf and going for walks.</p>
+      <p>I played in Minnesota’s Gold Campus Band, and I still love catching live music. I also like playing golf and going for walks.</p>
     </section>
   </article>
 </Base>
 
 <style>
-  .profile {
-    max-width: 1520px;
-    padding-block: clamp(40px, 5vw, 76px) clamp(42px, 6vw, 88px);
-    background: linear-gradient(145deg, #111e2d 0, #0b141e 44%, var(--space) 82%);
+  :global(main:has(.profile)) {background:linear-gradient(150deg,#132535 0,#0b1520 48%,#080f17 94%)}
+  .profile {max-width:1520px; padding-block:clamp(30px,4.5vw,74px) clamp(16px,2vw,38px)}
+  .opening {
+    display:grid; grid-template-columns:minmax(0,1.26fr) minmax(0,1fr);
+    column-gap:clamp(38px,8vw,132px); row-gap:1.1rem;
+    padding-bottom:clamp(28px,4.5vw,76px);
   }
-  .opening h1 {
-    color: #ddc198;
-    font: 500 13px/1.5 Menlo, monospace;
-    letter-spacing: .055em;
-  }
+  .introduction {align-self:end}
+  h1 {color:#dfc395; font:500 14px/1.5 Menlo,monospace; letter-spacing:.04em}
   .statement {
-    max-width: 23ch;
-    margin: clamp(17px, 1.8vw, 28px) 0 clamp(34px, 4.2vw, 66px);
-    font-size: clamp(39px, 5.6vw, 86px);
-    line-height: 1.03;
-    font-weight: 480;
-    letter-spacing: -.055em;
-    text-wrap: balance;
+    font-size:clamp(50px,7.2vw,112px); letter-spacing:-.07em; line-height:1.02;
+    margin:clamp(12px,1.35vw,24px) 0 clamp(18px,2vw,32px) -.05em;
   }
-  .statement em {color: var(--ice); font-style: normal}
-  .work {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: clamp(36px, 7vw, 112px);
+  .lead {color:#e2ebf2; font-size:clamp(19px,1.83vw,29px); letter-spacing:-.025em; line-height:1.38; text-wrap:pretty}
+  .flight {grid-column:1}
+  .opening :global(.launch-portrait) {grid-area:1/2/3; align-self:center}
+  .profile section {
+    display:grid; grid-template-columns:minmax(0,.74fr) minmax(0,1.26fr);
+    gap:5vw; border-top:1px solid #3f5364; padding-block:clamp(25px,3.35vw,56px);
   }
-  .work section, .campus, .off-hours {
-    border-top: 1px solid var(--line);
-    padding-block: clamp(22px, 2.5vw, 38px);
-  }
-  .profile h2 {font-size: clamp(24px, 2.3vw, 36px); letter-spacing: -.04em; line-height: 1.13}
-  .profile section p {color: #c3d0db; font-size: clamp(16px, 1.25vw, 20px); line-height: 1.59; max-width: 60ch; text-wrap: pretty}
-  .work p {margin: 12px 0 5px}
+  h2 {font-size:clamp(30px,3.35vw,54px); text-wrap:balance}
+  h3 {font-size:clamp(23px,2vw,34px); margin-bottom:10px; text-wrap:pretty}
+  .example + .example {margin-top:clamp(22px,2.25vw,36px)}
+  .flight p,section p {color:#c3d0db; font-size:clamp(16px,1.36vw,21px); line-height:1.56; max-width:61ch; text-wrap:pretty}
+  p + p {margin-top:14px}
   .profile a {
-    display: inline-flex; gap: .55em; align-items: center; min-height: 44px;
-    color: var(--ice); font-size: 15px; font-weight: 550;
+    display:inline-flex; gap:.6em; align-items:center; min-height:44px; margin-top:5px;
+    color:var(--ice); font-size:clamp(15px,1.2vw,19px); font-weight:550;
+    text-decoration:underline; text-decoration-color:#6b8aa1; text-underline-offset:.32em;
   }
-  .profile a:hover {text-decoration: underline; text-underline-offset: .22em}
-  .campus, .off-hours {display: grid; grid-template-columns: minmax(0,.76fr) minmax(0,1.24fr); gap: 5vw}
-  .campus p + p {margin-top: 12px}
-  .campus-links {display: flex; flex-wrap: wrap; column-gap: 26px; margin-top: 4px}
-  .off-hours {padding-bottom: 0}
-  @media (max-width: 760px) {
-    .profile {padding-top: 32px}
-    .work, .campus, .off-hours {grid-template-columns: 1fr; gap: 12px}
-    .work {gap: 0}
+  .profile a:is(:hover,:focus-visible) {text-decoration-color:currentColor}
+  @media (max-width:760px) {
+    .opening,.profile section {grid-template-columns:1fr; gap:19px}
+    .opening :global(.launch-portrait) {grid-area:auto}
+    .statement {font-size:clamp(42px,13.6vw,74px)}
+  }
+  @media (min-width:541px) and (max-width:760px) {
+    .opening {grid-template-columns:1fr 1fr; gap:25px}
+    .introduction {grid-column:1/-1}
+    .opening :global(.launch-portrait) {grid-area:2/2}
+    .flight {grid-area:2/1; align-self:center}
   }
 </style>
