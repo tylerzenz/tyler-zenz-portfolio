@@ -1,37 +1,43 @@
-import type {routes} from './jupiter';
+import type {JupiterRouteId} from './jupiter';
 
-type RouteId = typeof routes[number]['id'];
 type Stop = {
   x: number; y: number; label: string; labelX: number; labelY: number;
+  body: 'earth' | 'venus' | 'burn' | 'arrival';
   align?: 'start' | 'middle' | 'end';
 };
+type Leg = {to: Stop; curve: string; arrow: [number,number,number]};
 
-// Designed on compressed concentric orbits; these are diagram coordinates.
-const departure: Stop = {x: 99, y: 152, label: 'Earth departure', labelX: 89, labelY: 173, align: 'middle'};
-const arrival: Stop = {x: 344, y: 63, label: 'Jupiter’s orbit', labelX: 344, labelY: 45};
-const earthReturn = {x: 225, y: 187, labelX: 229, labelY: 212};
-const outwardLeg = 'C265 210 341 167 344 63';
-const inwardLeg = 'M99 152 Q103 112 144 96';
-const outwardArrow = {x: 298, y: 173, angle: -41};
-type Arrow = {x: number; y: number; angle: number; inward?: boolean};
+// Compressed illustration coordinates shared by the homepage and explorer.
+// Each leg ends at exactly the same point used to draw its encounter marker.
+const departure: Stop = {x:99, y:152, body:'earth', label:'Earth departure', labelX:47, labelY:149};
+const arrival: Stop = {x:344, y:63, body:'arrival', label:'Jupiter’s orbit', labelX:347, labelY:41};
+const earthReturn: Stop = {x:225, y:187, body:'earth', label:'Earth flyby', labelX:247, labelY:219};
+const outward: Leg = {to:arrival, curve:'C265 210 341 167', arrow:[298.4,172.6,-41]};
 
-export const routeMaps: Record<RouteId, {path: string; inward?: string; stops: Stop[]; arrows: Arrow[]}> = {
-  direct: {
-    path: 'M99 152 C126 233 239 265 313 189 C350 150 360 100 344 63',
-    stops: [departure, arrival],
-    arrows: [{x: 348, y: 126, angle: -81}],
-  },
-  earth: {
-    path: 'M99 152 C83 187 81 213 117 224 C157 249 200 223 225 187 ' + outwardLeg,
-    stops: [departure, {x: 117, y: 224, label: 'Deep-space burn', labelX: 108, labelY: 244}, {...earthReturn, label: 'Earth flyby'}, arrival],
-    arrows: [outwardArrow],
-  },
-  venus: {
-    path: inwardLeg + ' C161 76 187 57 214 56 C275 49 298 152 225 187 ' + outwardLeg,
-    inward: inwardLeg,
-    arrows: [{x: 112.25, y: 118, angle: -51, inward: true}, outwardArrow],
-    stops: [departure, {x: 144, y: 96, label: 'Venus', labelX: 137, labelY: 84, align: 'end'},
-      {x: 214, y: 56, label: 'Earth flyby 1', labelX: 214, labelY: 36},
-      {...earthReturn, label: 'Earth flyby 2'}, arrival],
-  },
-};
+function diagram(segments: Leg[]) {
+  const stops = [departure, ...segments.map(leg => leg.to)];
+  const start = (stop: Stop) => 'M' + stop.x + ' ' + stop.y;
+  const curves = segments.map(({curve, to}) => curve + ' ' + to.x + ' ' + to.y);
+  const legs = curves.map((curve,i) => start(stops[i]) + ' ' + curve);
+  return {
+    stops, legs, arrows:segments.map(leg => leg.arrow), path:start(departure) + ' ' + curves.join(' '),
+    inward: segments[0].to.body === 'venus' ? legs[0] : undefined,
+  };
+}
+
+export const routeMaps = {
+  direct: diagram([
+    {to:arrival, curve:'C126 233 239 265 313 189 C350 150 360 100', arrow:[348.4,125.3,-77]},
+  ]),
+  earth: diagram([
+    {to:{x:117, y:224, body:'burn', label:'Deep-space burn', labelX:117, labelY:249}, curve:'C83 187 81 213', arrow:[88.5,197,81]},
+    {to:earthReturn, curve:'C157 249 200 223', arrow:[176.6,228.4,-23]},
+    outward,
+  ]),
+  venus: diagram([
+    {to:{x:144, y:96, body:'venus', label:'Venus', labelX:128, labelY:84, align:'end'}, curve:'Q103 112', arrow:[112.3,118,-51]},
+    {to:{x:214, y:56, body:'earth', label:'Earth flyby 1', labelX:214, labelY:30}, curve:'C161 76 187 57', arrow:[175.3,68.9,-32]},
+    {to:{...earthReturn, label:'Earth flyby 2'}, curve:'C275 49 298 152', arrow:[269.8,105.8,82]},
+    outward,
+  ]),
+} satisfies Record<JupiterRouteId, ReturnType<typeof diagram>>;

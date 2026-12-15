@@ -21,7 +21,7 @@ const {initialRoute, casePath} = Astro.props;
         <label class="choice">
           <input type="radio" name="jupiter-route" value={route.id} checked={route.id === initialRoute} data-view-link={routeLink(casePath, route.id)} aria-controls={'detail-'+route.id}/>
           <span class="radio-mark" aria-hidden="true"></span>
-          <span class="route-name">{route.name}</span><strong>{route.budget.toFixed(2)}</strong>
+          <span class="route-name">{route.shortName}</span><strong>{route.budget.toFixed(2)}</strong>
           <span class="track" aria-hidden="true"><i style={`width:${100 * route.budget / routes[0].budget}%`}></i></span>
         </label>
       )}</div>
@@ -30,8 +30,37 @@ const {initialRoute, casePath} = Astro.props;
       <section class="route-detail" id={'detail-'+route.id} aria-label={route.name}>
         <JupiterRouteMap route={route}/>
         <div class="evidence">
-          <h3>{route.heading}</h3>
-          <p>{route.explanation}</p>
+          <div class="controls" hidden>
+            <div class="transport">
+              <button class="play" type="button">
+                <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor">
+                  <path class="play-icon" d="M3 1.5 14 8 3 14.5Z"/>
+                  <path class="pause-icon" d="M3 2H6.5V14H3ZM9.5 2H13V14H9.5Z"/>
+                </svg>
+                <span>Play route</span>
+              </button>
+              <span class="hint">Choose a stop</span>
+            </div>
+            <fieldset class="stops">
+              <legend>Choose a stop on this route</legend>
+              {route.stops.map((stop,i) =>
+                <label>
+                  <input type="radio" value={stop.id} name={'stop-' + route.id} checked={i === 0}
+                    aria-controls={route.id + '-' + stop.id}/>
+                  <span aria-hidden="true" class="node"></span>
+                  {stop.name}
+                </label>
+              )}
+            </fieldset>
+          </div>
+          <div class="notes" aria-live="polite" aria-atomic="true">
+            {route.stops.map(stop =>
+              <div class="note" id={route.id + '-' + stop.id}>
+                <h3>{stop.heading}</h3>
+                <p>{stop.text}</p>
+              </div>
+            )}
+          </div>
           <noscript><a class="view-link" href={routeLink(casePath, route.id)}>Link to this view ↗</a></noscript>
           <figure class="original source">
             <a class="thumbnail" href={'/figures/'+route.figure.file} aria-haspopup="dialog" aria-label={'Enlarge '+route.figure.title}>
@@ -48,70 +77,7 @@ const {initialRoute, casePath} = Astro.props;
 </section>
 <FigureViewer allowZoom fitOnOpen />
 <script>
-  const explorer = document.getElementById('routes')!;
-  const workbench = explorer.querySelector('.workbench')!;
-  const copy = explorer.querySelector<HTMLButtonElement>('.copy-view')!;
-  const status = explorer.querySelector<HTMLElement>('.copy-status')!;
-  const manual = explorer.querySelector<HTMLLabelElement>('.manual-copy')!;
-  const field = manual.querySelector('input')!;
-  let feedbackTimer: number | undefined;
-  let copyAttempt = 0;
-
-  function resetCopy() {
-    copyAttempt++;
-    window.clearTimeout(feedbackTimer);
-    copy.textContent = 'Copy this view';
-    status.textContent = '';
-    manual.hidden = true;
-  }
-
-  copy.hidden = false;
-  copy.addEventListener('click', async () => {
-    resetCopy();
-    const attempt = copyAttempt;
-    const selected = workbench.querySelector<HTMLInputElement>('input:checked')!;
-    const url = new URL(selected.dataset.viewLink!, location.origin).href;
-    try {
-      await navigator.clipboard.writeText(url);
-      if (attempt !== copyAttempt) return;
-      copy.textContent = 'Link copied';
-      status.textContent = 'Link copied';
-      feedbackTimer = window.setTimeout(resetCopy, 2200);
-    } catch {
-      if (attempt !== copyAttempt) return;
-      field.value = url;
-      manual.hidden = false;
-      field.focus({preventScroll: true});
-      field.select();
-    }
-  });
-
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  let cue: Animation | undefined;
-  // Expand a homepage sketch inside the map area, clear of the report figure.
-  const visit = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
-  if (location.hash === '#routes' && visit?.type === 'navigate' && document.referrer === location.origin + '/' &&
-      !reduced.matches && matchMedia('(hover:hover) and (pointer:fine)').matches) {
-    const selected = workbench.querySelector<HTMLInputElement>('input:checked')!;
-    const map = document.getElementById('detail-' + selected.value)?.querySelector('.route-map svg');
-    cue = map?.animate([{transform:'scale(.84)'}, {transform:'scale(1)'}],
-      {duration:250, easing:'cubic-bezier(.21,.65,.32,1)'});
-  }
-  workbench.addEventListener('change', event => {
-    const input = event.target;
-    if (!(input instanceof HTMLInputElement) || input.name !== 'jupiter-route') return;
-    resetCopy();
-    cue?.cancel();
-    if (reduced.matches) return;
-    const path = document.getElementById('detail-' + input.value)?.querySelector('.trace-cue');
-    cue = path?.animate([
-      {strokeDashoffset: '1', opacity: 1},
-      {strokeDashoffset: '0', opacity: 1, offset: .82},
-      {strokeDashoffset: '0', opacity: 0},
-    ], {duration: 950, easing: 'ease-in-out'});
-  });
-  reduced.addEventListener('change', () => { if (reduced.matches) cue?.cancel(); });
-  window.addEventListener('pagehide', () => { cue?.cancel(); resetCopy(); });
+  import '../scripts/jupiter';
 </script>
 <style>
   .compare {padding-block:clamp(22px,2.5vw,42px) 0;scroll-margin-top:12px}
@@ -142,10 +108,40 @@ const {initialRoute, casePath} = Astro.props;
   .choice:has(:checked) .track i {background:#e0b982}
   .choice:has(:focus-visible) {outline:2px solid var(--ice);outline-offset:-3px}
   .details {border-top:1px solid #344656;margin-top:10px}
-  .route-detail {display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);align-items:start}
-  .evidence {align-self:center;padding:clamp(18px,2.5vw,40px)}
+  .route-detail {display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+  .evidence {align-self:center;padding:clamp(18px,2vw,34px) 0 clamp(18px,2vw,34px) clamp(22px,2.7vw,48px)}
+  .transport {display:flex;align-items:center;gap:18px}
+  .play {
+    display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;
+    padding:11px 14px;min-width:155px;background:#c4e1f5;color:#071421;font-size:15px;font-weight:550
+  }
+  .play:hover {color:#000;background:#e7f5ff}
+  .play .pause-icon,.playing .play-icon {display:none}
+  .playing .pause-icon {display:block}
+  .hint {font-size:14px;color:var(--muted)}
+  .playing + .hint {color:#f3d09b}
+  .stops {display:flex;margin:12px -4px 14px}
+  .stops label {
+    flex:1;display:flex;position:relative;flex-direction:column;align-items:center;justify-content:center;
+    gap:7px;min-height:52px;padding:5px 0;color:#b3c7d9;font-size:clamp(13px,1.05vw,16px);line-height:1.25
+  }
+  .stops label::before,.stops label::after {position:absolute;top:calc(50% - .625em - 4px);height:1px;width:50%;background:#456178}
+  .stops label:not(:first-of-type)::before {content:"";left:0}
+  .stops label:not(:last-of-type)::after {content:"";right:0}
+  .stops label.passed::after,.stops label.passed::before,.stops label:has(:checked)::before {background:#eac187}
+  .node {position:relative;z-index:1;width:11px;height:11px;border:1.5px solid #a1bed5;border-radius:50%;background:#0b1521}
+  .stops label:hover {color:white}
+  .stops label:hover .node {border-color:white}
+  .stops label:has(:checked) {color:#ffda9f;font-weight:600}
+  .passed .node,.stops input:checked + .node {background:#eac187;border-color:#eac187}
+  .stops input:checked + .node {outline:1px solid #eac187;outline-offset:3px;box-shadow:0 0 0 3px #0a1520}
+  .stops label:has(:focus-visible) {outline:2px solid var(--ice);outline-offset:-1px}
+  .note + .note {margin-top:20px}
+  .controls:not([hidden]) + .notes {display:grid}
+  .controls:not([hidden]) + .notes .note {grid-area:1/1;margin:0}
+  .controls:not([hidden]) + .notes .note:not(.current-stop) {visibility:hidden}
   .evidence h3 {font-size:clamp(23px,2.2vw,35px);line-height:1.12;letter-spacing:-.035em}
-  .evidence p {margin-top:9px;line-height:1.52;color:#c5d1db;max-width:53ch}
+  .evidence p {margin-top:9px;line-height:1.5;color:#c5d1db;max-width:53ch;font-size:clamp(15px,1.16vw,18px);text-wrap:pretty}
   .source {display:flex;align-items:center;gap:14px;margin:17px 0 0;padding-top:14px;border-top:1px solid #334554}
   .thumbnail {flex:none;display:block;width:clamp(78px,8vw,134px);background:white}
   .thumbnail img {width:100%;display:block;height:clamp(64px,6.5vw,100px);object-fit:contain}
@@ -153,14 +149,22 @@ const {initialRoute, casePath} = Astro.props;
   .source b {display:block;margin:3px 0 0;font-weight:500;font-size:15px}
   .source .expand {min-height:44px;padding:0}
   /* Reserve the tallest route's space so selecting a radio never moves the map. */
-  .workbench:has(input:checked) .details {display:grid}
-  .workbench:has(input:checked) .route-detail {grid-area:1/1;visibility:hidden}
-  .workbench:has([value="direct"]:checked) #detail-direct,
-  .workbench:has([value="earth"]:checked) #detail-earth,
-  .workbench:has([value="venus"]:checked) #detail-venus {visibility:visible}
-  @media(max-width:760px) {
-    .compare {padding-top:20px}
-    .compare-heading {gap:10px}
+  .workbench:has(.choice input:checked) .details {display:grid}
+  .workbench:has(.choice input:checked) .route-detail {grid-area:1/1;visibility:hidden}
+  /* Without a player, let the full list of stops flow at its natural height. */
+  .workbench:not(.ready):has(.choice input:checked) .route-detail {display:none}
+  .workbench:not(.ready):has(.choice [value="direct"]:checked) #detail-direct,
+  .workbench:not(.ready):has(.choice [value="earth"]:checked) #detail-earth,
+  .workbench:not(.ready):has(.choice [value="venus"]:checked) #detail-venus {display:grid}
+  .workbench:has(.choice [value="direct"]:checked) #detail-direct,
+  .workbench:has(.choice [value="earth"]:checked) #detail-earth,
+  .workbench:has(.choice [value="venus"]:checked) #detail-venus {visibility:visible}
+  @media(max-width:1000px) and (min-width:801px) {
+    .route-detail {grid-template-columns:1.22fr 1fr}
+  }
+  @media(max-width:800px) {
+    .compare {padding-top:13px}
+    .compare-heading {gap:10px;margin-bottom:8px}
     .options {grid-template-columns:1fr;gap:0}
     .choices {padding:5px 0 0}
     .choice {min-height:44px;padding:6px 8px;gap:3px 9px}
@@ -168,10 +172,30 @@ const {initialRoute, casePath} = Astro.props;
     .choice strong {font-size:19px}
     .track {height:2px}
     .details {margin-top:8px}
-    .route-detail {display:flex;flex-direction:column;align-items:stretch}
+    .route-detail {grid-template-columns:1fr;grid-template-rows:auto 1fr}
     .route-detail :global(.route-map) {margin-inline:calc(-1 * var(--gutter))}
-    .evidence {align-self:stretch;padding:18px 0}
+    .evidence {align-self:stretch;padding:14px 0 16px}
+    .stops {margin:9px -5px 12px}
+    .stops label {font-size:14px}
+    .transport {justify-content:space-between}
+    .evidence p {font-size:16px}
     .source {margin:12px 0 0;padding-top:12px}
     .thumbnail {width:86px}
+  }
+  @media (min-width:560px) and (max-height:540px) {
+    .route-detail {grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);grid-template-rows:auto}
+    .route-detail :global(.route-map) {margin-inline:0;align-self:start}
+    .route-detail :global(.route-map svg) {max-height:calc(100svh - 50px)}
+    .evidence {padding:12px 0 12px clamp(12px,2.5vw,24px);align-self:start}
+    .evidence p {font-size:15px}
+    .transport {gap:10px}
+    .play {min-width:140px;padding:10px;font-size:14px}
+    .hint {font-size:13px}
+    .stops {margin-block:7px}
+    .stops label {font-size:12px}
+  }
+  @media(max-width:360px) {
+    .stops label {font-size:12.5px}
+    .compare h2 {font-size:25px}
   }
 </style>

@@ -1,0 +1,156 @@
+---
+import {routeLink} from '../data/jupiter';
+interface Props {casePath: string}
+const {casePath} = Astro.props;
+// Single-assist route (Fig. 5). Rotate the saved encounter into a frame
+// with Earth's heliocentric velocity pointing right. Units are km/s.
+const planet = 29.7515;
+const before = {x:2.7544, y:10.6981};
+const after = {x:8.9638, y:6.4565};
+const frames = [
+  {id:'sun', name:'The Sun', offset:planet, origin:40,
+    explanation:'The flyby turned the spacecraft more in line with Earth’s motion around the Sun. Its speed around the Sun rose by 5.03 km/s without an engine burn.'},
+  {id:'earth', name:'Earth', offset:0, origin:165,
+    explanation:'In our model, the spacecraft approached and left Earth at about 11 km/s. Earth’s gravity turned its velocity by about 40°. The arrows change direction but stay the same length.'},
+];
+const scale = 8;
+const base = 144;
+const [sun, earth] = frames;
+const tip = sun.origin + planet * scale;
+const radius = Math.hypot(before.x,before.y) * scale;
+const vectors = [
+  {label:'Before', position:before, color:'#badef8'},
+  {label:'After', position:after, color:'#efc284'},
+];
+const arrow = (x:number,y:number,origin:number) =>
+  'translate(' + x + ' ' + y + ') rotate(' + (Math.atan2(y-base,x-origin)*180/Math.PI) + ')';
+const head = 'M1 0 -10 4.6 -8 0 -10 -4.6Z';
+---
+<section id="flyby" aria-labelledby="flyby-title">
+  <div class="story">
+    <p class="case-field">Juno-style route · One Earth flyby</p>
+    <h2 id="flyby-title">How did the spacecraft gain speed?</h2>
+    <fieldset>
+      <legend>Measure speed relative to</legend>
+      <div class="frames">
+        {frames.map(frame => <label>
+          <input type="radio" name="frame" value={frame.id} checked={frame.id === 'sun'} aria-controls={'frame-'+frame.id}/>
+          {frame.name}
+        </label>)}
+      </div>
+    </fieldset>
+    <div class="explanations" aria-live="polite">
+      {frames.map(frame => <p class={frame.id}>{frame.explanation}</p>)}
+    </div>
+    <a class="locate" href={routeLink(casePath,'earth','earth')}>Find this flyby on the route ↑</a>
+  </div>
+  <figure>
+    <div class="plots">
+      <svg viewBox="0 0 400 185" style={{'--earth-origin':earth.origin+'px','--planet-tip':tip+'px'}}>
+        <g class="relative" aria-hidden="true">
+          {vectors.map(({position,color}) => {
+            const x = position.x*scale;
+            const y = base-position.y*scale;
+            return <g fill={color}>
+              <line x1="0" x2={x} y1={base} y2={y} stroke={color}/>
+              <g class="solid">
+                <path d={'M0 '+base+' L'+x+' '+y} stroke={color} stroke-width="2.3"/>
+                <path d={head} transform={arrow(x,y,0)}/>
+              </g>
+            </g>
+          })}
+        </g>
+        {frames.map(frame => {
+          const fromSun = frame.id === 'sun';
+          const x0 = frame.origin;
+          return <g class={frame.id} id={'frame-'+frame.id} role="img" aria-labelledby={'frame-title-'+frame.id}>
+            <title id={'frame-title-'+frame.id}>{fromSun ?
+              'Relative to the Sun, speed increased from 34.22 to 39.25 km/s.' :
+              'Relative to Earth, incoming and outgoing arrows have equal length but different directions.'}</title>
+            {fromSun ? <>
+              <path class="planet" d={'M'+x0+' '+base+'H'+tip+'m-8 -4 8 4 -8 4'} />
+              <text x={(x0+tip)/2} y="166" text-anchor="middle" class="planet-label">Earth’s velocity</text>
+            </> :
+              <path d={'M'+(x0-radius)+' '+base+'a'+radius+' '+radius+' 0 0 1 '+(2*radius)+' 0'}
+                stroke="#59738a" stroke-dasharray="3 4" fill="none" />}
+            {vectors.map(({label,position,color},i) => {
+              const x = tip + position.x * scale;
+              const y = base - position.y * scale;
+              const speed = Math.hypot(frame.offset+position.x,position.y);
+              const labelX = fromSun ? (i ? 380 : 290) : (i ? 261 : 161);
+              return <g fill={color}>
+                {fromSun && <>
+                  <line x1={x0} x2={x} y1={base} y2={y} stroke={color} stroke-width="2.3"/>
+                  <path transform={arrow(x,y,x0)} d={head}/>
+                </>}
+                <text x={labelX} y={fromSun ? (i ? 140 : 25) : (i ? 89 : 25)} text-anchor={fromSun || !i ? 'end' : 'start'}>
+                  {label}
+                  <tspan x={labelX} dy="21" class="magnitude">{fromSun ? speed.toFixed(2) : '≈'+speed.toFixed(1)} km/s</tspan>
+                </text>
+              </g>
+            })}
+            <circle cx={x0} cy={base} r="3.3" fill="#f0f6ff"/>
+          </g>
+        })}
+      </svg>
+    </div>
+    <figcaption>
+      <span class="sun">The dashed lines show the velocities relative to Earth.</span>
+      <span class="earth">Both arrows reach the same arc because their speeds are equal.</span>
+      Both views use the same scale and our team’s saved MATLAB data for Figure 5.
+    </figcaption>
+  </figure>
+</section>
+
+<style>
+  #flyby {
+    display:grid;grid-template-columns: .86fr 1.14fr;align-items:center;
+    gap:clamp(30px,6vw,105px);padding-block:clamp(34px,4.5vw,78px);border-bottom:1px solid #354654;
+  }
+  h2 {font-size:clamp(30px,3.25vw,53px);text-wrap:balance;line-height:1.06}
+  fieldset {margin:22px 0 14px}
+  legend {position:static;clip-path:none;overflow:visible;height:auto;width:auto;padding:0;margin-bottom:9px;color:#c1d2e1;font-size:14px}
+  .frames {display:inline-flex}
+  label {position:relative;min-height:44px;min-width:106px;display:grid;place-items:center;border:1px solid #4a6276;color:#c3deef;font-size:15px}
+  label:hover {background:#1d3145}
+  label:has(:checked) {background:#c4e1f5;border-color:transparent;color:#071421;font-weight:550}
+  label:has(:focus-visible) {outline:2px solid var(--ice);outline-offset:3px;z-index:1}
+  .plots,.explanations {display:grid}
+  .plots {background:radial-gradient(ellipse at center,#122335,#091421 78%);overflow:hidden}
+  .explanations p {grid-area:1/1;line-height:1.55;color:#c8d4df;text-wrap:pretty;max-width:48ch;font-size:clamp(16px,1.22vw,19px)}
+  #flyby:has([value=sun]:checked) .earth,#flyby:has([value=earth]:checked) .sun {visibility:hidden}
+  svg {display:block;width:100%}
+  /* The two Earth-relative vectors translate as a pair. Their length and
+     direction stay fixed when the origin moves to the tip of Earth's vector. */
+  .relative {transform:translateX(var(--earth-origin))}
+  .relative line {stroke-dasharray:3 3;opacity:.8}
+  #flyby:has([value=sun]:checked) .relative {transform:translateX(var(--planet-tip))}
+  #flyby:has([value=sun]:checked) .solid {opacity:0}
+  #flyby:has([value=sun]:checked) .plots .earth,
+  #flyby:has([value=earth]:checked) .plots .sun {opacity:0}
+  @media(prefers-reduced-motion:no-preference) {
+    .relative {transition:transform 380ms cubic-bezier(.28,.66,.27,1)}
+    .solid {transition:opacity 90ms}
+    #flyby:has([value=sun]:checked) .solid {transition-delay:290ms}
+    .plots .sun,.plots .earth {transition:opacity 130ms 240ms}
+    #flyby:has([value=sun]:checked) .plots .earth,
+    #flyby:has([value=earth]:checked) .plots .sun {transition:none}
+  }
+  .locate {display:inline-flex;align-items:center;min-height:44px;color:var(--ice);text-decoration:underline;text-underline-offset:4px;font-size:14px}
+  .locate:hover {color:white}
+  .planet {fill:none;stroke:#94a4b3;stroke-width:1.5}
+  .planet-label {fill:#c2ced8}
+  text {font:500 12.5px "Helvetica Neue",Arial,sans-serif}
+  .magnitude {font-size:18px;letter-spacing:-.04em}
+  #flyby:has([value=sun]:checked) figcaption .earth,
+  #flyby:has([value=earth]:checked) figcaption .sun {display:none}
+  figcaption {display:block;border:0;padding:10px 0 0;line-height:1.45;max-width:68ch}
+  @media(max-width:800px) {
+    #flyby {grid-template-columns:1fr;gap:18px}
+    fieldset {margin-top:16px}
+    .plots {margin:0 calc(-1 * var(--gutter))}
+    .plots svg {max-height:295px}
+    text {font-size:14px}
+    .magnitude {font-size:19px}
+  }
+</style>

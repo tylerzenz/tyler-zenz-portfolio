@@ -44,7 +44,7 @@ export const projects: Project[] = [
   { slug: 'jupiter-trajectories', title: 'Three routes to Jupiter’s orbit', field: 'Orbital mechanics', date: '2024', image: 'jupiter',
     gallerySummary: 'I adjusted the flyby trajectories in MATLAB. Our team estimated that a flyby of Venus and two flybys of Earth reduced the required Δv by about 35% compared with the direct route.',
     homeFinding: 'I adjusted the flybys in MATLAB. Our team’s lowest Δv came from going inward to Venus first, then past Earth twice.',
-    homeLink: 'Read the case study',
+    homeLink: 'Compare the three routes',
     intro: 'Our team compared the propulsion needed to reach Jupiter’s orbit on a direct transfer and two flyby routes.',
     detail: 'I adjusted the spacecraft trajectories and flyby calculations in MATLAB and checked how closely the simulated paths approached Jupiter.' },
   { slug: 'music-genre-classification', title: 'Classifying music genres from lyrics', field: 'Machine learning', date: '2026', image: 'lyrics',

@@ -44,9 +44,11 @@ The [packet inspector](src/scripts/cansat-inspector.ts) replays an archived samp
 
 I adjusted flyby trajectories in MATLAB. Our team estimated that a Venus flyby and two Earth flybys cut the required velocity change from propulsion (Δv) by **about 35%**, from 6.30 km/s on the direct route to 4.07 km/s.
 
-The [route comparison](src/components/JupiterComparison.astro) shows the encounter order and links each estimate to a report figure. The budget ends at Jupiter’s orbit around the Sun. Entering orbit around Jupiter would require a separate maneuver.
+In the [route explorer](src/components/JupiterComparison.astro), play a route or choose a stop, then use **Copy this view** to share that encounter. The paths and timing are illustrative. The budgets end at Jupiter’s orbit around the Sun. Entering orbit around Jupiter would require a separate maneuver.
 
-![Three routes on a common Δv scale. The selected schematic goes inward to Venus, passes Earth twice, then heads out to Jupiter’s orbit.](docs/screenshots/jupiter.png)
+![The three routes compared on one Δv scale. After Venus and the first Earth flyby, the selected second pass by Earth sends the spacecraft outward.](docs/screenshots/jupiter.png)
+
+The [velocity comparison](src/components/JupiterFlyby.astro) uses our team’s saved MATLAB data for the **single Earth flyby** on the Juno-style route. Relative to Earth, the incoming and outgoing speeds were equal. Relative to the Sun, the spacecraft sped up from **34.22 to 39.25 km/s** without an engine burn.
 
 ## How the site works
 

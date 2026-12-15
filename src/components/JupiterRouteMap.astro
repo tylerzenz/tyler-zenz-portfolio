@@ -4,50 +4,115 @@ import type {routes} from '../data/jupiter';
 interface Props { route: typeof routes[number] }
 const {route} = Astro.props;
 const map = routeMaps[route.id];
+const id = (name: string) => route.id + '-' + name;
+const paint = (name: string) => 'url(#' + id(name) + ')';
 ---
-<figure class="route-map" aria-label={'Encounter schematic for ' + route.name}>
-  <svg viewBox="0 0 420 256" role="img" aria-labelledby={'map-title-'+route.id} focusable="false">
-    <title id={'map-title-'+route.id}>{route.encounters.join(' → ')}. Illustrative geometry in encounter order.</title>
+<figure class="route-map">
+  <svg viewBox="0 0 420 265" role="img" aria-labelledby={id('diagram')} focusable="false">
+    <title id={id('diagram')}>{map.stops.map(stop => stop.label).join(' → ')}.{route.id !== 'direct' && ' Each Earth marks a different point in the trip.'}</title>
+    <defs>
+      <radialGradient id={id('sunlight')}>
+        <stop stop-color="#ffc171" stop-opacity=".38"/>
+        <stop offset=".29" stop-color="#edab67" stop-opacity=".10"/>
+        <stop offset="1" stop-color="#b36d30" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id={id('sun')} cx=".4" cy=".4" r=".63">
+        <stop stop-color="#fffddc"/>
+        <stop offset=".65" stop-color="#ffda90"/>
+        <stop offset=".91" stop-color="#eea355"/>
+        <stop offset="1" stop-color="#ffe8c1"/>
+      </radialGradient>
+      <radialGradient id={id('earth')} cx=".91" cy=".45" r=".82">
+        <stop stop-color="#d7f4ff"/>
+        <stop offset=".32" stop-color="#5696c8"/>
+        <stop offset=".64" stop-color="#163c67"/>
+        <stop offset="1" stop-color="#05101d"/>
+      </radialGradient>
+      <radialGradient id={id('venus')} cx=".91" cy=".45" r=".8">
+        <stop stop-color="#fff6d4"/>
+        <stop offset=".45" stop-color="#e3b37e"/>
+        <stop offset=".8" stop-color="#714735"/>
+        <stop offset="1" stop-color="#251a17"/>
+      </radialGradient>
+      <linearGradient id={id('outer-orbit')} gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="190" y2="266">
+        <stop stop-color="#7798b1" stop-opacity=".48"/>
+        <stop offset="1" stop-color="#7798b1" stop-opacity="0"/>
+      </linearGradient>
+      <linearGradient id={id('rim')}>
+        <stop stop-color="#9bc8f5" stop-opacity=".27"/>
+        <stop offset="1" stop-color="#e1f6ff"/>
+      </linearGradient>
+    </defs>
     <g class="orbits" fill="none">
-      {[42,80,181].map(radius => <circle cx="174" cy="125" r={radius}/>)}
+      {[42,80].map(radius => <circle cx="174" cy="125" r={radius} stroke="#708ca25e"/>)}
+      <circle cx="174" cy="125" r="181" stroke={paint('outer-orbit')}/>
     </g>
-    <circle class="sun" cx="174" cy="125" r="5"/>
-    <text class="sun-label" x="174" y="147" text-anchor="middle">Sun</text>
+    <circle cx="174" cy="125" r="72" fill={paint('sunlight')}/>
+    <circle cx="174" cy="125" r="11" fill={paint('sun')} stroke="#ffe9b4" stroke-width=".6"/>
+    <text class="sun-label" x="174" y="155" text-anchor="middle">Sun</text>
     <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path class="shadow" d={map.path}/>
       <path class="route-line" d={map.path}/>
-      {map.inward && <path class="inward-leg" d={map.inward}/>}
-      <path class="trace-cue" d={map.path} pathLength="1" stroke-dasharray="1 1"/>
+      {map.legs.map(d => <path class="traveled" d={d} pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1" />)}
     </g>
-    {map.arrows.map(arrow => <path class:list={['direction', {inward: arrow.inward}]} d="M-5 -3.5 L2 0 L-5 3.5"
-      transform={`translate(${arrow.x} ${arrow.y}) rotate(${arrow.angle})`} />)}
-    {map.stops.map((stop, i) => <g class:list={['stop', {venus: stop.label === 'Venus'}]}>
-      {i === map.stops.length-1 ? <rect x={stop.x-4} y={stop.y-4} width="8" height="8" transform={`rotate(45 ${stop.x} ${stop.y})`} /> :
-        <circle cx={stop.x} cy={stop.y} r="3.8" />}
-      <text x={stop.labelX} y={stop.labelY} text-anchor={stop.align ?? 'middle'}>{stop.label}</text>
-    </g>)}
+    {map.arrows.map(([x,y,angle]) =>
+      <path class="direction" d="M-4 -3.2 1 0 -4 3.2"
+        transform={'translate(' + x + ' ' + y + ') rotate(' + angle + ')'} />
+    )}
+    {map.stops.map((stop, i) => (
+      <g class="stop" data-stop-marker={i}>
+        <g transform={'translate(' + stop.x + ' ' + stop.y + ')'}>
+          <circle class="ring" r="13"/>
+          {stop.body === 'arrival' ? <path class="arrival" d="M0 -6 6 0 0 6 -6 0Z"/> :
+           stop.body === 'burn' ? <path class="burn" d="M0 -7 7 6 -7 6Z"/> :
+            <g transform={'rotate(' + Math.atan2(125-stop.y,174-stop.x)*180/Math.PI + ')'}>
+              <circle r="8" fill={paint(stop.body)} stroke={paint('rim')} stroke-width=".75"/>
+              {stop.body === 'earth' ?
+                <path fill="#d6eef6" opacity=".5" d="M-3-6Q1-7 4-5L3-3 0-2 0 1-1 1-2-2-4-3ZM3 0L7-2 6 1 4 3 1 6 2 3 0 2Z"/> :
+                <path stroke="#ffeecc" stroke-width=".8" opacity=".6" fill="none" d="M-4-5Q0-2 7-2M-6-1Q1 3 7 1M0 5Q4 6 6 4"/>}
+              <path fill="none" stroke="#fff" stroke-width=".62" opacity=".65" d="M2 -7.4Q8-5 7.6 1.5"/>
+            </g>}
+        </g>
+        {i === 0 ?
+          <text x={stop.labelX} y={stop.labelY} text-anchor="middle">Earth<tspan x={stop.labelX} dy="1.15em">launch</tspan></text> :
+          <text x={stop.labelX} y={stop.labelY} text-anchor={stop.align ?? 'middle'}>{stop.label}</text>}
+      </g>
+    ))}
+    <path class="craft" d="M8 0 -6 5 -3 0 -6 -5Z" opacity="0"/>
   </svg>
-  <figcaption>Encounter schematic · distances and angles illustrative</figcaption>
+  <figcaption>Illustrative paths and timing · Not to scale</figcaption>
 </figure>
 <style>
-  .route-map {min-width:0; margin:0; background:radial-gradient(ellipse at 42% 49%,#132533,#0a1622 60%,#08121b)}
-  svg {display:block;width:100%;height:auto;max-height:clamp(270px,27vw,435px)}
-  .orbits circle {stroke:#34495a;stroke-width:1;vector-effect:non-scaling-stroke}
-  .sun {fill:#f0cd88}
-  text {fill:#e0e9ee;font:12px "Helvetica Neue",Arial,sans-serif;paint-order:stroke;stroke:#0f1c28;stroke-width:3.5px;stroke-linejoin:round}
-  .sun-label {fill:#eacda3}
-  .route-line {stroke:#b7d4e7;stroke-width:2.15;vector-effect:non-scaling-stroke}
-  .inward-leg {stroke:#e7b96f;stroke-width:3;vector-effect:non-scaling-stroke}
-  .trace-cue {stroke:#ffdc96;stroke-width:3.4;opacity:0;vector-effect:non-scaling-stroke}
-  .direction {fill:none;stroke:#cde6f5;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-  .direction.inward {stroke:#f3cb8a}
-  .stop circle,.stop rect {fill:#132330;stroke:#cce4f3;stroke-width:1.7}
-  .stop rect {fill:#cce4f3}
-  .stop.venus circle {fill:#edc586;stroke:#edc586}
-  .stop.venus text {fill:#f3d4a4;font-weight:600}
-  figcaption {padding:4px 16px 12px;border:0;color:#afc0ce;font-size:12px;line-height:1.4}
-  @media (max-width:760px) {
-    text {font-size:14.5px}
-    svg {max-height:330px}
-    figcaption {padding:3px 8px 8px}
+  .route-map {
+    min-width:0; display:grid; align-content:center; margin:0; position:relative; isolation:isolate; overflow:hidden;
+    background:radial-gradient(ellipse at 40% 47%,#162a3c,#0a1725 50%,#060e19 82%);
+  }
+  svg {display:block;width:100%;height:auto;overflow:visible;max-height:clamp(300px,31.5vw,525px)}
+  .orbits circle {stroke-width:1;vector-effect:non-scaling-stroke}
+  text {fill:#e0eaf5;font:500 11.6px "Helvetica Neue",Arial,sans-serif;paint-order:stroke;stroke:#0b1623;stroke-width:3.2px;stroke-linejoin:round}
+  .sun-label {fill:#f5d1a3}
+  .shadow {stroke:#071424;stroke-width:4px}
+  .route-line {stroke:#b2d8f3;stroke-width:1.45px}
+  .traveled {stroke:#f2c180;stroke-width:2.2px}
+  .direction {fill:none;stroke:#b2d8f3;stroke-width:1.45px;stroke-linecap:round;stroke-linejoin:round}
+  .direction.traced {stroke:#efc181}
+  .direction.tracing {opacity:0}
+  .craft {fill:#ffe0a7;stroke:#071323;stroke-width:1.5;stroke-linejoin:round}
+  .ring {fill:none;stroke:#ffce80;stroke-width:1.55;opacity:0}
+  .stop.active .ring {opacity:1}
+  .stop.active text {fill:#ffda9d;font-weight:600}
+  .arrival,.burn {fill:#112639;stroke:#d3eaff;stroke-width:1.7px}
+  .active .arrival,.active .burn {fill:#f3c480;stroke:#ffe2b5}
+  figcaption {display:block;text-align:center;position:relative;padding:4px 6px 10px;border:0;color:#afc0ce;font-size:12px;line-height:1.4}
+  @media(prefers-reduced-motion:reduce) { .craft {display:none} }
+  @media(max-width:1100px) {
+    text {font-size:13.2px}
+  }
+  @media(max-width:800px) {
+    svg {max-height:355px}
+    text {font-size:14px}
+  }
+  @media(max-width:390px) {
+    text {font-size:15px}
   }
 </style>

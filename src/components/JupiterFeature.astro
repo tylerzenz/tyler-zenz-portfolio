@@ -8,9 +8,9 @@ const { project } = Astro.props;
 const casePath = projectPath(project);
 ---
 <article id="featured-jupiter" class="jupiter-trajectories" aria-labelledby="home-jupiter-trajectories">
-  <a class="destination" href={casePath}
+  <a class="destination" href={casePath} data-jupiter-cover-link
      aria-labelledby="home-jupiter-trajectories jupiter-action" aria-describedby="jupiter-finding jupiter-result">
-    <div class="planet"><img src="/art/jupiter.jpg" alt="" width="900" height="600" loading="lazy" /></div>
+    <div class="planet" data-jupiter-cover><img src="/art/jupiter.jpg" alt="" width="900" height="600" loading="lazy" /></div>
     <div class="story">
       <p class="field">{project.field}</p>
       <h3 id="home-jupiter-trajectories">{project.title}</h3>
@@ -23,7 +23,7 @@ const casePath = projectPath(project);
     </div>
   </a>
   <div class="comparison" role="group" aria-labelledby="jupiter-routes">
-    <div class="key"><p id="jupiter-routes">Explore a route</p><span>Illustrative paths · Team Δv estimates</span></div>
+    <div class="key"><p id="jupiter-routes">Follow a route</p><span>Illustrative paths · Team Δv estimates</span></div>
     <ul>
       {routes.map(route => {
         const map = routeMaps[route.id];
@@ -39,7 +39,7 @@ const casePath = projectPath(project);
               <path class="cue" d={map.path} pathLength="1" />
               {map.stops.map((stop, i) => i === map.stops.length - 1 ?
                 <rect x={stop.x-8} y={stop.y-8} width="16" height="16" transform={`rotate(45 ${stop.x} ${stop.y})`} fill="#d1ecff"/> :
-                <circle class:list={['stop',{inward:stop.label === 'Venus'}]} cx={stop.x} cy={stop.y} r="8" />
+                <circle class:list={['stop',{inward:stop.body === 'venus'}]} cx={stop.x} cy={stop.y} r="8" />
               )}
             </svg>
             <span class="name">{route.shortName}</span>
