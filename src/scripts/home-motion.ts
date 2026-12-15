@@ -40,11 +40,37 @@ addEventListener('scroll', () => {
   }
 }, {passive:true});
 document.querySelector('.work-link')!.addEventListener('click', finishSequence);
+drawings.addEventListener('focusin', finishSequence);
+drawings.addEventListener('pointermove', finishSequence, {once:true});
+
+// Keep the return point on this history entry. The browser owns scrolling.
+const phaseLinks = [...drawings.querySelectorAll<HTMLAnchorElement>('[data-phase-link]')];
+phaseLinks.forEach(link => {
+  link.addEventListener('click', event => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey ||
+        event.shiftKey || event.altKey) return;
+    const homePhase = {id:link.dataset.phaseLink, pointer:event.detail > 0};
+    history.replaceState({...history.state, homePhase}, '');
+  });
+});
 addEventListener('hashchange', finishSequence);
 addEventListener('pagehide', finishSequence);
 addEventListener('pageshow', event => {
   if (event.persisted || scrollY > 0 || location.hash) finishSequence();
   lastY = scrollY;
+  if (event.persisted || navigationEntry?.type === 'back_forward') {
+    const {homePhase, ...rest} = history.state ?? {};
+    const link = phaseLinks.find(a => a.dataset.phaseLink === homePhase?.id);
+    if (link) {
+      history.replaceState(rest, '');
+      // A fresh document can treat programmatic focus as keyboard input even after a tap.
+      if (homePhase.pointer) {
+        link.dataset.pointerReturn = '';
+        link.addEventListener('blur', () => delete link.dataset.pointerReturn, {once:true});
+      }
+      link.focus({preventScroll:true});
+    }
+  }
 });
 reduced.addEventListener('change', () => {
   if (reduced.matches) finishSequence();

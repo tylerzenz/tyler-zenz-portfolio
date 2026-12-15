@@ -3,7 +3,7 @@ import Base from '../../layouts/Base.astro';
 import Figure from '../../components/Figure.astro';
 import FigureViewer from '../../components/FigureViewer.astro';
 import MissionTimeline from '../../components/MissionTimeline.astro';
-import {figures} from '../../data/lunar';
+import {bursts, figures, seconds} from '../../data/lunar';
 import '../../styles/featured-cases.css';
 ---
 <Base orbitTheme title="Lunar CubeSat simulation — Tyler Zenz" description="I used MATLAB to measure pointing error and commanded torque during a 7,500-second lunar CubeSat mission.">
@@ -22,16 +22,27 @@ import '../../styles/featured-cases.css';
  <section class="chapter"><div class="chapter-title"><p class="meta">Verification</p><h2>How I checked the integration</h2></div><div class="prose"><p>In a two-body orbit, total orbital energy should stay constant. I plotted the difference from its initial value over 12,000 seconds. At a solver tolerance of 10⁻² the energy drifts downward. The 10⁻⁶ and 10⁻¹² traces overlap near zero at the scale shown.</p><Figure figure={figures.energy}/><p>I made a separate conservation check with gravity-gradient and control torques switched off. Rotational kinetic energy should remain constant as angular velocity changes in the body frame. I also checked quaternion magnitude during propagation.</p></div></section>
  <section class="chapter" id="pointing-results"><div class="chapter-title"><p class="meta">Simulation results</p><h2>How closely did the CubeSat hold its pointing direction?</h2></div>
  <div class="prose"><p>I compared the spacecraft’s orientation with its commanded reference using an error quaternion. Figure 24 shows its four dimensionless components. After each large excursion, the scalar component returns toward one and the three vector components settle close to zero. That means the spacecraft is again close to its commanded orientation, with a small error remaining.</p>
- <Figure figure={figures.error}/><p>Relay begins at 2,500 seconds and recharge at 5,000 seconds. The error quaternion changes sharply near 2,800 and 6,500 seconds, around the same times as the torque bursts in Figure 23. The plots alone don’t establish what caused those events.</p></div></section>
+ <p>Relay begins at 2,500 seconds and recharge at 5,000 seconds. The error quaternion changes sharply near {bursts.map(({time}, i) => <>{i ? ' and ' : ''}<a href={`?burst=${time}#mission`} aria-label={`Compare both plots near ${seconds(time)} seconds`}>{seconds(time)}</a></>)} seconds, around the same times as the torque bursts in Figure 23. The plots alone don’t establish what caused those events.</p></div>
+ <div class="source-plots">
+   <p>The <a href="#mission">mission timeline</a> aligns the original traces over 7,500 seconds and adjusts their colors for contrast. Both original time axes extend to 8,000 seconds.</p>
+   <Figure figure={figures.torque}/><Figure figure={figures.error}/>
+ </div></section>
  <section class="chapter assumptions"><div class="chapter-title"><p class="meta">Assumptions</p><h2>Reading the results</h2></div><div class="prose"><p>The model treats the spacecraft as a rigid body in a two-body lunar orbit with gravity-gradient torque, modeled actuators and simulated sensor noise. Gateway position data and a Sun direction define the relay and recharge targets.</p><p>The plots describe simulated attitude error and control effort. Assessing image quality, data throughput or battery charge would require separate payload, link or power models.</p></div></section>
  <a class="back" href="/projects/">← All projects</a>
 </article>
-<FigureViewer />
+<FigureViewer allowZoom fitOnOpen />
 </Base>
 
 <style>
  .lunar-opening {display:grid;grid-template-columns:1fr 1.04fr;align-items:end;gap:5vw;padding:clamp(12px,2vw,34px) 0 clamp(23px,3.2vw,54px)}
  .lunar-opening .case-heading {max-width:15ch}
  .case-summary {max-width:58ch}
+ #pointing-results {row-gap:24px}
+ .source-plots {grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 3vw;align-items:start}
+ .source-plots p {grid-column:1/-1;max-width:85ch;line-height:1.5;color:var(--muted);font-size:14px}
+ #pointing-results a {color:var(--ice);text-underline-offset:3px;text-decoration:underline}
+ .case + :global(dialog #close-figure) {white-space:nowrap}
+ .source-plots :global(figure) {margin:0}
+ @media(max-width:760px){.source-plots {grid-template-columns:1fr}}
  @media(max-width:760px){.lunar-opening {grid-template-columns:1fr;gap:12px;padding:8px 0 22px}}
 </style>

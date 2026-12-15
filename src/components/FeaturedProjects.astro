@@ -15,14 +15,17 @@ import JupiterFeature from './JupiterFeature.astro';
         <a class="mission-link" href={projectPath(lunarProject) + '#mission'}>Explore the mission timeline <span aria-hidden="true">↗</span></a>
       </div>
       <figure class="phase-study">
-        <figcaption><span>Illustrative payload drawings</span><span class="time-key">Simulated time · s</span></figcaption>
+        <figcaption><strong>Explore by phase</strong><span>Illustrative drawings</span></figcaption>
         <ol>
           {phases.map((phase, i) => <li>
-            <FaceStudy face={phase.face} />
-            <span class="phase-rule" aria-hidden="true"><i></i></span>
-            <span class="phase-time">{seconds(phase.start)}–{seconds(phases[i + 1]?.start ?? missionEnd)}</span>
-            <strong class="phase-name">{phase.name}</strong>
-            <span class="phase-target"><span>{phase.face}</span> <span>toward {phase.targetLabel}</span></span>
+            <a class="phase-link" data-phase-link={phase.id} href={projectPath(lunarProject) + '?phase=' + phase.id + '#mission'}
+               aria-label={`${phase.name}, ${phase.face.toLowerCase()} toward ${phase.targetLabel}. Open the mission timeline at ${seconds(phase.start)} seconds.`}>
+              <FaceStudy face={phase.face} />
+              <span class="phase-rule" aria-hidden="true"><i></i></span>
+              <span class="phase-time">{seconds(phase.start)}–{seconds(phases[i + 1]?.start ?? missionEnd)} s</span>
+              <strong class="phase-name">{phase.name} <span aria-hidden="true">↗</span></strong>
+              <span class="phase-target"><span>{phase.face}</span> <span>toward {phase.targetLabel}</span></span>
+            </a>
           </li>)}
         </ol>
       </figure>

@@ -15,7 +15,7 @@ const projectImages: Record<string, SharingImage> = {
   'aircraft-stability': {path: '/sharing/aircraft.jpg', width: 1200, height: 630, alt: 'Aircraft stability and gust response, with an illustration of the modified 747 banking above clouds.'},
   'music-genre-classification': {path: '/sharing/music.jpg', width: 1200, height: 630, alt: 'Can you tell a song’s genre from its lyrics alone? A record turns beneath a stylus.'},
   'level-1-rocket': {path: '/sharing/level-1.jpg', width: 1200, height: 630, alt: 'Level 1 rocket flight. Tyler in a Minnesota hoodie holding his rocket at Gopher Launch.'},
-  'lunar-cubesat': {path: '/art/lunar-orbit.jpg', width: 1774, height: 887, alt: 'Artist’s illustration of a CubeSat in sunlight over the Moon.'},
+  'lunar-cubesat': {path: '/sharing/lunar-cubesat.jpg', width: 1200, height: 630, alt: 'Tyler Zenz’s lunar CubeSat simulation. An illustrated spacecraft above the Moon alongside the simulated control torque and pointing error.'},
   'jupiter-trajectories': {path: '/art/jupiter.jpg', width: 900, height: 600, alt: 'Jupiter’s cloud bands in an illustration for the mission trajectory study.'},
   'cansat-telemetry': {path: '/photos/cansat-workbench.jpg', width: 1320, height: 656, alt: 'Breadboard and USB radio on the CanSat team’s workbench.'},
 };

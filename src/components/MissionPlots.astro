@@ -1,0 +1,108 @@
+---
+import { missionPlots, missionEnd, phases, seconds } from '../data/lunar';
+const switches = phases.slice(1);
+---
+<div class="signals">
+  {missionPlots.map(({figure, title, unit, width, height, x0, x8000, top, bottom, ticks, zero, pixelsPerUnit, legend}) => {
+    const src = '/figures/' + figure.file;
+    const ink = 'mission-ink-' + figure.number;
+    const clip = 'trace-window-' + figure.number;
+    const [left, upper, right, lower] = legend;
+    const viewBox = `${x0} ${top} ${(x8000 - x0)*missionEnd/8000} ${bottom - top}`;
+    return <figure class="original signal">
+      <figcaption>
+        <span hidden>Fig. {figure.number} · {figure.title}</span>
+        <span><b>{title}</b> {unit}</span>
+        <a class="expand" href={src} aria-haspopup="dialog" aria-label={`Expand original Figure ${figure.number} — ${figure.title}`}>
+          <img hidden alt={figure.alt} src={src} />Fig. {figure.number} ↗
+        </a>
+      </figcaption>
+      <div class="axes" role="img" aria-label={figure.alt}>
+        {ticks.map(tick => <div class:list={['grid-line', {zero: tick===0}]} style={{top:100*(zero - pixelsPerUnit*tick - top)/(bottom - top)+'%'}}>
+          <span>{String(tick).replace('-', '−')}</span>
+        </div>)}
+        {switches.map(p => <i class="switch" style={{left:100*p.start/missionEnd+'%'}}></i>)}
+        <div class="interval" data-interval hidden></div>
+        <svg viewBox={viewBox} preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          <defs>
+            {/* Exclude the legend before showing the original ink on the common time axis. */}
+            <clipPath id={clip}>
+              <path clip-rule="evenodd" d={`M0 0H${width}V${height}H0Z M${left} ${upper}H${right}V${lower}H${left}Z`}/>
+            </clipPath>
+            <filter id={ink} x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
+              {/* The axis and grid are grey. Use differences between color channels to
+                  isolate the warm and cool ink, including faint antialiased edges. */}
+              <feColorMatrix in="SourceGraphic" result="warm" values="
+                0 0 0 0 1
+                -.95 1.07 -.12 0 .97
+                -.32 -.22 .54 0 .62
+                6 0 -6 0 -.10" />
+              <feColorMatrix in="SourceGraphic" result="cool" values="
+                .96 -1.02 .06 0 .64
+                -.33 .33 0 0 .65
+                0 0 0 0 1
+                0 -8 8 0 -.17" />
+              <feMerge><feMergeNode in="warm"/><feMergeNode in="cool"/></feMerge>
+            </filter>
+          </defs>
+          <image href={src} width={width} height={height} clip-path={`url(#${clip})`} filter={`url(#${ink})`}/>
+        </svg>
+        <div class="cursor" data-marker></div>
+      </div>
+    </figure>
+  })}
+  <div class="ticks" aria-hidden="true">
+    {[...phases.map(p => p.start), missionEnd].map(t => <span style={{left:100*t/missionEnd+'%'}}>{seconds(t)} s</span>)}
+  </div>
+  <div class="key"><span>Selected time</span><span>Phase change</span></div>
+</div>
+<style>
+  .signals {
+    display:grid; grid-template-rows:1fr 1fr auto auto; height:100%;
+    min-height:clamp(308px,30vw,450px); color:#c0d0dc;
+    --gap:32px; --end:12px; --selection:#f4cc88;
+  }
+  .signal {display:grid;grid-template-rows:auto 1fr;position:relative;margin:0;min-width:0}
+  figcaption {padding:0;border:0;line-height:1.25;color:#9fb6c8;font-size:13px}
+  figcaption b {color:var(--ink);font-weight:550;font-size:16px;margin-right:5px}
+  .expand {color:var(--ice);font-size:14px;padding:0}
+  .expand::after {content:"";position:absolute;inset:0;z-index:1;cursor:zoom-in}
+  .expand:is(:hover,:focus-visible) {text-decoration:underline;text-underline-offset:4px}
+  .axes,.ticks {position:relative;margin-inline:var(--gap) var(--end)}
+  .axes {margin-block:7px 8px;background:#0c1a27;border-inline:1px solid #41566a}
+  .axes svg,.cursor {position:absolute;inset:0;width:100%;height:100%;overflow:hidden}
+  .grid-line {position:absolute;inset-inline:0;height:1px;background:#314456}
+  .zero {background:#53677a}
+  .grid-line span,.ticks span {position:absolute;font:12px/1 Menlo,monospace;color:#b1c5d4}
+  .grid-line span {right:calc(100% + 8px);transform:translateY(-50%)}
+  .switch {position:absolute;top:0;bottom:0;border-left:1px dashed #99adbe}
+  .interval {position:absolute;inset-block:0;background:#f4cc8819;border-top:1px solid var(--selection)}
+  .cursor {overflow:visible;pointer-events:none;width:0;box-shadow:0 0 0 .5px #ffcf8180}
+  .cursor::before,.cursor::after {content:"";position:absolute;left:-5px;border-inline:5px solid transparent}
+  .cursor::before {top:-5px;border-top:7px solid var(--selection)}
+  .cursor::after {bottom:-5px;border-bottom:7px solid var(--selection)}
+  .ticks {height:24px}
+  .ticks span {top:4px;white-space:nowrap;transform:translateX(-50%)}
+  .ticks span:first-child {transform:none}
+  .ticks span:last-child {transform:translateX(-100%)}
+  .key,.key span {display:flex;align-items:center;gap:7px}
+  .key {gap:20px;font-size:13px;min-height:26px}
+  .key span::before {content:"";width:15px;border-top:2px dashed #99adbe}
+  .key span:first-child::before {width:0;border:5px solid transparent;border-top:7px solid var(--selection);border-bottom:none}
+  @media(min-width:1000px) and (max-height:800px) {
+    .signals {min-height:clamp(310px,27vw,368px)}
+  }
+  @media(max-width:960px) {
+    .signals {--gap:27px;--end:6px}
+    .grid-line span,.ticks span {font-size:11px}
+    .grid-line span {right:calc(100% + 5px)}
+    .key {font-size:12px;gap:14px}
+    figcaption,.expand {font-size:12px}
+    figcaption b {font-size:14px}
+  }
+  @media(max-width:760px) {
+    .signals {min-height:clamp(284px,54vw,365px)}
+    .axes {margin-block:5px 7px}
+    .key {min-height:20px}
+  }
+</style>

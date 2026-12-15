@@ -45,7 +45,8 @@ const description = snapshot
     <linearGradient id={id+'-wall'} x1="0" y1="0" x2="0" y2="1"><stop stop-color="#80ccff" stop-opacity=".21"/><stop offset="1" stop-color="#5898c4" stop-opacity=".01"/></linearGradient>
     <pattern id={id+'-hatch'} width="6" height="8" patternUnits="userSpaceOnUse"><path d="M1 0v8" stroke="#98d5ff" stroke-opacity=".17"/></pattern>
   </defs>
-  <g mask={'url(#'+id+'-floor)'}>
+  <!-- The masked grid extends outside the SVG. Its invisible paths must not intercept nearby links. -->
+  <g mask={'url(#'+id+'-floor)'} pointer-events="none">
     <path d={grid} fill="none" stroke="#6394b7" stroke-opacity=".31" stroke-width="1.25"/>
     {!top && <path d={shadows} fill="none" stroke="#030911" stroke-opacity=".6" stroke-width="4"/>}
   </g>

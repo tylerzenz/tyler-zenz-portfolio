@@ -8,11 +8,13 @@ I built this portfolio with **Astro and TypeScript** to share my work in flight 
 
 ## Lunar CubeSat attitude control
 
-I modeled a CubeSat’s orbit and rotation in MATLAB and tracked pointing error and commanded torque over 7,500 seconds. The [mission timeline](src/components/MissionTimeline.astro) pairs an illustrative spacecraft with the original torque plot.
+I modeled a CubeSat’s orbit and rotation in MATLAB as it pointed its camera at the Moon, its antenna at Gateway and a solar panel at the Sun. The [mission timeline](src/components/MissionTimeline.astro) pairs an illustrative spacecraft with [two plots from my report](src/components/MissionPlots.astro) aligned on the same 7,500-second time scale.
 
-Did the torque burst coincide with the switch to relay? The burst near **2,800 seconds** came about 300 seconds after the CubeSat switched to pointing its antenna at Gateway. The plot shows the timing but can’t establish the cause.
+The torque burst near **2,800 seconds** came about 300 seconds into Relay. The one near **6,500 seconds** came about 1,500 seconds into Recharge. Both line up with sharp changes in the error quaternion. The plots alone don’t establish what caused them.
 
-![Mission timeline paused at 2,800 seconds. The CubeSat points its antenna toward Gateway, and a marker identifies the burst on the torque plot.](docs/screenshots/cubesat.png)
+![At 2,800 seconds the antenna points toward Gateway. A shared marker lines up the torque burst with a dip in the third vector component of the error quaternion.](docs/screenshots/cubesat.png)
+
+Choose a burst or move the slider, then select **Copy link**. The timeline opens paused at that second. On phones it also restores the selected view. [See how the link works](src/scripts/mission-link.ts).
 
 ## C++ autonomy simulator
 

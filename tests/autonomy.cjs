@@ -143,7 +143,7 @@ async function test(browser, width, height, reducedMotion, javaScriptEnabled = t
       assert.doesNotMatch(await feature.innerText(),/peak error/i);
     }
     if (home && !touch) {
-      await page.locator('.mission-link').evaluate(el=>el.focus({preventScroll:true}));
+      await page.locator('.phase-link').last().evaluate(el=>el.focus({preventScroll:true}));
       await page.keyboard.press('Tab');
       assert(await feature.evaluate(el=>el.matches(':focus-visible')));
     }
