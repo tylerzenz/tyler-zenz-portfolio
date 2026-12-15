@@ -40,3 +40,43 @@ export const rudderExcerpt = {
   figure: aircraftFigures.rudder.number,
   points: [[146,577], [192,577], [193.5,234], [275,234], [277.5,577], [319.6,577]],
 } as const;
+
+// Figure 4 in the same image coordinates. Trace the first 6 seconds to keep
+// steep slopes narrow when magnified. At x = 406.4 the report ink takes over.
+// Black limit dashes obscure sections where the two commands coincide.
+export const commandDetail = {
+  right: 406.4,
+  lowMach: 'M146 577H198L200 234H293L297 577H356L360.8 390L362.6 350L368.5 308L375 322L380 336L385 353L390 366L396 378L402 386L406.4 389',
+  highMach: 'M146 577H192L193.5 234H275L277.5 577H335L339 390L341 350L343 308L349 302L361 339L376 370L392 386L406.4 395',
+  overlap: 'M146 577H192M200 234H275M297 577H335',
+} as const;
+
+// Approximate center of the red bank-angle trace in Figure 3, in image pixels.
+// Columns are 0.25 s apart (146 + t * 868/20). Interpolate for the rear view
+// and its marker only. The bank chart itself still uses the original plot.
+const bankRows = [
+  637.5, 645, 659, 680, 700.5, 721.5, 737.5, 744,
+  746, 736.5, 722, 704.5, 682, 661, 641.5, 629,
+  620, 616, 614.5, 615.5, 617.5, 619.5, 621.5, 623.5,
+  625.5, 627.5, 629.5, 631.5, 632.5, 634, 635.5, 636,
+  636.5, 637.5, 637.5, 638.5, 638.5, 638.5, 638.5, 638.5,
+  638.5, 638.5, 638.5, 638.5, 638.5, 638.5, 637.5
+];
+
+export function illustratedBank(time: number) {
+  // From 11.5 s to 20 s the red trace is indistinguishable from the zero line.
+  const column = Math.min(Math.max(time * 4, 0), bankRows.length - 1);
+  const lo = Math.floor(column);
+  const row = bankRows[lo] + (bankRows[Math.ceil(column)] - bankRows[lo]) * (column - lo);
+  const {zeroY, pixelsPerDegree} = aircraftPanels.closed;
+  return (zeroY - row) / pixelsPerDegree;
+}
+
+export const peakBankTime = 2;
+// At the three selected instants both commands are on the printed ±5° limits.
+// Show a single point when they overlap. Do not interpolate between reversals.
+export const gustMoments = [
+  {time: 0.5, label: 'Initial response', limits: [-5], note: 'Both commands start at −5°. The aircraft banks more steeply at Mach 0.8.'},
+  {time: peakBankTime, label: 'Maximum bank', limits: [5], note: 'At Mach 0.8 the bank reaches about −6°. The command has already reversed to +5°.'},
+  {time: 3.2, label: 'Opposite commands', limits: [-5, 5], note: 'Both bank angles move toward zero. The commands are −5° at Mach 0.8 and +5° at Mach 0.7.'},
+] as const;

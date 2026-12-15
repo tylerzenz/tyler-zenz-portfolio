@@ -1,0 +1,253 @@
+---
+import AircraftTrace from './AircraftTrace.astro';
+import BankIllustration from './BankIllustration.astro';
+import { aircraftPanels, gustMoments, peakBankTime } from '../data/aircraft';
+
+const plots = [
+  {kind:'closed', label:'Bank angle (°)'},
+  {kind:'rudder', label:'Rudder command (°)'}
+] as const;
+const full = aircraftPanels.rudder.seconds;
+---
+<section id="rudder-command" class="rudder-study" tabindex="-1" aria-labelledby="rudder-heading">
+  <header>
+    <h2 id="rudder-heading">What the rudder had to do</h2>
+    <p>Each full reversal called for <strong>10°</strong> of rudder travel.<span class="enhanced"> Drag either plot to compare.</span></p>
+  </header>
+  <div class="instrument">
+    <div class="bank-view enhanced">
+      <div class="bank-heading"><span>Mach 0.8 · Illustrated bank</span><span data-roll></span></div>
+      <div class="bank-stage"><BankIllustration/></div>
+    </div>
+    <div class="linked-plots">
+      <div class="settings">
+        <div class="key" aria-label="Flight conditions">
+          <span>Mach 0.7</span><span>Mach 0.8</span>
+        </div>
+        <div class="window enhanced" role="group" aria-label="Time range for both plots">
+          <button type="button" data-window="6" aria-pressed="true">First 6 s</button>
+          <button type="button" data-window={full} aria-pressed="false">All {full} s</button>
+        </div>
+      </div>
+      {plots.map(({kind,label}) => {
+        const {figure, reading} = aircraftPanels[kind];
+        return (
+          <figure class="original">
+            <figcaption>
+              <span hidden>Figure {figure.number} · {figure.title}</span>
+              <b>{label}</b>
+              <a class="expand" aria-label={`Figure ${figure.number} — open original ${figure.title}`} href={'/figures/'+figure.file} aria-haspopup="dialog">
+                <img src={'/figures/'+figure.file} hidden alt={figure.alt} />
+                Figure {figure.number} ↗
+              </a>
+            </figcaption>
+            <div role="img" aria-label={reading}><AircraftTrace kind={kind} linked /></div>
+          </figure>
+        );
+      })}
+      <div class="transport">
+        <div class="axis">
+          <div class="scale" aria-hidden="true">{[0,5,10,15,20].map(t => <span>{t} s</span>)}</div>
+          <input class="enhanced" type="range" max={full} min="0" value={peakBankTime} step="0.1"
+            aria-label="Time after gust, in seconds" aria-keyshortcuts="Space" />
+        </div>
+        <div class="play-row enhanced">
+          <button type="button" data-gust-play>Play</button>
+          <span class="clock"><span data-time>{peakBankTime.toFixed(1)} s</span> after gust</span>
+          <button type="button" data-copy-moment aria-label="Copy link to this time after the gust">
+            <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+              <path d="M10 13.8a5 5 0 0 0 7.2 0l3-3a5 5 0 0 0-7.1-7.1l-1.7 1.7M14 10.2a5 5 0 0 0-7.2 0l-3 3a5 5 0 0 0 7.1 7.1l1.7-1.7"/>
+            </svg>
+            <span>Copy link</span>
+          </button>
+          <span role="status" data-copy-status></span>
+        </div>
+      </div>
+      <label data-manual-link hidden><span>Copy the link</span><input type="url" readonly /></label>
+    </div>
+    <div class="moments enhanced">
+      <div class="moments-line" role="group" aria-label="Inspect a moment after the gust">
+        {gustMoments.map(({time,label}) => (
+          <button type="button" data-moment={time} aria-pressed="false">
+            <span>{time.toFixed(1)} s</span> <b>{label}</b>
+          </button>
+        ))}
+      </div>
+      <p data-reading aria-live="polite" aria-atomic="true"></p>
+    </div>
+  </div>
+  <noscript><p>The plots span the same 20 seconds. At Mach 0.8 the commanded angle goes from −5° to +5° and back to −5° in the first four seconds.</p></noscript>
+  <div class="limits">
+    <p>Both commands stayed within ±5°. Could a real rudder reverse that quickly? I’d need the actuator’s maximum speed under load and the rudder’s structural limits to check.</p>
+    <p><span class="enhanced">I estimated the aircraft’s bank from the red curve in Figure 3. </span>I traced the first six seconds of Figure 4, alternating blue and red where the commands overlap. The simulation didn’t measure actual rudder motion.</p>
+  </div>
+</section>
+
+<script>
+  import {bindRudder} from '../scripts/rudder';
+  const comparison = document.querySelector<HTMLElement>('.rudder-study');
+  if (comparison) bindRudder(comparison);
+</script>
+<style>
+  .rudder-study {padding-block:clamp(22px,3vw,48px);border-top:1px solid var(--line);scroll-margin-top:6px}
+  .rudder-study:focus {outline:none}
+  .rudder-study + :global(dialog #close-figure) {white-space:nowrap}
+  header {display:flex;justify-content:space-between;align-items:center;gap:20px;padding-bottom:clamp(17px,2vw,30px)}
+  h2 {font-size:clamp(31px,3.4vw,56px);line-height:1.06;letter-spacing:-.05em}
+  header p {color:#d1dce4;max-width:36ch;font-size:clamp(16px,1.28vw,20px);line-height:1.4}
+  header strong {font-weight:550;color:var(--case-gold)}
+  .instrument {--space:clamp(16px,1.75vw,26px);display:grid;grid-template-columns:minmax(0,.83fr) minmax(0,1.17fr);
+    grid-template-areas:"scene plots" "moments plots";grid-template-rows:1fr auto;
+    background:#101f2d;border-block:1px solid #506779}
+  .bank-view {grid-area:scene;display:flex;flex-direction:column;position:relative;isolation:isolate;overflow:hidden;
+    background:radial-gradient(ellipse at 14% 66%,#88785e66,transparent 56%),
+      linear-gradient(168deg,#0b1927 4%,#223e56 42%,#42617a 58%,#132637 90%)}
+  /* Use only sky from the top-right corner of the opening artwork. */
+  .bank-view::before,.bank-view::after {content:"";position:absolute;inset:0;z-index:-1;pointer-events:none}
+  .bank-view::before {top:48%;background:url(/art/aircraft.jpg) top right / 250% 600% no-repeat;
+    mix-blend-mode:luminosity;opacity:.83;mask-image:linear-gradient(transparent,#000 41%)}
+  .bank-view::after {background:linear-gradient(180deg,#07121ff5,transparent 53%,#07132211 62%,#071523d4),
+    radial-gradient(ellipse 80% 35% at 0% 54%,#ffdba693,transparent 78%),
+    linear-gradient(105deg,#f4d29925,transparent 38%,#04122169 95%)}
+  .bank-stage {position:relative;flex:auto;min-height:clamp(150px,16vw,248px)}
+  .bank-heading {display:flex;align-items:baseline;justify-content:space-between;gap:6px;
+    padding:var(--space) var(--space) 0;color:#edf5fb;font-size:15px}
+  .bank-heading span:first-child::before {content:"";display:inline-block;vertical-align:middle;margin-right:7px;
+    border-top:3px solid #ff9196;width:16px}
+  [data-roll] {font-size:clamp(27px,2.35vw,42px);font-weight:450;line-height:1;letter-spacing:-.04em;color:#fff}
+  .moments {grid-area:moments;container-type:inline-size;display:grid;align-content:start;gap:13px;border-top:1px solid #506779}
+  .window,.key,.settings,.play-row {display:flex;align-items:center}
+  button {min-width:44px;min-height:44px;font-size:14px}
+  button:focus-visible,.expand:focus-visible {outline-offset:-3px}
+  .moments-line {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:#384d5d;
+    border-bottom:1px solid #384d5d}
+  .moments-line button {display:block;padding:10px 5px 12px;background:#142838;color:#dfedf6;
+    line-height:1.18;text-wrap:balance;letter-spacing:-.016em;font-size:clamp(14px,1.08vw,16px)}
+  .moments-line button span {display:block;color:var(--ice);margin-bottom:5px;letter-spacing:0;font:13px/1.15 ui-monospace,Menlo,monospace}
+  .moments-line b {font-weight:450}
+  @container (max-width:456px) {
+    .moments-line b {display:block;max-width:10ch;margin:auto}
+  }
+  .moments-line button[aria-pressed=true] {background:#30393f;color:#fff6e5;box-shadow:inset 0 -3px #ebc381}
+  .moments-line button[aria-pressed=true] span {color:#ffdc94}
+  .moments p {font-size:clamp(15px,1.2vw,18px);line-height:1.44;color:#d3dde6;min-height:4.32em;
+    margin:0 var(--space) var(--space)}
+  .linked-plots {grid-area:plots;align-self:stretch;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr 1fr auto auto;
+    --plot-start:30px;--plot-end:12px;--plot-height:clamp(106px,9vw,150px);
+    background:#0e1c2a;border-left:1px solid #3c5161;padding:14px var(--space) 12px}
+  .settings {justify-content:space-between;gap:12px}
+  .key {gap:18px;color:#d2e1ed;font-size:14px}
+  .key span {display:inline-flex;align-items:center;gap:6px}
+  .key span::before {content:"";width:21px;border-top:3px solid #87c4ff}
+  .key span:last-child::before {border-color:#ff9196}
+  .window {gap:1px;background:#415567;padding:1px}
+  .window button {padding:0 14px;background:#132535;color:#d0dae3;font-weight:550}
+  .window button[aria-pressed=true] {background:#d7e6ef;color:#102132;box-shadow:inset 0 -3px #afc9da}
+  .original {margin:0;display:flex;flex-direction:column;justify-content:center}
+  figcaption {padding:1px 0 4px;border:none}
+  figcaption b {font-weight:500;letter-spacing:-.015em;font-size:16px}
+  .expand {color:var(--ice);font-size:14px;padding-inline:5px}
+  .expand:hover,.expand:focus-visible {text-decoration:underline;text-underline-offset:4px}
+  .axis {margin:9px var(--plot-end) 0 var(--plot-start)}
+  .scale {display:flex;justify-content:space-between;
+    color:#b9cad8;font:12px/1.4 Menlo,monospace}
+  .scale span {display:flex;white-space:nowrap;justify-content:center;width:0}
+  .play-row {gap:15px}
+  [data-gust-play] {width:94px;flex:none;padding:6px 4px;background:var(--ice);color:#0f1f2b;font-weight:600}
+  [data-gust-play]::before {content:"";display:inline-block;width:0;height:0;border:5px solid transparent;
+    border-left:8px solid currentColor;border-right:0;margin-right:8px}
+  [data-playing] [data-gust-play]::before {height:10px;width:3px;border:solid currentColor;border-width:0 3px}
+  .clock {display:flex;align-items:baseline;gap:6px;color:#c0d2df;font-size:14px}
+  [data-time] {font:17px/1 Menlo,monospace;color:var(--case-gold)}
+  [data-copy-moment] {color:var(--ice);display:inline-flex;align-items:center;justify-content:center;
+    gap:6px;margin-left:auto;width:98px;padding:0;white-space:nowrap}
+  [data-copy-moment]:is(:hover,:focus-visible) span {text-decoration:underline;text-underline-offset:4px}
+  [data-copy-status] {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  [data-manual-link] {display:block;min-width:0;color:#d5e4ed;font-size:14px;margin-top:10px}
+  [data-manual-link] input {display:block;width:100%;height:44px;padding:8px;margin-top:6px;font-size:16px;
+    color:var(--ink);border:1px solid #708798;background:#0b1925}
+  input[type=range] {display:block;margin:-5px -8px 0;width:calc(100% + 16px);height:44px;min-width:0;cursor:pointer;accent-color:var(--case-gold)}
+  input[type=range]:focus-visible {outline-offset:-3px}
+  @media(forced-colors:none) {
+    input[type=range] {appearance:none;padding:0;border:0;
+      background:linear-gradient(to right,var(--case-gold) var(--moment),#576d80 var(--moment)) center / calc(100% - 16px) 4px no-repeat}
+    input[type=range]::-webkit-slider-thumb {appearance:none;width:16px;height:16px;border-radius:50%;background:var(--case-gold)}
+    input[type=range]::-moz-range-thumb {width:16px;height:16px;border:0;border-radius:50%;background:var(--case-gold)}
+  }
+  .limits {display:grid;grid-template-columns:1fr 1fr;gap:4vw;margin-top:clamp(18px,2vw,32px)}
+  .limits p,noscript p {font-size:clamp(15px,1.18vw,18px);line-height:1.56;color:#c1cdd7}
+  noscript p {margin-top:1em}
+  .rudder-study:not([data-ready]) .enhanced {display:none}
+  .rudder-study:not([data-ready]) .instrument {display:block}
+  @media(hover:hover) and (pointer:fine){
+    button[aria-pressed=false]:hover {border-color:var(--ice);background:#2b4153;color:white}
+    [data-gust-play]:hover {background:#dceefa;color:#0c1c2d}
+  }
+  @media(min-width:901px) and (max-height:800px) {
+    .rudder-study {padding-block:22px}
+    header {padding-bottom:18px}
+    .instrument {--space:18px}
+    .linked-plots {--plot-height:clamp(100px,8.15vw,112px)}
+    .bank-stage {min-height:140px}
+    .limits {margin-top:17px}
+  }
+  @media(max-width:1000px) {
+    .key {gap:12px;font-size:13px}
+    .key span::before {width:15px}
+    .moments {gap:9px}
+    .window button {padding-inline:10px}
+    header p {max-width:32ch}
+  }
+  @media(max-width:900px) {
+    .instrument {grid-template-columns:minmax(0,1fr);grid-template-areas:"scene" "plots" "moments";grid-template-rows:auto auto auto}
+    .bank-heading {padding:12px var(--space) 0;font-size:14px}
+    .bank-stage {min-height:clamp(112px,30vw,180px)}
+    .linked-plots {border-left:0;border-top:1px solid #35495a;padding-block:9px;--plot-height:clamp(88px,20vw,116px)}
+    .moments p {min-height:2.88em;margin-bottom:12px}
+    .limits {grid-template-columns:1fr;gap:12px}
+  }
+  @media(max-width:760px) {
+    .rudder-study {padding-top:14px}
+    header {display:block;padding-bottom:14px}
+    header p {margin-top:8px;max-width:55ch;font-size:15px}
+    .instrument {--space:12px}
+    .key {gap:9px}
+    .key span {gap:4px}
+    .key span::before {width:13px}
+    .window button {font-size:13px;padding-inline:9px}
+    .settings {gap:6px}
+    figcaption {padding:0 0 2px}
+    figcaption b {font-size:15px}
+    .expand {font-size:13px}
+    .scale {font-size:11px}
+    .play-row {gap:10px}
+    .clock {font-size:13px}
+    [data-gust-play] {width:82px}
+    [data-copy-moment] {width:88px}
+    .moments-line button {padding:7px 4px 9px}
+    [data-time] {font-size:16px}
+    [data-roll] {font-size:23px}
+  }
+  @media(max-width:480px) {
+    h2 {font-size:clamp(26px,7.45vw,31px)}
+    .moments p {min-height:4.32em}
+    .linked-plots {--plot-height:80px;padding-block:6px}
+    .moments-line button {font-size:14px}
+    .moments-line button span {margin-bottom:3px}
+    .axis {margin-top:7px}
+    .key {display:grid;gap:4px}
+    .window button {padding-inline:13px}
+    .bank-stage {min-height:clamp(95px,29vw,135px)}
+  }
+  @media(max-width:365px) {
+    h2 {font-size:24px}
+    .moments-line button {font-size:13px}
+    [data-gust-play] {width:75px;padding-inline:0}
+    .play-row {gap:5px}
+    .clock {flex-direction:column;gap:1px;font-size:12px}
+    .bank-heading span:first-child::before {width:12px;margin-right:4px}
+    .window button {padding-inline:10px}
+    .bank-heading {font-size:13px}
+    [data-roll] {font-size:21px}
+  }
+</style>

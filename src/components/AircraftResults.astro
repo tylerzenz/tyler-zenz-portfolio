@@ -1,6 +1,8 @@
 ---
 import AircraftPlot from './AircraftPlot.astro';
+import RudderComparison from './RudderComparison.astro';
 import FigureViewer from './FigureViewer.astro';
+import { peakBankTime } from '../data/aircraft';
 ---
 <section class="aircraft-setup">
   <h2>The gust test</h2>
@@ -21,7 +23,10 @@ import FigureViewer from './FigureViewer.astro';
   </div>
   <div class="conditions" aria-label="Flight conditions"><span class="mach-low">Mach 0.7 · Blue</span><span class="mach-high">Mach 0.8 · Red</span></div>
   <div class="comparison-plots"><AircraftPlot kind="open"/><AircraftPlot kind="closed"/></div>
-  <p class="comparison-reading">At Mach 0.8, feedback reduced the first bank excursion from about −10° to about −6°. Without feedback the aircraft oscillated for tens of seconds. With feedback, both traces returned close to trim after a smaller overshoot.</p>
+  <div class="comparison-reading">
+    <p>At Mach 0.8, feedback reduced the first bank excursion from about −10° to about −6°. Without feedback the aircraft oscillated for tens of seconds. With feedback, both traces returned close to trim after a smaller overshoot.</p>
+    <a data-peak-link href={`?t=${peakBankTime}#rudder-command`}>See the rudder command at {peakBankTime} s <span aria-hidden="true">↓</span></a>
+  </div>
   <p class="source-note">These are the traces from the bottom panels of Figures 2 and 3 in my AEM 4303W report. The originals use different vertical scales and span 100 and 20 seconds respectively. Matching the windows enlarges the first fifth of Figure 2.</p>
   <div class="interpretation">
     <div><h3>The settling-time target</h3>
@@ -30,22 +35,14 @@ import FigureViewer from './FigureViewer.astro';
       <p>The report assigns the slower return to Mach 0.8. The red trace has the larger early overshoot, but the blue Mach 0.7 trace stays visibly above zero longer. Figure 3 gives no tolerance band for “settled,” so the plot alone can’t confirm the 12-second estimate or which condition settled last.</p></aside>
   </div>
 </section>
-<section class="rudder-evidence" id="rudder-command" aria-labelledby="rudder-heading" tabindex="-1">
-  <div class="command-copy"><h2 id="rudder-heading">What the rudder had to do</h2>
-    <div class="travel"><strong>10°</strong><span>of commanded travel<br />per full reversal</span></div>
-    <p>The dashed lines in Figure 4 mark the rudder limits. Both commands start at −5°, swing to +5°, then return to −5° in the first few seconds. A smaller correction follows as the aircraft returns toward trim.</p>
-    <p>The commands stayed within the angle limits. To judge whether a real rudder could follow them, I’d also need its maximum speed under load and the loads its structure could withstand.</p>
-  </div>
-  <div class="command-plot"><div class="conditions" aria-label="Flight conditions"><span class="mach-low">Mach 0.7 · Blue</span><span class="mach-high">Mach 0.8 · Red</span></div>
-    <AircraftPlot kind="rudder"/></div>
-</section>
+<RudderComparison />
 <FigureViewer allowZoom fitOnOpen />
 <style>
-  .aircraft-setup,.response-comparison,.rudder-evidence {padding-block:clamp(28px,3.8vw,64px);border-top:1px solid var(--line)}
-  .aircraft-setup,.rudder-evidence {display:grid;align-items:start;gap:clamp(24px,4.5vw,74px)}
+  .aircraft-setup,.response-comparison {padding-block:clamp(28px,3.8vw,64px);border-top:1px solid var(--line)}
+  .aircraft-setup {display:grid;align-items:start;gap:clamp(24px,4.5vw,74px)}
   .aircraft-setup {grid-template-columns:minmax(0,.8fr) minmax(0,1.3fr)}
   h2 {font-size:clamp(31px,3.65vw,64px);line-height:1.04;letter-spacing:-.055em}
-  .response-comparison,.rudder-evidence {scroll-margin:6px}
+  .response-comparison {scroll-margin:6px}
   .comparison-heading {display:flex;align-items:end;justify-content:space-between;flex-wrap:wrap;gap:18px 24px}
   .comparison-heading>div {flex:1 1 360px}
   .comparison-heading .lead {max-width:60ch;margin:12px 0 0;padding:0;font-size:clamp(15px,1.2vw,20px);line-height:1.5;color:#c1cfd9}
@@ -63,22 +60,21 @@ import FigureViewer from './FigureViewer.astro';
   .conditions .mach-high::before {border-color:#ff9196}
   .comparison-plots,.interpretation {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,1.7vw,28px)}
   .source-note {margin:11px 0 0;max-width:95ch;font-size:13px;line-height:1.5;color:#abbdca}
-  .comparison-reading {margin:16px 0 0;max-width:85ch;color:#dce6ec;font-size:clamp(15px,1.23vw,20px);line-height:1.5}
+  .comparison-reading {display:flex;align-items:center;justify-content:space-between;gap:2.5vw;margin-top:16px;color:#dce6ec;font-size:clamp(15px,1.23vw,20px);line-height:1.5}
+  .comparison-reading p {max-width:85ch}
+  [data-peak-link] {display:inline-flex;align-items:center;gap:9px;min-height:44px;color:var(--ice);
+    flex:none;max-width:100%;text-decoration:underline;text-underline-offset:5px;text-decoration-color:#7998af}
+  [data-peak-link] span {color:var(--case-gold);font-size:1.2em}
+  [data-peak-link]:is(:hover,:focus-visible) {text-decoration-color:currentColor}
+  @media(max-width:960px) {.comparison-reading {display:block}}
   .interpretation {margin-top:clamp(22px,2.4vw,40px)}
   .interpretation>div,.interpretation aside {border-top:1px solid #3f5263;padding-top:15px}
   .interpretation aside {border-color:#ae9167}
   .interpretation h3 {font-size:clamp(19px,1.7vw,29px);margin:0 0 9px}
-  .interpretation p,.command-copy p {color:#c1cdd7;font-size:clamp(15px,1.12vw,19px);line-height:1.58;max-width:64ch}
-  .rudder-evidence {grid-template-columns:minmax(0,.84fr) minmax(0,1.25fr)}
-  .command-plot {min-width:0}
-  .command-plot .conditions {margin-top:0}
-  .travel {display:flex;align-items:center;gap:13px;margin:clamp(16px,2vw,32px) 0}
-  .travel strong {font-size:clamp(56px,5.6vw,96px);letter-spacing:-.07em;line-height:.92;font-weight:470;color:#e4c99c}
-  .travel span {color:#d6dfe7;font-size:clamp(14px,1.2vw,20px);line-height:1.25}
-  .command-copy p+p {margin-top:12px}
+  .interpretation p {color:#c1cdd7;font-size:clamp(15px,1.12vw,19px);line-height:1.58;max-width:64ch}
   @supports not selector(:has(input:checked)) {.time-switch {display:none}}
   @media(max-width:760px) {
-    .aircraft-setup,.rudder-evidence {grid-template-columns:1fr;gap:17px}
+    .aircraft-setup {grid-template-columns:1fr;gap:17px}
     .time-options span {font-size:13px;padding-inline:12px}
     .conditions {margin-block:14px 9px}
     .comparison-heading {gap:14px}

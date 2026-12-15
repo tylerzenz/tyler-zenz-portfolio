@@ -1,0 +1,90 @@
+---
+/* Rear view. Positive roll lowers the right wing. Lighting comes from the left. */
+const sides = [-1, 1];
+---
+<svg class="bank-illustration" viewBox="-399 -176 798 292" fill="none" aria-hidden="true" focusable="false">
+  <defs>
+    <radialGradient id="bank-metal" cx="22%" cy="20%" r="82%">
+      <stop stop-color="#fff8df"/><stop offset=".16" stop-color="#e2e3db"/>
+      <stop offset=".44" stop-color="#91a8b6"/><stop offset=".72" stop-color="#2c4054"/>
+      <stop offset=".9" stop-color="#102032"/><stop offset="1" stop-color="#42596c"/>
+    </radialGradient>
+    <linearGradient id="bank-fin">
+      <stop stop-color="#7c8d93"/><stop offset=".24" stop-color="#fff2d1"/>
+      <stop offset=".43" stop-color="#b9cbd3"/><stop offset=".5" stop-color="#536f84"/>
+      <stop offset=".74" stop-color="#25394d"/><stop offset="1" stop-color="#0e1b2b"/>
+    </linearGradient>
+    <linearGradient id="bank-wing" x1="0" x2=".1" y1="0" y2="1">
+      <stop stop-color="#fcf4dc"/><stop offset=".34" stop-color="#a6bac6"/>
+      <stop offset=".52" stop-color="#536d81"/><stop offset=".84" stop-color="#314558"/>
+      <stop offset="1" stop-color="#0d1d2e"/>
+    </linearGradient>
+    <linearGradient id="bank-edge">
+      <stop stop-color="#8197a9"/><stop offset=".39" stop-color="#fff1c7"/>
+      <stop offset=".52" stop-color="#ffffff"/><stop offset="1" stop-color="#f4cd8a"/>
+    </linearGradient>
+    <linearGradient id="bank-rim" x1="0" y1="0" x2=".85" y2="1">
+      <stop stop-color="#fff6df"/><stop offset=".24" stop-color="#f8deb3"/>
+      <stop offset=".46" stop-color="#8ca4b4"/><stop offset=".8" stop-color="#152738"/>
+      <stop offset="1" stop-color="#618093"/>
+    </linearGradient>
+    <linearGradient id="bank-exhaust" x1=".25" y1="0" x2=".55" y2="1">
+      <stop stop-color="#030b13"/><stop offset=".72" stop-color="#0b1725"/><stop offset="1" stop-color="#567183"/>
+    </linearGradient>
+    <g id="bank-nacelle">
+      <path d="M-5 -38L-11 -12L0 3L10 -10L4 -38Z" fill="url(#bank-fin)"/>
+      <path d="M-8 -15L-6 -29" stroke="#e6dabf" stroke-width="1.8"/>
+      <circle r="21" fill="url(#bank-metal)" stroke="url(#bank-rim)" stroke-width="1.8"/>
+      <circle r="17.3" cy="1" fill="url(#bank-exhaust)" stroke="#25374a"/>
+      <ellipse rx="13.2" ry="12.6" cy="3" fill="url(#bank-rim)" stroke="#070f19" stroke-width="1.4"/>
+      <circle r="10.4" cy="3.5" fill="#050e1b"/>
+      <circle r="5.4" cy="4" fill="url(#bank-metal)"/>
+      <path d="M-15.7 10.7Q-2 23 14.5 12" stroke="#9fabaf" stroke-width="1.2" opacity=".84"/>
+      <path d="M-19 -7Q-15 -19 -3 -20" stroke="#ffedc5" stroke-width="2.3"/>
+    </g>
+  </defs>
+
+  <path d="M-393 0H393" stroke="#dae6e9" opacity=".51" stroke-width="1.5" stroke-dasharray="10 9"/>
+  <g data-bank-plane>
+    {sides.map(side => <g>
+      <use href="#bank-nacelle" transform={`translate(${side*149} 39)`}/>
+      <use href="#bank-nacelle" transform={`translate(${side*249} 22) scale(.92)`}/>
+      <g transform={`scale(${side} 1)`}>
+        <path d="M14 6Q71 9 123 5L278 -13L374 -27L382 -24L255 0L118 23L43 35H15Z"
+          fill="url(#bank-wing)" stroke="#748d9e"/>
+        <path d="M18 16L129 10L277 -9L372 -24L242 3L115 24L27 35Z" fill="#203346" opacity=".85"/>
+        <path d="M51 26L110 19L199 6L315 -14L374 -25L304 -9L181 12L94 27L45 33Z" fill="#728695"/>
+        <path d="M46 31L115 22L272 -4L374 -23" stroke="#263746" stroke-width="3"/>
+        <path d="M43 30L111 21L240 1L325 -14L379 -24" stroke="#aec2ce" stroke-width="1.8"/>
+        <path d="M27 8Q95 9 130 6L280 -12L373 -27" stroke={side < 0 ? 'url(#bank-edge)' : '#b3c7d3'} stroke-width="3.6"/>
+        <path d="M60 10L58 27M114 7L115 20M167 3L170 12M225 -3L227 4M287 -13L289 -7" stroke="#122435" stroke-width="1.6"/>
+        {[[75,24],[116,18],[193,7],[270,-6]].map(([x,y]) =>
+          <path transform={`translate(${x} ${y})`} d="M-5 0L4 -1L2 9Q0 14 -2 9Z" fill="url(#bank-fin)" stroke="#a6b7bf" stroke-width=".7"/>)}
+        <path d="M370 -26L382 -27L380 -23L369 -22" fill={side < 0 ? '#ffe1ae' : '#bee9e4'}/>
+      </g>
+    </g>)}
+
+    <!-- The aircraft moves as a rigid body. Only the chart shows the rudder command. -->
+    <ellipse rx="43" ry="44" fill="url(#bank-metal)" stroke="url(#bank-rim)" stroke-width="2.3"/>
+    <path d="M-41 -4Q-40 36 0 43Q37 36 42 -8L22 9Q0 22 -27 2Z" fill="#0a192b" opacity=".56"/>
+    <path d="M-41 -12Q-37 -35 -15 -41" stroke="#fff1ce" stroke-width="2.5"/>
+    <path d="M-6 -154Q0 -159 6 -154L10 -70Q12 -46 22 -21L9 -6H-9L-22 -21Q-12 -46 -10 -70Z"
+      fill="url(#bank-fin)" stroke="#6d8293"/>
+    <path d="M-5 -145H5M-6 -126H7M-7 -94H8M-10 -54H11M-14 -33H15" stroke="#192e43" stroke-width="1.6"/>
+    <path d="M-6 -153L-10 -65Q-12 -43 -20 -26" stroke="#ffedc9" stroke-width="2.4"/>
+    <path d="M0 -147L0 -26" stroke="#d0dfe8" opacity=".5"/>
+    <path d="M-34 -9L-15 3H26L40 -9L28 9L-4 15Z" fill="#102031" opacity=".66"/>
+    {sides.map(side=><g transform={`scale(${side} 1)`}>
+      <path d="M4 -15Q46 -17 132 -36L147 -33L137 -27L19 0H7Z" fill="url(#bank-wing)" stroke="#c7d3da"/>
+      <path d="M10 -8L145 -33L21 -1H8Z" fill="#263d53"/>
+      <path d="M9 -14L52 -20L130 -36" stroke={side < 0 ? '#ffeaca' : '#c8dae1'} stroke-width="2"/>
+      <path d="M24 -6L133 -29" stroke="#e0e4de" stroke-width="1.4"/>
+    </g>)}
+    <path d="M-19 -11Q0 -26 19 -11L12 13Q0 27 -12 13Z" fill="url(#bank-metal)"/>
+    <ellipse cy="9.5" rx="6.5" ry="5.8" fill="#07121e" stroke="#9caab4" stroke-width="1.6"/>
+    <path d="M-31 26Q0 43 31 26" stroke="#abc2d1" opacity=".45" stroke-width="1.4"/>
+  </g>
+</svg>
+<style>
+  .bank-illustration {display:block;width:100%;height:100%;position:absolute;inset:0}
+</style>
