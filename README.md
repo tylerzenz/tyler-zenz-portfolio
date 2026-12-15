@@ -34,11 +34,11 @@ At Mach 0.8, feedback reduced the first bank excursion from about −10° to −
 
 ## CanSat flight telemetry
 
-I updated our team’s Python receiver to read incoming sensor values and reorganized the plots in our Dash and Plotly dashboard. The [packet inspector](src/scripts/cansat-inspector.ts) replays an archived sample one packet at a time.
+I mapped nine sensor fields in our team’s Python receiver and gave each axis its own plot in Dash and Plotly. The [dashboard comparison](src/components/CanSatDashboard.astro) shows how the layout changed, including an intermediate version that read all nine fields but plotted only the roll axis of each sensor.
 
-**Packet 24 is missing.** The altitude trace breaks between packets 23 and 25. Selecting the gap shows the readings on either side without interpolating a value or assuming the radio failed.
+The [packet inspector](src/scripts/cansat-inspector.ts) replays an archived sample. **Packet 24 is missing.** Both the altitude and voltage traces break between packets 23 and 25. Select the gap to compare the readings on either side. The sample doesn’t establish why the packet is missing.
 
-![CanSat inspector on packet 24, showing a gap between recorded altitudes of 721.1 and 718.6 metres and no reading for the selected packet.](docs/screenshots/cansat.png)
+![CanSat inspector showing the gap at packet 24 in both plots. From packet 23 to 25, altitude fell from 721.1 to 718.6 metres and voltage held at 4.3 volts.](docs/screenshots/cansat.png)
 
 ## Three routes to Jupiter’s orbit
 

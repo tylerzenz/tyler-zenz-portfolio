@@ -1,5 +1,7 @@
-// A delayed clipboard result must not update a different moment.
-export function bindCopyLink(root: HTMLElement, snapshot: () => { link: string; seconds: string }) {
+type Selection = { link: string } & ({ seconds: string } | { packet: number });
+
+// A delayed clipboard result must not update a different selection.
+export function bindCopyLink(root: HTMLElement, snapshot: () => Selection) {
   const button = root.querySelector<HTMLButtonElement>('[data-copy-moment]')!;
   const caption = button.querySelector('span')!;
   const status = root.querySelector<HTMLElement>('[data-copy-status]')!;
@@ -19,17 +21,18 @@ export function bindCopyLink(root: HTMLElement, snapshot: () => { link: string; 
   button.addEventListener('click', async () => {
     reset();
     const id = attempt;
-    const {link, seconds} = snapshot();
+    const selection = snapshot();
+    const label = 'packet' in selection ? `packet ${selection.packet}` : `${selection.seconds} seconds`;
     try {
-      await navigator.clipboard.writeText(link);
+      await navigator.clipboard.writeText(selection.link);
       if (attempt !== id) return;
       caption.textContent = 'Copied';
-      status.textContent = `Link copied for ${seconds} seconds.`;
+      status.textContent = `Link copied for ${label}.`;
       timer = window.setTimeout(reset, 2200);
     } catch {
       if (attempt !== id) return;
-      manual.querySelector('span')!.textContent = `Copy the link to ${seconds} seconds`;
-      field.value = link;
+      manual.querySelector('span')!.textContent = `Copy the link to ${label}`;
+      field.value = selection.link;
       manual.hidden = false;
       field.focus();
       field.select();

@@ -1,0 +1,288 @@
+---
+import { groups, layouts, measurements } from '../data/cansatDashboard';
+
+const versions = layouts.map(layout => ({
+  ...layout,
+  fieldCount: groups[layout.era].reduce((n, key) => n + measurements[key].fields.length, 0),
+}));
+
+// Distribute the same connections across columns on a laptop and rows on a phone.
+const center = (i: number, count: number) => 100 * (i + .5) / count;
+const sets = Object.entries(groups).map(([era, keys]) => ({
+  era,
+  options:keys.map((key, i) => ({
+    ...measurements[key], key,
+    start:center(i, keys.length),
+  })),
+}));
+---
+<section id="dashboard" aria-labelledby="dashboard-title" tabindex="-1">
+  <header class="heading">
+    <div>
+      <p class="case-field">CanSat ground station</p>
+      <h2 id="dashboard-title">From 3 to 9 readings</h2>
+    </div>
+    <p>The 2025 format replaced two tilt angles and a rotation rate with nine sensor fields. In Python, I matched each value’s position in the packet to its field name.</p>
+  </header>
+  <div class="comparison">
+    <div class="versions" role="group" aria-label="Compare dashboard layouts">
+      {versions.map(({id, label, date}) => (
+        <label>
+          <input type="radio" name="layout" value={id} checked={id==='separate'} />
+          <span>{date}</span><strong>{label}</strong>
+        </label>
+      ))}
+    </div>
+    <div class="takeaway stack" aria-live="polite" aria-atomic="true">
+      {versions.map(({id, fieldCount, plots, description}) => (
+        <div data-layout={id}>
+          <h3>{fieldCount} fields <span>→</span> {plots.length} plots</h3>
+          <p>{description}</p>
+        </div>
+      ))}
+    </div>
+    <div class="mapping">
+      <div class="sources">
+        <h3 id="measure-title">Choose a measurement</h3>
+        <div class="stack">
+          {sets.map(({era, options}) => (
+            <div class="options" data-era={era} role="group" aria-labelledby="measure-title">
+              {options.map(({name, key, short, quantity}, i) => (
+                <label>
+                  <input type="radio" name={era} value={key} checked={i===0} aria-label={name} />
+                  <i aria-hidden="true"></i>
+                  <span class="full">{name}<small>{quantity}</small></span>
+                  <span class="short" aria-hidden="true">{short}</span>
+                </label>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+      <div class="fields">
+        <h3>Python fields</h3>
+        <div class="stack" aria-live="polite" aria-atomic="true">
+          {sets.map(({era, options}) => (
+            <div class="stack" data-era={era}>
+              {options.map(({key, name, quantity, fields, start}) => (
+                <div class="field-set" data-fields={key} style={`--count:${fields.length}`}>
+                  <svg viewBox="0 0 100 100" preserveAspectRatio="none" fill="none" aria-hidden="true">
+                    {fields.map((_, i) => {
+                      const end = center(i, fields.length);
+                      return <path d={`M0 ${start} C50 ${start} 50 ${end} 100 ${end}`} />;
+                    })}
+                  </svg>
+                  <div class="mobile-name">{name} <span>· {quantity}</span></div>
+                  {fields.map(({key,axis}) => (
+                    <div class="field">
+                      <code>{key}</code> <small>{axis}{(axis==='Pitch' || axis==='Yaw') && <span> · No plot</span>}</small>
+                    </div>
+                  ))}
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+      <figure class="display">
+        <h3>Dash and Plotly layout</h3>
+        <div class="stack diagrams">
+          {versions.map(({id, label, date, plots, otherPlots}) => (
+            <div class="diagram" data-layout={id} role="img"
+              aria-label={`${label}, ${date}. Four columns. ${otherPlots} other plots followed by ` +
+                plots.map(({group,axes}) => measurements[group].name+' '+axes).join(', ')+'.'}>
+              {Array.from({length:otherPlots}, () => <div class="context"></div>)}
+              {plots.map(({group, axes}) => (
+                <div data-plot={group}>
+                  <span>{measurements[group].short}</span>
+                  <strong>{axes}</strong>
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+        <figcaption>
+          <span class="key active">Selected</span><span class="key">Other plots</span>
+          <span class="axes">R, P, Y = roll, pitch, yaw axes</span>
+        </figcaption>
+      </figure>
+    </div>
+  </div>
+  <footer class="credits">
+    <p>I reconstructed these layouts from our team’s code. Counts cover only the fields compared here.</p>
+    <div>CanSat mission guides
+      {['2024','2025'].map(year =>
+        <a href={`https://www.cansatcompetition.com/docs/CanSat_Mission_Guide_${year}e.pdf#page=14`}
+          aria-label={year+' CanSat mission guide, telemetry format (PDF)'}>{year} ↗</a>)}
+    </div>
+  </footer>
+</section>
+<style>
+  #dashboard {
+    --gold:#ffce8a;
+    --pad:clamp(18px,2.05vw,32px);
+    --trace:clamp(46px,6vw,105px);
+    --height:clamp(212px,19.5vw,304px);
+    padding:clamp(32px,4.5vw,72px) 0 16px;
+    border-bottom:1px solid var(--line);
+  }
+  #dashboard:focus {outline:none}
+  .heading,.takeaway>div {display:grid;grid-template-columns:1fr 1.1fr;align-items:center;gap:10px 5vw}
+  .heading {margin-bottom:clamp(18px,2vw,30px)}
+  .heading h2 {font-size:clamp(30px,3.7vw,60px);line-height:1.04;text-wrap:balance}
+  .heading>p,.takeaway p {font-size:clamp(15px,1.12vw,19px);color:#c3d1db;line-height:1.55;max-width:62ch;text-wrap:pretty}
+  .comparison {background:#0e1c29;border-block:1px solid #4b6277}
+  .stack {display:grid;grid-template-columns:minmax(0,1fr)}
+  .stack>* {grid-area:1/1}
+  .versions {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid #456075}
+  label {display:flex;align-items:center;position:relative;min-height:46px}
+  label input {cursor:pointer;position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%}
+  label:has(:focus-visible) {outline:2px solid var(--ice);outline-offset:-2px}
+  .versions label {justify-content:center;gap:4px 14px;flex-wrap:wrap;padding:16px 0;color:#bed4e5}
+  .versions label+label {border-left:1px solid var(--line)}
+  .versions span {font-size:14px;color:#b6c8d6}
+  .versions strong {font-weight:500;letter-spacing:-.025em;font-size:clamp(18px,1.6vw,26px)}
+  .versions label:has(:checked) {background:#1e364a;color:white;box-shadow:inset 0 -3px var(--gold)}
+  .versions label:has(:checked) span {color:var(--gold)}
+  .takeaway {padding:16px var(--pad);border-bottom:1px solid var(--line)}
+  .takeaway h3 {font-size:clamp(24px,2.3vw,36px);letter-spacing:-.045em;font-variant-numeric:tabular-nums}
+  .takeaway span {color:var(--gold);font-weight:400;margin-inline:4px}
+  .mapping {
+    display:grid;grid-template-columns:minmax(0,1.16fr) minmax(0,1fr) minmax(0,2.5fr);
+    padding:var(--pad);background:linear-gradient(110deg,#13283b,#0c1926 60%);
+  }
+  .mapping h3 {font-size:14px;font-weight:450;letter-spacing:0;color:var(--ice);margin-bottom:18px}
+  .options,.field-set {display:grid;grid-auto-rows:1fr;height:var(--height)}
+  .options label {gap:12px;color:#c4d5e3;font-size:clamp(17px,1.58vw,24px);letter-spacing:-.032em}
+  .options label+label {border-top:1px solid #344d61}
+  .options i {width:16px;height:16px;flex-shrink:0;border-radius:50%;border:1.5px solid #89a6be;display:grid;place-items:center}
+  .options label:has(:checked) {color:white}
+  .options label:has(:checked) i {border-color:var(--gold)}
+  .options :checked+i::after {content:'';width:8px;height:8px;border-radius:50%;background:var(--gold)}
+  .options small,.field small {display:block;font-size:14px;letter-spacing:0;color:#b3c5d5;margin-top:4px}
+  .short,.mobile-name {display:none}
+  .fields {padding-left:var(--trace)}
+  .field-set {position:relative}
+  .field-set svg {position:absolute;top:0;right:100%;width:var(--trace);height:100%;stroke:#cda978}
+  .field-set path {vector-effect:non-scaling-stroke;stroke-width:1.4}
+  .field {display:flex;flex-direction:column;justify-content:center;position:relative;padding-left:14px}
+  .field::before {content:'';background:var(--gold);width:6px;height:6px;border-radius:50%;position:absolute;left:-3px;top:calc(50% - 3px)}
+  .field code {font:clamp(14px,1.2vw,19px)/1.2 Menlo,monospace;color:var(--gold)}
+  .field small span {display:none}
+  .comparison:has([value=roll]:checked) .field small span {display:inline}
+  .comparison:has([value=roll]:checked) path+path {stroke:#8da7bb;stroke-dasharray:4 3}
+  .comparison:has([value=roll]:checked) .field:has(span) code {color:#b6cbdd}
+  .comparison:has([value=roll]:checked) .field:has(span)::before {background:#8da7bb}
+  .fields h3 {margin-left:14px}
+  .display {padding-left:var(--pad);border-left:1px solid var(--line)}
+  .diagrams {height:var(--height)}
+  .diagram {
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:1fr;
+    gap:clamp(5px,.55vw,10px);height:100%;align-self:center;
+  }
+  .diagram:not([data-layout=separate]) {height:68%}
+  .diagram>div {
+    display:grid;align-content:center;justify-items:center;gap:2px;
+    background:#172c3e;color:#c5d7e5;font-size:clamp(13px,1.06vw,17px);
+    border:solid #57728a;border-width:0 0 1px 1px;
+  }
+  .diagram strong {color:var(--ink);font-size:1.1em;font-weight:500}
+  .diagram .context {
+    background:linear-gradient(90deg,#29415877 1px,transparent 1px) -1px 0 / 25% 100%,
+      linear-gradient(#29415877 1px,transparent 1px) 0 -1px / 100% 33.333%,#112131;
+    border-color:#456178;
+  }
+  figcaption {justify-content:start;flex-wrap:wrap;padding:12px 0 0;color:#afc4d5;gap:6px 16px;border:none}
+  .key {display:inline-flex;align-items:center;gap:6px}
+  .key::before {content:'';width:11px;height:9px;background:#132434;border:solid #65829b;border-width:0 0 1px 1px}
+  .active::before {background:#433c32;border-color:var(--gold);border-width:0 0 2px 2px}
+  .axes {margin-left:auto}
+  .credits,.credits div {display:flex;align-items:center;flex-wrap:wrap;gap:0 16px}
+  .credits {justify-content:space-between;color:#afc1d0;font-size:14px;line-height:1.5;padding-top:8px}
+  .credits a {min-height:44px;display:inline-flex;align-items:center;color:var(--ice)}
+  .credits a:hover {text-decoration:underline;text-underline-offset:.25em}
+
+  /* Native radio groups keep the comparison usable with scripts disabled.
+     Stack all revisions in the same space to keep controls and captions still. */
+  .comparison:has([value=original]:checked) :is([data-era=current],.axes),
+  .comparison:has([value=original]:not(:checked)) [data-era=legacy],
+  .comparison:has([value=original]:not(:checked)) [data-layout=original],
+  .comparison:has([value=roll]:not(:checked)) [data-layout=roll],
+  .comparison:has([value=separate]:not(:checked)) [data-layout=separate],
+  .mapping:has([value=rotation]:not(:checked)) [data-fields=rotation],
+  .mapping:has([value=tilt]:not(:checked)) [data-fields=tilt],
+  .mapping:has([value=gyro]:not(:checked)) [data-fields=gyro],
+  .mapping:has([value=accel]:not(:checked)) [data-fields=accel],
+  .mapping:has([value=mag]:not(:checked)) [data-fields=mag] {visibility:hidden;--reveal:.8;--line:0}
+  .mapping:has([value=rotation]:checked) [data-plot=rotation],
+  .mapping:has([value=tilt]:checked) [data-plot=tilt],
+  .mapping:has([value=gyro]:checked) [data-plot=gyro],
+  .mapping:has([value=accel]:checked) [data-plot=accel],
+  .mapping:has([value=mag]:checked) [data-plot=mag] {
+    background:#40372d;color:#ffe0b4;border-color:var(--gold);
+    box-shadow:inset 1px -1px var(--gold);--selected:1;--accent:var(--gold);
+  }
+  [data-plot] {position:relative}
+  [data-plot]::after {
+    content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--accent,transparent);
+    transform-origin:left;transform:scaleX(var(--line,var(--selected,0)));
+  }
+  /* Pausing an animation must leave the plot labels and selection legible. */
+  @media (prefers-reduced-motion:no-preference) {
+    .diagram {opacity:var(--reveal,1);transition:opacity .19s ease-out}
+    [data-plot]::after {transition:transform .24s ease-out}
+  }
+  @media(hover:hover) {
+    .comparison label:hover {background-color:#1d3448;color:white}
+  }
+  @media(max-width:1020px) {
+    #dashboard {--trace:4.7vw}
+    .mapping {grid-template-columns:1.18fr 1fr 2.24fr}
+    .options label {gap:8px}
+    .axes {margin-left:0}
+    .credits {font-size:13px}
+  }
+  @media(max-width:800px) {
+    #dashboard {--pad:14px;--height:clamp(196px,51vw,258px);padding-top:22px}
+    .heading,.takeaway>div,.mapping {grid-template-columns:minmax(0,1fr)}
+    .heading h2 {font-size:clamp(29px,8.5vw,40px)}
+    .heading>p {font-size:15px;line-height:1.4}
+    .heading {margin-bottom:14px}
+    .versions label {flex-direction:column;padding:11px 0}
+    .versions span {font-size:13px}
+    .versions strong {font-size:17px}
+    .takeaway {padding:14px var(--pad)}
+    .takeaway>div {gap:5px;grid-template-rows:auto 1fr;align-items:start}
+    .takeaway p {font-size:14px;line-height:1.4}
+    .mapping {gap:10px;background:linear-gradient(#13283b,#0c1926 70%)}
+    .mapping h3 {font-size:13px;margin-bottom:7px}
+    .options,.field-set {height:auto;grid-auto-flow:column;grid-auto-columns:1fr;grid-auto-rows:auto}
+    .options label {justify-content:center;font-size:16px;border:1px solid #4b6579}
+    .options label+label {border-left:none;border-top-color:#4b6579}
+    .options label:has(:checked) {background-color:#233d53}
+    .options i {width:14px;height:14px}
+    .full,.field-set svg,.field::before {display:none}
+    .short,.mobile-name {display:block}
+    .fields,.field {padding:0}
+    .fields h3 {position:absolute;clip-path:inset(50%)}
+    .field-set {grid-template-columns:repeat(var(--count),minmax(0,1fr));grid-template-rows:auto 1fr;gap:9px 0}
+    .mobile-name {font-size:14px;line-height:20px;grid-column:1/-1}
+    .mobile-name span {color:#b3c5d5}
+    .field {text-align:center;grid-row:2}
+    .field code {font-size:14px}
+    .field small {font-size:13px}
+    .display {padding:12px 0 0;border-left:none;border-top:1px solid var(--line)}
+    .diagram {gap:4px}
+    .diagram>div {font-size:13px}
+    .credits {padding-top:12px}
+    figcaption {font-size:13px;gap:6px 12px}
+  }
+  @media(max-width:374px) {
+    #dashboard {--pad:9px}
+    .versions strong {font-size:15px}
+    .versions span {font-size:12px}
+    .options label {gap:5px;font-size:15px}
+    .field code {font-size:13px}
+    .diagram strong {font-size:13px}
+  }
+</style>

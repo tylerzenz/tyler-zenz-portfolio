@@ -1,0 +1,131 @@
+---
+import {
+  packets, plot, x, y, altitudeRuns, voltageRuns, voltageY, packetPosition, plotPosition,
+  firstPacket, lastPacket, missingPacket, beforeGap, afterGap, packetReading,
+} from '../data/cansat';
+
+interface Props { number: number }
+const {number} = Astro.props;
+const {row} = packetReading(number);
+const viewBox = `${plot.left} ${plot.top} ${plot.right - plot.left} ${plot.bottom - plot.top}`;
+const channels = [
+  {key: 'altitude', title: 'Altitude', unit: 'm', scale: y, ticks: [800,600,400,200,0], runs: altitudeRuns},
+  {key: 'voltage', title: 'Voltage', unit: 'V', scale: voltageY, ticks: [4.8,4.4,4], runs: voltageRuns},
+] as const;
+---
+<div class="chart">
+  <div class="history" style={`--cursor:${packetPosition(number)};--gap:${packetPosition(missingPacket)}`}>
+    <div class="traces" role="img" aria-label="Sample telemetry by packet number. Altitude rises to 723.6 m at packet 21 and ends at 666.2 m. Voltage falls from 4.7 V to 4.1 V. Both plots have a gap at packet 24.">
+      {channels.map(({key,title,unit,scale,ticks,runs}) => (
+        <div class={key} data-channel={key} aria-hidden="true">
+          <div class="label">{title} <span>({unit})</span></div>
+          {key === 'altitude' && <span class="gap-key">Packet {missingPacket} missing</span>}
+          {ticks.map(tick => <span class="tick" style={`top:${plotPosition(scale(tick))}`}>
+            {key === 'voltage' ? tick.toFixed(1) : tick}
+          </span>)}
+          <svg class="series" data-telemetry-art={key === 'altitude' || undefined} focusable="false">
+            {ticks.map(tick => <line class="grid" x2="100%" y1={plotPosition(scale(tick))} y2={plotPosition(scale(tick))}/>)}
+            {/* Only paths stretch. Percentage coordinates keep the sample markers round at every size. */}
+            <svg viewBox={viewBox} preserveAspectRatio="none" overflow="visible">
+              {key === 'altitude' && <>
+                <defs>
+                  <linearGradient id="sample-fill" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
+                    <stop stop-color="#77c7ff" stop-opacity=".32" />
+                    <stop offset="1" stop-color="#479fdf" stop-opacity=".025" />
+                  </linearGradient>
+                </defs>
+                {runs.map(run => <path fill="url(#sample-fill)" d={`${run.path} V${plot.bottom} H${x(run.first)} Z`} />)}
+              </>}
+              {runs.map(run => <path class="trace" d={run.path} />)}
+            </svg>
+            {packets.map(packet => <circle class:list={['dot',{neighbor:packet === beforeGap || packet === afterGap}]}
+              cx={packetPosition(packet.number)} cy={plotPosition(scale(packet[key]))} r="2.5" />)}
+          </svg>
+          <i data-point={key} hidden={!row} style={row ? `top:${plotPosition(scale(row[key]))}` : undefined}></i>
+        </div>
+      ))}
+      <div class="scale" aria-hidden="true">
+        {[1,5,10,15,20,missingPacket,lastPacket].map(tick =>
+          <span class:list={{missing:tick===missingPacket}} style={`left:${packetPosition(tick)}`}>{tick}</span>
+        )}
+        Packet number
+      </div>
+    </div>
+    <input type="range" min={firstPacket} max={lastPacket} step="1" value={number} hidden
+      aria-label="Inspect packet by number" aria-keyshortcuts="Space" />
+  </div>
+</div>
+<style>
+  .chart {
+    --indent:38px; --pad:clamp(20px,2.2vw,36px);
+    min-width:0; padding:53px var(--pad) 54px calc(var(--pad) + var(--indent));
+    background:linear-gradient(135deg,#132638,#0b1b29 65%,#0b1926);
+  }
+  .history {position:relative;height:100%;min-height:clamp(246px,21vw,330px)}
+  :global([data-ready]) .history {cursor:crosshair;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
+  /* Include the outside half of each end marker and the packet ticks. */
+  :global([data-ready]) .history::before {content:'';position:absolute;inset:-8px -10px -24px}
+  .history input {position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;pointer-events:none}
+  .chart:has(:focus-visible) {outline:2px solid var(--ice);outline-offset:-3px}
+  .traces {height:100%;position:relative;display:grid;grid-template-rows:2.15fr 1fr;row-gap:55px;pointer-events:none}
+  .traces::before,.traces::after {
+    content:'';position:absolute;inset-block:0;transform:translateX(-50%);
+  }
+  .traces::before {
+    left:var(--gap);width:clamp(6px,2.6%,20px);
+    background:repeating-linear-gradient(135deg,#ecc28c2e 0 1px,transparent 1px 5px),#e5af660d;
+  }
+  .traces::after {left:var(--cursor);width:1.5px;background:var(--mark)}
+  :global([data-missing]) .traces::before {background-color:#f4c27f20}
+  :global([data-missing]) .traces::after {background:repeating-linear-gradient(var(--mark) 0 4px,transparent 4px 8px)}
+  .altitude,.voltage {position:relative;min-height:0;color:#a7d9ff}
+  .voltage {color:#8ad5cf}
+  .label,.gap-key,.tick,.scale {position:absolute;font-size:13px;color:#b9cbd9;font-variant-numeric:tabular-nums;line-height:1.2}
+  .label {top:-34px;left:calc(-1 * var(--indent));font-size:15px;color:currentColor;font-weight:550}
+  .label span {font-weight:400}
+  .voltage .label {top:-36px;background:#102131;z-index:1;padding-right:5px}
+  .gap-key {top:-34px;right:0;display:flex;align-items:center;gap:7px;color:#e6c99e}
+  .gap-key::before {content:'';width:10px;height:15px;background:repeating-linear-gradient(135deg,#ecc28c99 0 1px,transparent 1px 4px)}
+  .tick {transform:translateY(-50%);right:calc(100% + 11px)}
+  .scale {top:100%;padding-top:29px;width:100%;text-align:center}
+  .scale span {position:absolute;top:8px;transform:translateX(-50%)}
+  .scale .missing {color:var(--mark)}
+  .series {display:block;position:absolute;width:100%;height:100%;overflow:visible}
+  .grid {stroke:#95bcd4;stroke-opacity:.2}
+  .trace {stroke:currentColor;stroke-width:2.2;fill:none;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+  .voltage .trace {stroke-width:1.6}
+  .dot {fill:#d8efff}
+  .voltage .dot {fill:#a8e5dc}
+  :global([data-missing]) .dot.neighbor {r:4px;stroke:var(--mark);stroke-width:2px;fill:#132537}
+  [data-point] {
+    position:absolute;left:var(--cursor);z-index:1;translate:-50% -50%;
+    width:15px;height:15px;border:2px solid var(--mark);border-radius:50%;background:var(--mark);
+    box-shadow:inset 0 0 0 3px #102131;
+  }
+  @media(max-width:900px) {
+    .chart {--indent:32px;--pad:17px}
+    .tick {right:calc(100% + 8px)}
+  }
+  @media(max-width:760px) {
+    .chart {--indent:28px;--pad:15px;padding-block:40px 47px}
+    .history {height:clamp(190px,51vw,245px);min-height:0}
+    .traces {row-gap:42px;grid-template-rows:2fr 1fr}
+    .tick,.scale {font-size:12px}
+    .scale {padding-top:25px}
+    .label,.voltage .label,.gap-key {top:-29px}
+    .label {font-size:14px}
+    .gap-key {font-size:12px}
+    .dot {r:2px}
+    [data-point] {width:12px;height:12px;box-shadow:inset 0 0 0 2px #102131}
+    :global([data-missing]) .dot.neighbor {r:3px}
+  }
+  @media(min-width:761px) and (max-height:780px) {
+    .history {min-height:231px}
+  }
+  @media(min-width:761px) and (max-height:500px) {
+    .history {min-height:186px}
+    .traces {row-gap:41px}
+    .voltage .label {top:-28px}
+    .chart {padding-block:43px 49px}
+  }
+</style>

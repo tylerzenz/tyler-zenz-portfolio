@@ -1,140 +1,226 @@
 ---
-import { packets, initialPacket, gapNote, packetReading, packetLink, stateNames, plot, x, y, altitudePath } from '../data/cansat';
+import CanSatPlots from './CanSatPlots.astro';
+import {
+  packets, initialPacket, highest, beforeGap, afterGap, firstDescent, missingPacket,
+  gapNote, packetReading, packetLink, stateNames,
+} from '../data/cansat';
+
 interface Props { number: number; casePath: string }
 const {number, casePath} = Astro.props;
-const {row, state, altitude, voltage, note, pinText, pinY} = packetReading(number);
-const pinLeft = number >= initialPacket.number;
+const {row, state, altitude, voltage, note} = packetReading(number);
+const highlights = [
+  {packet:initialPacket.number, name:'Ascent', detail:'First packet marked Ascent'},
+  {packet:highest.number, name:'High point', detail:'Highest sample altitude'},
+  {packet:missingPacket, name:'Missing', detail:'Missing packet'},
+  {packet:firstDescent.number, name:'Descent', detail:'First packet marked Descent'},
+];
 ---
-<section class="inspector" id="packet-inspector" data-case-path={casePath} data-initial-packet={number} aria-labelledby="sample-title" tabindex="-1">
- <div class="intro"><div class="inspector-heading"><h2 id="sample-title">Packet inspector</h2><small>Archived sample</small></div>
- <p class="hint" hidden>Select a point on the altitude plot or step through the packets.</p></div>
- <div class="instrument">
- <div class="chart">
-  <div class="chart-label">Altitude <span>(m)</span></div>
-  <svg viewBox={`0 0 ${plot.width} ${plot.height}`} class="history" data-telemetry-art role="img" aria-labelledby="altitude-title altitude-desc">
-   <title id="altitude-title">Altitude by packet number</title>
-   <desc id="altitude-desc">The sample starts near zero metres, rises to 723.6 metres at packet 21 and ends at 666.2 metres during descent. Packet 24 is absent.</desc>
-   {[0,200,400,600,800].map(value=><g><line class="grid" x1={plot.left} x2={plot.right} y1={y(value)} y2={y(value)}/><text class="tick" x={plot.left-9} y={y(value)+5} text-anchor="end">{value}</text></g>)}
-   {[1,5,10,15,20,24,30].map(number=><g><line class="axis" x1={x(number)} x2={x(number)} y1={plot.bottom} y2={plot.bottom+5}/><text class="tick" x={x(number)} y={plot.bottom+22} text-anchor="middle">{number}</text></g>)}
-   <text class="axis-title" x={(plot.left+plot.right)/2} y={plot.height-3} text-anchor="middle">Packet number</text>
-   <rect class="gap-band" x={x(24)-6} y={plot.top} width="12" height={plot.bottom-plot.top}/>
-   <path class="gap-mark" d={`M${x(24)} ${plot.top} V${plot.bottom}`}/>
-   <path d={altitudePath} class="trace" />
-   {packets.map(row=><circle cx={x(row.number)} cy={y(row.altitude)} r="2.8" class="dot"/>)}
-   <g data-cursor transform={`translate(${x(number)} 0)`} aria-hidden="true">
-    <line y1={plot.top} y2={plot.bottom} class="cursor-line"/>
-    <circle data-ring cy={row && y(row.altitude)} r="8" class="selection-ring"/>
-    <circle data-point cy={row && y(row.altitude)} style={row ? undefined : 'display:none'} r="6.8" class="cursor-point"/>
-    <text class="point-label" data-point-label x={pinLeft ? -11 : 11} text-anchor={pinLeft ? 'end' : 'start'} y={pinY}>{pinText}</text>
-   </g>
-  </svg>
-  <div class="key"><span><i class="key-dot"></i> Sample packet</span><span><i class="key-gap"></i> Missing packet 24</span></div>
- </div>
- <div class="reading">
-  <div class="selected-packet">
-   <div class="packet-no"><span>Packet</span><strong data-number>{number}</strong></div>
-   <div class="packet-tools" hidden>
-    <div class="stepper" role="group" aria-label="Inspect packets">
-     <button type="button" data-prev aria-label="Previous packet">← Previous</button>
-     <button type="button" data-next aria-label="Next packet">Next →</button>
+<section class="inspector" id="packet-inspector" data-case-path={casePath} data-initial-packet={number}
+  data-missing={!row || undefined} aria-labelledby="sample-title" tabindex="-1">
+  <header class="intro">
+    <div><h2 id="sample-title">Packet inspector</h2><small>Archived sample</small></div>
+    <p class="hint" hidden>
+      <span class="pointer"><span class="mouse">Click</span><span class="touch">Tap</span> or drag on either plot.</span>
+      <span class="keyboard">← → to step. Space to play or pause.</span>
+    </p>
+  </header>
+  <div class="instrument">
+    <CanSatPlots number={number} />
+    <div class="reading">
+      <header>
+        <h3>Packet <span data-number>{number}</span></h3>
+        <button type="button" data-copy-moment data-copy hidden>
+          <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+            <path d="M10 13.8a5 5 0 0 0 7.2 0l3-3a5 5 0 0 0-7.1-7.1l-1.7 1.7M14 10.2a5 5 0 0 0-7.2 0l-3 3a5 5 0 0 0 7.1 7.1l1.7-1.7"/>
+          </svg>
+          <span>Copy link</span>
+        </button>
+        <noscript><a class="packet-link" href={packetLink(casePath, number)}>Packet link</a></noscript>
+        <span class="announce" data-copy-status role="status"></span>
+      </header>
+      <label data-manual-link hidden><span>Packet link</span><input type="url" readonly /></label>
+      <div class="state">Reported state <strong data-state>{state}</strong></div>
+      <div class="measurements">
+        <dl data-values hidden={!row}>
+          <div><dt>Altitude</dt><dd data-altitude>{altitude}</dd></div>
+          <div><dt>Voltage</dt><dd data-voltage>{voltage}</dd></div>
+        </dl>
+        <table data-neighbors hidden={Boolean(row)} aria-label="Recorded readings on either side of the gap">
+          <thead><tr><th>Packet</th><th>Altitude</th><th>Voltage</th></tr></thead>
+          <tbody>
+            {[beforeGap,afterGap].map(packet =>
+              <tr><th scope="row">{packet.number}</th>
+                <td>{packet.altitude.toFixed(1)} m</td><td>{packet.voltage.toFixed(1)} V</td></tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+      <p data-note>{note}</p>
+      <div class="controls" role="group" aria-label="Replay recorded packets" hidden>
+        <button type="button" data-prev aria-label="Previous recorded packet">← Previous</button>
+        <button type="button" data-play><i aria-hidden="true"></i><span>Play from 1</span></button>
+        <button type="button" data-next aria-label="Next recorded packet">Next →</button>
+      </div>
     </div>
-    <button type="button" data-copy>Copy this packet</button>
-   </div>
-   <noscript><a class="packet-link" href={packetLink(casePath, number)}>Link to this packet</a></noscript>
+    <nav class="highlights" aria-label="Jump to a packet">
+      {highlights.map(({packet,name,detail}) =>
+        <a href={packetLink(casePath,packet)} data-jump={packet} data-gap={packet===missingPacket || undefined}
+           aria-current={packet===number ? 'true' : 'false'} aria-label={`Inspect packet ${packet} · ${detail}`}>
+          <span>#{packet}</span> {name}
+        </a>
+      )}
+    </nav>
+    <nav class="explore" aria-label="Explore the ground station">
+      <a href="#voltage-field">Trace voltage <span aria-hidden="true">↓</span></a>
+      <a href="#dashboard">Compare dashboards <span aria-hidden="true">↓</span></a>
+    </nav>
   </div>
-  <span class="announce" data-copy-status role="status"></span>
-  <label class="manual-copy" hidden><span data-link-label>Packet link</span>
-   <input type="url" readonly />
-  </label>
-  <dl><div><dt>Reported state</dt><dd data-state>{state}</dd></div>
-   <div><dt>Altitude</dt><dd data-altitude>{altitude}</dd></div>
-   <div><dt>Voltage</dt><dd data-voltage>{voltage}</dd></div></dl>
-  <p data-note>{note}</p>
- </div></div>
- <div class="replay">
- <p class="source-note">This replay uses sample packets from our team archive. It doesn’t establish how the radio or spacecraft performed during the competition.</p>
- <div class="controls" hidden>
-  <button class="play" type="button" data-play>Play from packet 1</button>
-  <button type="button" class="gap-link" data-gap>Inspect packet 24</button>
- </div>
- <p class="pace">I reconstructed the replay at a demonstration pace.</p>
- </div>
- <span class="announce" data-selection-status aria-live="polite" aria-atomic="true"></span>
- <details class="rows"><summary>View sample values</summary>
- <p>{gapNote}</p>
- <table><caption>Selected fields from the archive sample</caption><thead><tr><th>Packet</th><th>Reported state</th><th>Altitude (m)</th><th>Voltage (V)</th></tr></thead><tbody>
- {packets.map(row=><tr><th scope="row">{row.number}</th><td>{stateNames[row.state]}</td><td>{row.altitude.toFixed(1)}</td><td>{row.voltage.toFixed(1)}</td></tr>)}
- </tbody></table></details>
+  <div class="source-note">
+    <p>This replay uses sample packets from our team archive. It doesn’t establish how the radio or spacecraft performed during the competition.</p>
+    <p>I added the voltage plot and chose the playback speed for this portfolio replay.</p>
+  </div>
+  <span class="announce" data-selection-status role="status" aria-atomic="true"></span>
+  <details class="rows">
+    <summary>View sample values</summary>
+    <p>{gapNote}</p>
+    <table>
+      <caption>Selected fields from the archive sample</caption>
+      <thead><tr><th>Packet</th><th>Reported state</th><th>Altitude (m)</th><th>Voltage (V)</th></tr></thead>
+      <tbody>
+        {packets.map(packet =>
+          <tr><th scope="row">{packet.number}</th><td>{stateNames[packet.state]}</td>
+            <td>{packet.altitude.toFixed(1)}</td><td>{packet.voltage.toFixed(1)}</td></tr>
+        )}
+      </tbody>
+    </table>
+  </details>
 </section>
 <style>
- .inspector {background:#132231;border-block:1px solid #516578}
- .inspector:focus-visible {outline:none}
- .inspector:focus-visible h2 {text-decoration:underline;text-decoration-color:var(--ice);text-underline-offset:4px}
- .intro,.replay,.rows {padding-inline:clamp(14px,2.5vw,32px)}
- .intro {display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px 18px;padding-block:15px;border-bottom:1px solid var(--line)}
- .intro h2 {font-size:clamp(25px,2.6vw,39px)}
- .inspector-heading {display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 12px}
- .inspector-heading small {color:var(--case-gold);font-size:13px}
- .intro p,.reading p,.hint,.rows p {font-size:15px;color:#bec7cd;line-height:1.5}
- .intro p {max-width:55ch}
- .instrument {display:grid;grid-template-columns:minmax(0,1.8fr) minmax(230px,1fr)}
- .chart {padding:20px clamp(12px,2vw,28px) 18px;min-width:0;background:linear-gradient(140deg,#162938,#0e1c29)}
- .chart-label,.packet-no span,dt {font-size:14px;color:#c0cbd3}
- .chart-label span {color:var(--muted)}
- svg {display:block;width:100%;max-height:335px}.history[role=slider] {cursor:crosshair}
- .tick,.axis-title {fill:#bec8ce;font:14px Inter,Arial,sans-serif}
- .grid,.axis {stroke:#364049;stroke-width:1;vector-effect:non-scaling-stroke}
- .trace {stroke:var(--ice);fill:none;stroke-width:2;vector-effect:non-scaling-stroke;stroke-linejoin:round}
- .dot {fill:#d9ebf6}
- .gap-band {fill:#787063;opacity:.19}.gap-mark {stroke:#cbbda8;stroke-dasharray:4 4}
- .cursor-line {stroke:#a5bfd2;stroke-dasharray:2 4}
- .cursor-point {fill:#132331;stroke:#e4c99c;stroke-width:2.5;vector-effect:non-scaling-stroke}
- .selection-ring {opacity:0;fill:none;stroke:#e4c99c;stroke-width:1.5;transform-box:fill-box;transform-origin:center;pointer-events:none}
- .point-label {font:600 15px/1 Inter,Arial,sans-serif;fill:#f0d9b1;stroke:#112330;stroke-width:4;paint-order:stroke;stroke-linejoin:round;pointer-events:none}
- .key {display:flex;gap:18px;align-items:center;margin-top:8px;font-size:13px;color:#c1cbd1}
- .key span {display:inline-flex;align-items:center;gap:7px}
- .key-dot {width:7px;height:7px;border-radius:50%;background:var(--ice)}
- .key-gap {height:13px;border-left:2px dashed #cbbda8}
- .reading {border-left:1px solid var(--line);padding:clamp(16px,2vw,30px);align-self:stretch}
- .packet-no {display:flex;align-items:baseline;gap:12px}
- .selected-packet {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 10px}
- .packet-no strong {font-size:clamp(34px,3.6vw,56px);font-weight:500;line-height:1;font-variant-numeric:tabular-nums;color:var(--case-gold)}
- dl {margin:16px 0}
- dl>div {display:flex;justify-content:space-between;align-items:baseline;gap:8px;border-top:1px solid var(--line);padding:10px 0}
- dd {margin:0;color:var(--ink);font-size:18px;font-variant-numeric:tabular-nums}
- [data-altitude] {color:#e1c698}
- .controls,.stepper {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
- .stepper {gap:4px}
- .packet-tools {display:flex;align-items:center;flex-wrap:wrap;gap:0 12px}
- [data-copy] {min-height:44px;min-width:15ch;text-align:left;padding:0;color:var(--ice);font-size:14px;text-decoration:underline;text-underline-offset:4px}
- .packet-link {color:var(--ice);font-size:14px}
- .manual-copy {display:block;margin-top:8px;font-size:14px;color:var(--muted)}
- .manual-copy input {display:block;width:100%;min-height:44px;margin-top:4px;padding:6px 8px;background:#0b1925;border:1px solid #708798;color:var(--ink);font:inherit}
- .controls button,.stepper button {min-height:44px;padding:8px 12px;border:1px solid #657d90;font-size:14px;color:var(--ice)}
- .stepper button:hover:not(:disabled),.controls button:hover {background:#203649}
- .replay {display:flex;align-items:center;justify-content:space-between;gap:10px 24px;flex-wrap:wrap;padding-block:14px;border-top:1px solid var(--line)}
- .source-note {max-width:65ch;font-size:14px;color:var(--muted);line-height:1.45}
- .pace {flex-basis:100%;font-size:13px;color:var(--muted)}
- .controls .gap-link {border-color:transparent;text-decoration:underline;text-underline-offset:4px;color:var(--ice)}
- button:disabled {opacity:.48;cursor:default}
- .intro .hint {font-size:14px}
- .rows {border-top:1px solid var(--line)}
- .rows summary {display:list-item;list-style:disclosure-closed inside;min-height:44px;padding:12px 0;font-size:14px;color:var(--ice)}
- .rows[open] summary {list-style-type:disclosure-open}
- .rows table {border-collapse:collapse;width:100%;margin-bottom:16px;font-size:14px;font-variant-numeric:tabular-nums}
- caption {text-align:left;color:var(--muted);padding:12px 0}
- th,td {text-align:left;padding:8px 3px;border-top:1px solid var(--line)}
- .announce {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
- @media(max-width:760px){
-  .instrument {grid-template-columns:minmax(0,1fr)}.intro {padding-block:14px}
-  .reading {border-left:0;border-top:1px solid var(--line);padding:12px 14px}
-  .chart {padding:12px 10px}.key {font-size:12px}
-  .tick,.axis-title {font-size:19px}
-  .point-label {font-size:18px}
-  .packet-no strong {font-size:29px}
-  dl {display:grid;grid-template-columns:1.24fr 1fr .8fr;gap:6px;margin:8px 0}
-  dl>div {display:block;padding:7px 0 0}dt {font-size:12px}dd {font-size:16px;margin-top:3px}
-  .reading p {font-size:14px}.controls {gap:2px 8px}
-  .replay {padding-block:12px}
- }
+  .inspector {
+    --mark:#ffcc87;--pad:clamp(18px,2.05vw,32px);
+    background:#0f1d2a;border-block:1px solid #4b6277;
+    font-variant-numeric:tabular-nums;
+  }
+  .inspector:focus {outline:none}
+  .intro,.rows {padding-inline:var(--pad)}
+  .intro,.intro div,.reading header,.state {display:flex;align-items:center;justify-content:space-between}
+  .intro {padding-block:15px;gap:4px 18px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+  .intro div {gap:3px 13px;align-items:baseline;flex-wrap:wrap}
+  .intro h2 {font-size:clamp(25px,2.6vw,39px)}
+  .intro small {font-size:13px;color:var(--case-gold)}
+  .hint,.source-note,.rows p {font-size:14px;color:#b9c9d6;line-height:1.5}
+  .touch,.keyboard,.inspector:has(input[type=range]:focus-visible) .pointer {display:none}
+  .inspector:has(input[type=range]:focus-visible) .keyboard {display:inline}
+  @media(pointer:coarse) {
+    .mouse {display:none}
+    .touch {display:inline}
+  }
+  .instrument {display:grid;grid-template-columns:minmax(0,1.86fr) minmax(335px,1fr)}
+  .reading {background:linear-gradient(155deg,#172c3e,#112131 85%);border-left:1px solid var(--line);
+    padding:clamp(14px,1.6vw,26px) var(--pad) var(--pad);display:flex;flex-direction:column;min-width:0}
+  .reading h3 {font-size:clamp(28px,2.8vw,48px);letter-spacing:-.046em}
+  [data-number],[data-missing] [data-state] {color:var(--mark)}
+  [data-copy],.packet-link,.explore a {
+    min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    color:var(--ice);font-size:14px;padding:0;text-underline-offset:.3em
+  }
+  [data-copy] {min-width:80px}
+  [data-copy]:hover,.explore a:hover {text-decoration:underline}
+  [data-manual-link] {display:block;margin:6px 0;font-size:14px;color:var(--muted)}
+  [data-manual-link] input {display:block;width:100%;min-height:44px;margin-top:4px;padding:6px 8px;background:#0b1925;border:1px solid #708798;color:var(--ink);font:inherit}
+  .state {padding-block:10px 15px;gap:4px 10px;flex-wrap:wrap;font-size:14px;color:#bdcdd8}
+  .state strong {font-size:clamp(17px,1.4vw,22px);font-weight:500;letter-spacing:-.025em;color:var(--ink)}
+  .measurements {border-block:1px solid #3b5063;display:grid;align-items:center;min-height:clamp(96px,8.2vw,134px)}
+  dl {margin:0;display:grid;grid-template-columns:1.1fr 1fr}
+  dl div+div {border-left:1px solid #3b5063;padding-left:clamp(14px,1.85vw,26px)}
+  dt,[data-neighbors] thead {font-size:14px;color:#bcd0df}
+  dd {font-size:clamp(25px,2.23vw,38px);letter-spacing:-.04em;margin:5px 0 0}
+  [data-altitude],[data-neighbors] td:first-of-type {color:#b6dfff}
+  [data-voltage],[data-neighbors] td:last-of-type {color:#a3e2dc}
+  table {border-collapse:collapse;width:100%;text-align:left}
+  [data-neighbors] {font-size:clamp(17px,1.45vw,23px)}
+  [data-neighbors] th {font-weight:400}
+  [data-neighbors] :is(td,th) {padding:2px 0}
+  [data-neighbors] :is(td,th):last-child {text-align:right}
+  [data-note] {margin:15px 0;min-height:4.35em;font-size:clamp(15px,1.13vw,19px);color:#d0dce6;line-height:1.45;text-wrap:pretty}
+  .controls {display:grid;grid-template-columns:1fr 1.26fr .8fr;gap:5px;margin-top:auto}
+  .controls button {display:flex;align-items:center;justify-content:center;gap:7px;min-height:46px;
+    padding:6px 2px;border:1px solid #688299;font-size:14px;color:var(--ice)}
+  .controls button:disabled {opacity:.46;cursor:default}
+  .controls button:hover:enabled {background:#243d53}
+  .controls [data-play] {background:#c5e0f3;border-color:transparent;color:#0c1b27;font-weight:550}
+  .controls [data-play]:hover:enabled {background:#eff8ff}
+  [data-play] i {border-block:6px solid transparent;border-left:9px solid currentColor}
+  [data-playing] [data-play] i {border-block:0;border-inline:3px solid currentColor;width:9px;height:12px}
+  .highlights {display:grid;grid-template-columns:repeat(4,1fr);background:#122434;border-top:1px solid var(--line)}
+  .highlights a {display:flex;align-items:center;justify-content:center;gap:9px;padding:14px 4px;
+    min-height:56px;font-size:clamp(14px,1.1vw,17px);color:#cee2f1;border-right:1px solid var(--line)}
+  .highlights span {color:#a2bcd0;font:13px/1.2 Menlo,monospace}
+  .highlights a:hover {background:#1b354a}
+  .highlights a[aria-current=true] {background:#223a4c;color:#fff;box-shadow:inset 0 -2px var(--mark)}
+  .highlights [aria-current=true] span {color:var(--mark)}
+  .highlights a:focus-visible,.explore a:focus-visible {outline-offset:-3px}
+  .explore {display:grid;grid-template-columns: .85fr 1.15fr;background:#142738;border-top:1px solid var(--line)}
+  .explore a+a {border-left:1px solid var(--line)}
+  .explore span {color:var(--case-gold);font-size:18px}
+  .source-note {display:grid;grid-template-columns:minmax(0,1.86fr) minmax(335px,1fr);border-top:1px solid var(--line)}
+  .source-note p {padding:14px var(--pad)}
+  .source-note p+p {color:#aabccc}
+  .rows {border-top:1px solid var(--line)}
+  .rows summary {list-style:disclosure-closed inside;min-height:44px;padding:13px 0;font-size:14px;color:var(--ice)}
+  .rows[open] summary {list-style-type:disclosure-open}
+  .rows table {margin-bottom:16px;font-size:14px}
+  caption {text-align:left;color:var(--muted);padding:12px 0}
+  .rows :is(th,td) {padding:8px 3px;border-top:1px solid var(--line)}
+  .announce {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  @media (max-width:1060px) {
+    .highlights a {flex-direction:column;gap:3px;padding-block:8px}
+  }
+  @media (max-width:760px) {
+    .inspector {--pad:14px}
+    .intro {padding-block:12px 10px}
+    .hint {font-size:13px}
+    .instrument,.source-note {grid-template-columns:minmax(0,1fr)}
+    .reading {border-left:0;border-top:1px solid var(--line);padding-block:5px 13px}
+    .reading h3 {font-size:25px}
+    .state {padding-block:0 9px}
+    .measurements {min-height:76px}
+    [data-neighbors] {font-size:16px}
+    [data-neighbors] :is(th,td) {padding-block:1px}
+    dt,[data-neighbors] thead {font-size:13px}
+    dd {font-size:24px;margin-top:3px}
+    [data-note] {margin:9px 0;min-height:2.9em;font-size:14px}
+    .controls button {min-height:44px}
+    .highlights a {font-size:13px;min-height:53px}
+    .highlights a:last-child {border-right:0}
+    .source-note {font-size:13px;padding:12px var(--pad);gap:6px}
+    .source-note p {padding:0}
+    .rows table {font-size:13px}
+  }
+  @media (max-width:374px) {
+    .inspector {--pad:10px}
+    .explore a {font-size:13px;gap:4px}
+    .intro div {gap:8px}
+    .intro h2 {font-size:22px}
+    .intro small {font-size:12px}
+    .controls button {font-size:13px;gap:5px}
+    .state {font-size:13px}
+    .state strong {font-size:16px}
+    [data-note] {min-height:4.35em}
+    .rows :is(th,td) {padding-inline:1px}
+  }
+  @media (min-width:761px) and (max-height:780px) {
+    .intro {padding-block:10px}
+    .reading {padding-block:12px 17px}
+    .measurements {min-height:92px}
+    [data-note] {margin-block:10px}
+  }
+  @media (min-width:761px) and (max-height:500px) {
+    .intro {padding-block:7px}
+    .reading {padding-block:4px 10px}
+    .state {padding-block:0 7px}
+    .measurements {min-height:80px}
+    [data-neighbors] :is(th,td) {padding-block:1px}
+    [data-note] {margin-block:7px;font-size:14px}
+  }
 </style>

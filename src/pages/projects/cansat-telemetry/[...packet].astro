@@ -1,5 +1,6 @@
 ---
 import Base from '../../../layouts/Base.astro';
+import CanSatDashboard from '../../../components/CanSatDashboard.astro';
 import PacketInspector from '../../../components/PacketInspector.astro';
 import { projects, projectPath } from '../../../data/portfolio';
 import { initialPacket, missingPacket, packetNumbers, packetReading } from '../../../data/cansat';
@@ -22,7 +23,7 @@ const description = Astro.params.packet ? (row ? `Archived sample · ${altitude}
  <header class="telemetry-opening">
    <p class="case-field">{project.field} · {project.date}</p>
    <h1 class="case-heading">{project.title}</h1>
-   <p class="case-summary">I updated the University of Minnesota CanSat team’s Python receiver to read sensor values from incoming packets and reorganized the plots in our Dash/Plotly dashboard.</p>
+   <p class="case-summary">I updated the University of Minnesota CanSat team’s Python receiver and reorganized the dashboard plots for nine new sensor fields. <a href="#dashboard">Compare dashboards ↓</a></p>
  </header>
  <PacketInspector number={number} casePath={projectPath(project)} />
  <section class="receiver" id="receiver" aria-labelledby="receiver-title">
@@ -36,7 +37,7 @@ const description = Astro.params.packet ? (row ? `Archived sample · ${altitude}
     </a>
     <figcaption><span>Breadboard at left, XBee USB radio at upper right.</span><a href="/photos/cansat-workbench.jpg">Full-size photo ↗</a></figcaption>
    </figure>
-   <section class="field-example" aria-labelledby="field-title">
+   <section class="field-example" id="voltage-field" tabindex="-1" aria-labelledby="field-title">
     <header><h3 id="field-title">Follow the voltage field</h3>
      <span data-static-packet>Packet {number}</span>
      <label class="field-picker" hidden>Packet
@@ -46,7 +47,7 @@ const description = Astro.params.packet ? (row ? `Archived sample · ${altitude}
       </select>
      </label>
     </header>
-    <p>I converted the voltage field from text to a number and stored it under the name <code>VOLTAGE</code> for the dashboard.</p>
+    <p>I changed where the receiver looked for voltage in the packet. Our team’s parser already converted the text to a number and stored it as <code>VOLTAGE</code>.</p>
     <div class="conversion">
      <div class="field-path" data-field-path hidden={!row}>
       <div><small>Sample text</small><code data-field-input>{row && '"' + row.voltage.toFixed(1) + '"'}</code></div>
@@ -60,6 +61,7 @@ const description = Astro.params.packet ? (row ? `Archived sample · ${altitude}
   </div>
   <a class="back" href="/experience/#teams-and-leadership">Teams &amp; leadership →</a>
  </section>
+ <CanSatDashboard />
  <a class="back return" href="/projects/">← All projects</a>
 </article>
 </Base>
@@ -69,6 +71,8 @@ const description = Astro.params.packet ? (row ? `Archived sample · ${altitude}
 <style>
  .telemetry-opening {padding:clamp(8px,1.4vw,22px) 0 clamp(20px,2.2vw,36px)}
  .case-summary {max-width:76ch;margin-top:12px}
+ .case-summary a {display:inline-flex;align-items:center;min-height:44px;margin-block:-10px;color:var(--ice);white-space:nowrap;text-decoration:underline;text-underline-offset:.22em;text-decoration-color:#7194ae}
+ .case-summary a:hover {text-decoration-color:currentColor}
  .receiver {padding-block:clamp(32px,4.5vw,72px);border-bottom:1px solid var(--line);scroll-margin-top:16px}
  .receiver>header {display:grid;grid-template-columns:1fr 1.1fr;align-items:end;gap:18px 5vw;margin-bottom:22px}
  .receiver h2 {font-size:clamp(32px,3.7vw,64px);line-height:1.04;max-width:18ch;text-wrap:balance}
@@ -78,7 +82,7 @@ const description = Astro.params.packet ? (row ? `Archived sample · ${altitude}
  .workbench>a {cursor:zoom-in}
  .workbench figcaption {color:#bbcbd6;font-size:13px;line-height:1.45;gap:0 14px;flex-wrap:wrap;padding:3px 0}
  .workbench figcaption a {display:inline-flex;align-items:center;min-height:44px;color:var(--ice);white-space:nowrap}
- .field-example {border-top:1px solid #526a7b;padding:clamp(16px,2vw,32px);background:#122331}
+ .field-example {scroll-margin-top:clamp(14px,50svh - 185px,285px);border-top:1px solid #526a7b;padding:clamp(16px,2vw,32px);background:#122331}
  .field-example header {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 14px}
  .field-example h3 {font-size:clamp(22px,2.1vw,38px);line-height:1.12;letter-spacing:-.045em}
  .field-example>p {margin:12px 0 18px}
@@ -90,7 +94,7 @@ const description = Astro.params.packet ? (row ? `Archived sample · ${altitude}
  .field-path {display:grid;grid-template-columns:auto minmax(46px,1fr) auto;gap:12px;align-items:center}
  .field-path small {display:block;font-size:13px;color:#b9ccd8}
  [data-field-input],.field-path strong {display:block;margin-top:3px;font-size:clamp(24px,2.3vw,39px);line-height:1.18;font-weight:480;font-variant-numeric:tabular-nums}
- .field-path strong {color:var(--case-gold)}
+ .field-path strong {color:#a3e2dc}
  .mapping {align-self:end;padding-bottom:9px;color:#aac1d1}
  .mapping code {display:block;text-align:center;font:12px/1.3 Menlo,monospace;letter-spacing:.04em}
  .mapping i {display:block;height:1px;background:#7994a6;position:relative;margin-top:5px}
